@@ -14,7 +14,7 @@ Docker. **Aucune installation de Node locale n'est nécessaire** : les commandes
 
 ## Commandes
 
-Ces commandes ont été vérifiées le 16/11/2026. `make lint` échoue volontairement tant que `eslint.config.js` n'est pas en place (voir les limites connues).
+Ces commandes ont été vérifiées le 16/11/2026, y compris `make verify` avec la configuration ESLint en place. `make lint` échoue volontairement si `eslint.config.js` ne charge pas les règles attendues, pour éviter un faux succès.
 
 | Commande                                          | Effet                                                     |
 | ------------------------------------------------- | --------------------------------------------------------- |
@@ -48,4 +48,4 @@ Voir `.env.example`. **Toute variable `VITE_*` se retrouve dans le JavaScript pu
 ## Limites connues
 
 - `npm audit` signale 7 vulnérabilités **modérées** dans les dépendances **de développement** (minimatch, via typescript-eslint). Les dépendances de production en ont 0. Il faut suivre les mises à jour de typescript-eslint plutôt que forcer une correction cassante.
-- `eslint.config.js` doit être mis en place par le fondateur : un hook ECC empêche Claude Code d'écrire la configuration du linter. En attendant, `make lint` échoue avec un message explicite, au lieu de réussir sans rien vérifier.
+- `eslint.config.js` est protégé par un hook ECC : Claude Code ne peut pas le modifier directement. Toute évolution est préparée dans un fichier à part, puis mise en place par le fondateur.
