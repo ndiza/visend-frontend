@@ -1,0 +1,14 @@
+# Secrets et environnement
+.env
+.env.*
+!.env.example
+*.local
+
+# Dépendances et fichiers générés
+node_modules/
+dist/
+coverage/
+
+# Tests E2E (à venir)
+playwright-report/
+test-results/

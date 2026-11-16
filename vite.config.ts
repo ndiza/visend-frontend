@@ -1,0 +1,29 @@
+/// <reference types="vitest/config" />
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+// En développement, Vite relaie /api et /healthz vers le backend : même origine, donc
+// cookie de session et CSRF fonctionnent comme en production (ADR-0006).
+const apiProxyTarget = process.env.VITE_DEV_API_PROXY ?? 'http://localhost:8000';
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: true,
+    port: 5173,
+    proxy: {
+      '/api': { target: apiProxyTarget, changeOrigin: false },
+      '/healthz': { target: apiProxyTarget, changeOrigin: false },
+    },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/main.tsx', 'src/**/*.test.{ts,tsx}', 'src/test/**', 'src/vite-env.d.ts'],
+      thresholds: { lines: 80 },
+    },
+  },
+});
