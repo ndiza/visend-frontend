@@ -105,7 +105,7 @@ export function OutsideDeliveryPage() {
     due !== null
       ? `Bonjour ${order.customer.name}, pour recevoir votre colis VISEND, merci de payer ${formatXof(due)}` +
         (numbers.length ? ` par ${numbers.join(' ou ')}.` : '.') +
-        ' Le livreur vous remettra le colis dès que VISEND aura reçu le paiement.'
+        ' Le colis vous sera remis dès que VISEND aura reçu le paiement.'
       : '';
   const carrierMessage = `VISEND : paiement reçu pour la commande de ${order.customer.name} (${order.delivery.city}). Vous pouvez remettre le colis.`;
 
