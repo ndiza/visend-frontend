@@ -7,6 +7,7 @@ import { Notice } from '../../../shared/ui';
 import { usePolling } from '../../orders/usePolling';
 import { confirmCash, confirmRefusedReturn, fetchAdminOrders } from '../api';
 import type { AdminOrder } from '../api';
+import { toDeliver } from '../../orders/orderText';
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
 
@@ -156,8 +157,8 @@ export function DeliveriesPage() {
                 </span>
                 <span className={styles.rowMeta}>
                   {order.items
-                    .filter((i) => i.quantity_kept !== null && i.quantity_kept < i.quantity)
-                    .map((i) => `${i.quantity - (i.quantity_kept ?? 0)} × ${i.product_name}`)
+                    .filter((i) => i.quantity_kept !== null && i.quantity_kept < toDeliver(i))
+                    .map((i) => `${toDeliver(i) - (i.quantity_kept ?? 0)} × ${i.product_name}`)
                     .join(', ')}
                 </span>
                 <ConfirmAction

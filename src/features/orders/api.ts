@@ -84,6 +84,7 @@ export interface OrderItem {
   product_name: string;
   quantity: number;
   quantity_kept: number | null;
+  quantity_missing: number;
   unit_price_xof: number;
   unit_commission_xof: number;
 }
@@ -94,6 +95,7 @@ export interface SellerOrder {
   status_label: string;
   is_partially_delivered: boolean;
   can_cancel: boolean;
+  missing_choice_expected: boolean;
   customer: {
     name: string;
     phone: string;
@@ -140,3 +142,10 @@ export const fetchOrder = (id: string) => apiFetch<SellerOrderDetail>(`/seller/o
 
 export const cancelOrder = (id: string) =>
   apiFetch<SellerOrderDetail>(`/seller/orders/${id}/cancel`, { method: 'POST' });
+
+/** Produit manquant : envoyer le reste, ou annuler toute la commande. */
+export const chooseAfterMissing = (id: string, choice: 'send_rest' | 'cancel') =>
+  apiFetch<SellerOrderDetail>(`/seller/orders/${id}/missing-choice`, {
+    method: 'POST',
+    body: JSON.stringify({ choice }),
+  });

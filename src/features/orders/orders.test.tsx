@@ -33,6 +33,7 @@ function order(id: string, overrides: Record<string, unknown> = {}) {
         product_name: 'Montre connectée',
         quantity: 2,
         quantity_kept: null,
+        quantity_missing: 0,
         unit_price_xof: 25_000,
         unit_commission_xof: 5_000,
       },
@@ -151,6 +152,7 @@ describe('SC-15 Mes commandes', () => {
           product_name: 'Montre',
           quantity: 1,
           quantity_kept: 1,
+          quantity_missing: 0,
           unit_price_xof: 1,
           unit_commission_xof: 1,
         },
@@ -159,6 +161,7 @@ describe('SC-15 Mes commandes', () => {
           product_name: 'Lampe',
           quantity: 1,
           quantity_kept: 0,
+          quantity_missing: 0,
           unit_price_xof: 1,
           unit_commission_xof: 1,
         },
@@ -195,6 +198,7 @@ describe('Mention de livraison partielle', () => {
     product_name: 'x',
     quantity,
     quantity_kept: kept,
+    quantity_missing: 0,
     unit_price_xof: 1,
     unit_commission_xof: 1,
   });
@@ -335,6 +339,7 @@ describe('SC-16 Détail d’une commande', () => {
               product_name: 'Montre connectée',
               quantity: 2,
               quantity_kept: 1,
+              quantity_missing: 0,
               unit_price_xof: 25_000,
               unit_commission_xof: 5_000,
             },
@@ -350,5 +355,88 @@ describe('SC-16 Détail d’une commande', () => {
   it('commande d’un autre vendeur ou inexistante : introuvable', async () => {
     renderAt('/app/commandes/o1', { 'GET /seller/orders/o1': apiError(404, 'not_found') });
     expect(await screen.findByText('Cette commande est introuvable.')).toBeVisible();
+  });
+});
+
+describe('Produit manquant (vendeur)', () => {
+  const waiting = detail({
+    status: 'awaiting_seller',
+    status_label: 'Produit manquant : choix du vendeur',
+    can_cancel: false,
+    missing_choice_expected: true,
+    items: [{ ...order('o1').items[0], quantity_missing: 1 }],
+  });
+
+  it('prévient sur l’accueil qu’un choix est attendu', async () => {
+    mockApi({
+      'GET /auth/me': { status: 200, body: me },
+      ...sellerSpace({
+        orders: [
+          { status: 'awaiting_seller', label: 'Produit manquant : choix du vendeur', count: 1 },
+        ],
+      }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Un produit manque : votre choix est attendu')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Voir' })).toHaveAttribute(
+      'href',
+      '/app/commandes?etape=awaiting_seller',
+    );
+  });
+
+  it('envoie le reste après confirmation', async () => {
+    const calls = renderAt('/app/commandes/o1', {
+      'GET /seller/orders/o1': { status: 200, body: waiting },
+      'POST /seller/orders/o1/missing-choice': {
+        status: 200,
+        body: {
+          ...waiting,
+          status: 'preparing',
+          status_label: 'En préparation',
+          missing_choice_expected: false,
+        },
+      },
+    });
+    expect(await screen.findByText(/VISEND n’a pas trouvé 1 × Montre connectée/)).toBeVisible();
+    expect(text()).toContain('1 manquant');
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer le reste' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, envoyer le reste' }));
+
+    expect(await screen.findByText('En préparation')).toBeVisible();
+    expect(screen.queryByText('Un produit manque')).toBeNull();
+    expect(
+      JSON.parse(
+        calls.find((c) => c.key === 'POST /seller/orders/o1/missing-choice')?.init.body as string,
+      ),
+    ).toEqual({
+      choice: 'send_rest',
+    });
+  });
+
+  it('explique le refus quand tout manque', async () => {
+    renderAt('/app/commandes/o1', {
+      'GET /seller/orders/o1': { status: 200, body: waiting },
+      'POST /seller/orders/o1/missing-choice': apiError(400, 'nothing_left'),
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Envoyer le reste' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, envoyer le reste' }));
+    expect(await screen.findByText(/ne peut qu’être annulée/)).toBeVisible();
+  });
+
+  it('une livraison partielle compte sur ce qui restait à livrer', () => {
+    const it1 = {
+      product_id: 'p1',
+      product_name: 'x',
+      quantity: 3,
+      quantity_missing: 1,
+      quantity_kept: 1,
+      unit_price_xof: 1,
+      unit_commission_xof: 1,
+    };
+    expect(partialMention([it1])).toBe('1 produit sur 2 livré');
   });
 });

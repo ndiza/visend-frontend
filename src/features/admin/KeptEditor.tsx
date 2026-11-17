@@ -1,5 +1,6 @@
 import type { OrderItem } from '../orders/api';
 import styles from './Admin.module.css';
+import { toDeliver } from '../orders/orderText';
 
 type Props = {
   items: OrderItem[];
@@ -12,13 +13,13 @@ export function KeptEditor({ items, kept, onChange }: Props) {
   return (
     <ul className={styles.keptList}>
       {items.map((item) => {
-        const value = kept[item.product_id] ?? item.quantity;
+        const value = kept[item.product_id] ?? toDeliver(item);
         return (
           <li key={item.product_id}>
             <span className={styles.keptName}>
               <strong>{item.product_name}</strong>
               <small>
-                commandé : {item.quantity} · gardé : {value}
+                à livrer : {toDeliver(item)} · gardé : {value}
                 {value === 0 ? ' (refusé)' : ''}
               </small>
             </span>
@@ -34,7 +35,7 @@ export function KeptEditor({ items, kept, onChange }: Props) {
               <span aria-live="polite">{value}</span>
               <button
                 type="button"
-                disabled={value >= item.quantity}
+                disabled={value >= toDeliver(item)}
                 aria-label={`Un de plus gardé : ${item.product_name}`}
                 onClick={() => onChange(item.product_id, value + 1)}
               >

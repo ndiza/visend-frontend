@@ -31,6 +31,7 @@ function commission(id: number, overrides: Record<string, unknown> = {}) {
       {
         product_name: 'Montre',
         quantity_kept: 2,
+        quantity_missing: 0,
         unit_commission_xof: 5_000,
         commission_xof: 10_000,
       },

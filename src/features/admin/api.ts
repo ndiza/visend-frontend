@@ -86,6 +86,7 @@ export interface AdminOrder extends SellerOrderDetail {
     confirmed_at: string | null;
   }[];
   next_steps: string[];
+  can_mark_missing: boolean;
 }
 
 export interface OrderFilters {
@@ -303,3 +304,7 @@ export interface GlobalJournalEntry extends JournalEntry {
 
 export const fetchGlobalJournal = (params: { category?: string; actor?: string; page?: number }) =>
   apiFetch<Page<GlobalJournalEntry>>(`/admin/journal${qs(params)}`);
+
+/** Produit manquant avant l'expédition : la commande attend le choix du vendeur. */
+export const markMissing = (id: string, missing: Kept) =>
+  post<AdminOrder>(`/admin/orders/${id}/missing-items`, { missing });

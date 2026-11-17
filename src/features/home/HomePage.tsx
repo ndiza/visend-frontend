@@ -47,6 +47,7 @@ export function HomePage() {
 
   const firstName = (me.seller?.full_name ?? '').split(' ')[0] ?? '';
   const totalOrders = orders?.reduce((sum, o) => sum + o.count, 0) ?? 0;
+  const awaiting = orders?.find((o) => o.status === 'awaiting_seller')?.count ?? 0;
 
   return (
     <div className={styles.page}>
@@ -54,6 +55,12 @@ export function HomePage() {
 
       <AccountBanner />
       <SubscriptionBanner />
+      {awaiting > 0 && (
+        <Notice tone="danger" title="Un produit manque : votre choix est attendu">
+          {awaiting === 1 ? 'Une commande attend' : `${awaiting} commandes attendent`} votre réponse
+          : envoyer le reste ou annuler. <Link to="/app/commandes?etape=awaiting_seller">Voir</Link>
+        </Notice>
+      )}
 
       <Card className={styles.plan}>
         <div className={styles.planHead}>

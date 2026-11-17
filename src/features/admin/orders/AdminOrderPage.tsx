@@ -7,11 +7,12 @@ import { formatXof } from '../../../shared/lib/money';
 import { Button, Card, ChoiceGroup, Notice, TextField } from '../../../shared/ui';
 import { formatInternational } from '../../auth/phone';
 import { StatusBadge } from '../../orders/status';
-import { fetchAdminOrder, fetchOrderJournal, moveOrder } from '../api';
+import { fetchAdminOrder, fetchOrderJournal, markMissing, moveOrder } from '../api';
 import type { AdminOrder, JournalEntry } from '../api';
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
 import { Journal } from '../Journal';
+import { MissingCard } from './MissingCard';
 
 const STEP_BUTTONS: Record<string, string> = {
   confirmed: 'Confirmer la commande',
@@ -96,6 +97,12 @@ export function AdminOrderPage() {
         </Link>
       </p>
       {error && <Notice tone="danger" title={error} />}
+      {order.missing_choice_expected && (
+        <Notice tone="danger" title="En attente du vendeur">
+          Un produit manque. Le vendeur a été prévenu dans son espace et doit choisir : envoyer le
+          reste ou annuler la commande.
+        </Notice>
+      )}
 
       <div className={styles.detail}>
         <div className={styles.column}>
@@ -106,6 +113,7 @@ export function AdminOrderPage() {
                 <div key={item.product_id}>
                   <dt>
                     {item.quantity} × {item.product_name}
+                    {item.quantity_missing > 0 && ` (manquant : ${item.quantity_missing})`}
                     {item.quantity_kept !== null && ` (gardés : ${item.quantity_kept})`}
                   </dt>
                   <dd>{formatXof(item.unit_price_xof)} l’unité</dd>
@@ -246,6 +254,15 @@ export function AdminOrderPage() {
               />
             )}
           </div>
+          {order.can_mark_missing && (
+            <MissingCard
+              order={order}
+              onConfirm={async (missing) => {
+                setOrder(await markMissing(orderId, missing));
+                refreshJournal();
+              }}
+            />
+          )}
           <Journal entries={journal} />
         </div>
       </div>

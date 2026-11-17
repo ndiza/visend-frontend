@@ -19,6 +19,7 @@ const item = (
   product_name: name,
   quantity,
   quantity_kept: kept,
+  quantity_missing: 0,
   unit_price_xof: price,
   unit_commission_xof: price / 5,
 });
@@ -573,5 +574,70 @@ describe('Réglages', () => {
       wave_number: 'TEST 70 000 00 00',
       orange_money_number: '',
     });
+  });
+});
+
+describe('Produit manquant (admin)', () => {
+  it('signale un exemplaire introuvable, après confirmation', async () => {
+    const preparing = adminOrder({
+      status: 'preparing',
+      status_label: 'En préparation',
+      next_steps: ['cancelled', 'shipping'],
+      can_mark_missing: true,
+    });
+    const calls = renderAt('/admin/commandes/o1', {
+      'GET /admin/orders/o1': { status: 200, body: preparing },
+      'GET /admin/orders/o1/journal': { status: 200, body: [] },
+      'POST /admin/orders/o1/missing-items': {
+        status: 200,
+        body: adminOrder({
+          status: 'awaiting_seller',
+          status_label: 'Produit manquant : choix du vendeur',
+          missing_choice_expected: true,
+          can_mark_missing: false,
+          items: [
+            { ...item('p1', 'Montre', 2, 25_000), quantity_missing: 1 },
+            item('p2', 'Lampe', 1, 9_000),
+          ],
+        }),
+      },
+    });
+    await screen.findByText('Produit manquant ?');
+    expect(screen.queryByRole('button', { name: 'Signaler le manquant' })).toBeNull();
+    click('Un de plus manquant : Montre');
+    click('Signaler le manquant');
+    expect(screen.getByText(/Signaler 1 × Montre comme introuvable/)).toBeVisible();
+    click('Oui, signaler');
+
+    expect(await screen.findByText('En attente du vendeur')).toBeVisible();
+    expect(sent(calls, 'POST /admin/orders/o1/missing-items')).toEqual({
+      missing: [{ product_id: 'p1', quantity: 1 }],
+    });
+    expect(text()).toContain('2 × Montre (manquant : 1)');
+    expect(screen.queryByText('Produit manquant ?')).toBeNull();
+  });
+
+  it('à la livraison, on ne peut pas garder plus que ce qui reste à livrer', async () => {
+    renderAt('/admin/livraisons/o1', {
+      'GET /admin/orders/o1': {
+        status: 200,
+        body: adminOrder({
+          delivery: { city: 'Dakar', is_dakar: true, transport_fee_xof: 0 },
+          items: [{ ...item('p1', 'Montre', 2, 25_000), quantity_missing: 1 }],
+        }),
+      },
+      'POST /admin/orders/o1/delivery-quote': {
+        status: 200,
+        body: {
+          products_xof: 25_000,
+          transport_xof: 0,
+          to_collect_xof: 25_000,
+          commission_xof: 5_000,
+          nothing_kept: false,
+        },
+      },
+    });
+    expect(await screen.findByText(/à livrer : 1 · gardé : 1/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Un de plus gardé : Montre' })).toBeDisabled();
   });
 });
