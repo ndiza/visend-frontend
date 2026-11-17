@@ -7,10 +7,9 @@ import { whatsappUrl } from '../../shared/lib/support';
 import { Button, Card, Notice } from '../../shared/ui';
 import { fetchCommissionSummary, fetchOrderCounts } from '../seller/api';
 import type { Access, CommissionSummary, OrderCount } from '../seller/api';
+import { renewUrl, subscribeUrl } from '../seller/contact';
 import { useSeller } from '../seller/SellerContext';
 import styles from './HomePage.module.css';
-
-const RENEW_MESSAGE = 'Bonjour, je souhaite renouveler mon abonnement VISEND.';
 
 const STATE_LABEL: Record<Access['subscription_state'], string> = {
   active: 'Actif',
@@ -194,8 +193,8 @@ function AccountBanner() {
  * ouvre une conversation WhatsApp avec le support (PROPOSITION — NON VALIDÉE).
  */
 function SubscriptionBanner() {
-  const { access } = useSeller();
-  const renew = whatsappUrl(undefined, RENEW_MESSAGE);
+  const { me, access } = useSeller();
+  const renew = renewUrl(me, access.level);
   const renewLink = renew && (
     <a href={renew} target="_blank" rel="noopener noreferrer">
       Renouveler
@@ -234,11 +233,12 @@ function SubscriptionBanner() {
     );
   }
   if (access.subscription_state === 'none') {
+    const subscribe = subscribeUrl(me);
     return (
       <Notice tone="warning" title="Aucun abonnement actif">
         Choisissez un niveau pour voir le catalogue et commander.{' '}
-        {renew && (
-          <a href={renew} target="_blank" rel="noopener noreferrer">
+        {subscribe && (
+          <a href={subscribe} target="_blank" rel="noopener noreferrer">
             Nous contacter
           </a>
         )}

@@ -1,0 +1,323 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-2);
+  animation: visend-unblur 0.8s ease-out both;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.sub {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.tools {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-border-subtle);
+  border-radius: 9999px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+}
+
+.search:focus-within {
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  color: var(--color-text-primary);
+  outline: none;
+}
+
+.chip {
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-border-subtle);
+  border-radius: 9999px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+  color: #fff;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Grille de cartes : 2 colonnes sur téléphone, 3 sur un écran plus large. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (width >= 560px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+  animation: visend-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.card:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.card:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.card:nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 8px 8px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-lg);
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 100%;
+  margin-bottom: 8px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 60%,
+    var(--color-accent-soft),
+    var(--color-bg-page) 70%
+  );
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.noImage {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--color-text-muted);
+}
+
+.soldOut {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: var(--color-text-primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.name {
+  margin: 0 6px;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.price {
+  margin: 2px 6px 0;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* La commission est l'information clé du vendeur : pastille verte. */
+.commission {
+  align-self: flex-start;
+  margin: 6px 6px 0;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.commission span {
+  font-weight: 600;
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding: 0 8px 10px 14px;
+}
+
+.stock {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.sell {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand-primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+.sell:disabled {
+  background: var(--color-brand-primary-subtle);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.skeleton {
+  aspect-ratio: 0.72;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(100deg, #eceeea 30%, #f7f8f5 50%, #eceeea 70%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.state p {
+  margin: 0;
+}
+
+/* Incitation à monter de niveau (DEC-83) : aucun produit nommé ni montré. */
+.upgrade {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 22px var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-text-primary);
+  color: #fff;
+}
+
+.upgrade::before {
+  content: '';
+  position: absolute;
+  right: -60px;
+  top: -80px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(46 196 140 / 45%), rgb(46 196 140 / 0%) 70%);
+}
+
+.upgrade > * {
+  position: relative;
+  margin: 0;
+}
+
+.upgradeTitle {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.upgradeLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: 9999px;
+  background: #fff;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}

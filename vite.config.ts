@@ -8,6 +8,12 @@ const apiProxyTarget = process.env.VITE_DEV_API_PROXY ?? 'http://localhost:8000'
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // Polices toujours en fichiers séparés : la CSP de production (font-src 'self') bloque
+    // les polices intégrées en « data: ». Les autres petits fichiers suivent la règle de Vite.
+    assetsInlineLimit: (file) =>
+      file.endsWith('.woff2') || file.endsWith('.woff') ? false : undefined,
+  },
   server: {
     host: true,
     port: 5173,

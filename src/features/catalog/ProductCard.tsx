@@ -1,0 +1,71 @@
+import { Link, useNavigate } from 'react-router';
+
+import { formatXof } from '../../shared/lib/money';
+import { coverUrl } from './api';
+import type { Product } from './api';
+import styles from './CatalogPage.module.css';
+
+type Props = { product: Product; canOrder: boolean };
+
+/**
+ * Carte produit (SC-12) : image, nom, prix de vente, commission mise en avant, stock exact
+ * (DEC-66). En rupture : « Indisponible » et bouton désactivé (DEC-77).
+ */
+export function ProductCard({ product, canOrder }: Props) {
+  const navigate = useNavigate();
+  const cover = coverUrl(product);
+  const sellable = canOrder && product.is_available;
+  return (
+    <article className={styles.card}>
+      <Link to={`/app/catalogue/${product.id}`} className={styles.cardLink}>
+        <div className={styles.thumb}>
+          {cover ? (
+            <img src={cover} alt="" loading="lazy" />
+          ) : (
+            <span className={styles.noImage} aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="3"
+                  y="5"
+                  width="18"
+                  height="14"
+                  rx="3"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                />
+                <path d="m3 16 5-5 4 4 3-3 6 6" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+            </span>
+          )}
+          {!product.is_available && <span className={styles.soldOut}>Indisponible</span>}
+        </div>
+        <h2 className={styles.name}>{product.name}</h2>
+        <p className={styles.price}>{formatXof(product.price_xof)}</p>
+        <p className={styles.commission}>
+          <span>Commission</span> {formatXof(product.commission_xof)}
+        </p>
+      </Link>
+      <div className={styles.cardFoot}>
+        <p className={styles.stock}>
+          {product.is_available ? `${product.stock_available} en stock` : 'Rupture de stock'}
+        </p>
+        <button
+          type="button"
+          className={styles.sell}
+          disabled={!sellable}
+          aria-label={`Vendre ce produit : ${product.name}`}
+          onClick={() => void navigate(`/app/commandes/nouvelle?produit=${product.id}`)}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M12 5v14M5 12h14"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </article>
+  );
+}

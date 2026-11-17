@@ -6,7 +6,10 @@ import { PhoneVerificationPage } from '../features/auth/pages/PhoneVerificationP
 import { SignupPage } from '../features/auth/pages/SignupPage';
 import { TermsPage } from '../features/auth/pages/TermsPage';
 import { VerificationDocumentsPage } from '../features/auth/pages/VerificationDocumentsPage';
+import { CatalogPage } from '../features/catalog/CatalogPage';
+import { ProductPage } from '../features/catalog/ProductPage';
 import { HomePage } from '../features/home/HomePage';
+import { NewOrderPage } from '../features/orders/NewOrderPage';
 import { AccountPage } from '../features/seller/AccountPage';
 import { ComingSoonPage } from '../features/seller/ComingSoonPage';
 import { SellerLayout } from '../layouts/SellerLayout';
@@ -27,7 +30,9 @@ export function AppRoutes() {
       <Route path="/conditions" element={<TermsPage />} />
       <Route path="/app" element={<SellerLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="catalogue" element={<ComingSoonPage title="Catalogue" />} />
+        <Route path="catalogue" element={<CatalogPage />} />
+        <Route path="catalogue/:productId" element={<ProductPage />} />
+        <Route path="commandes/nouvelle" element={<NewOrderPage />} />
         <Route path="commandes" element={<ComingSoonPage title="Mes commandes" />} />
         <Route path="commissions" element={<ComingSoonPage title="Mes commissions" />} />
         <Route path="compte" element={<AccountPage />} />

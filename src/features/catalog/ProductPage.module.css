@@ -1,0 +1,302 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* Place pour la barre « Vendre ce produit », posée au-dessus des onglets. */
+  padding-bottom: 96px;
+}
+
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: 9999px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+}
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  animation: visend-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Grande image sur halo doux, comme les vitrines des inspirations. */
+.main {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 100%;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 60%,
+    var(--color-accent-soft),
+    var(--color-bg-surface) 72%
+  );
+  box-shadow: var(--shadow-card);
+}
+
+.main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.noImage {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--color-text-muted);
+}
+
+.soldOut {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--color-text-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.thumbs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: 2px;
+}
+
+.thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-bg-surface);
+  cursor: pointer;
+}
+
+.thumb[aria-pressed='true'] {
+  border-color: var(--color-text-primary);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  animation: visend-rise 0.5s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.name {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 800;
+  animation: visend-unblur 0.8s ease-out both;
+}
+
+.price {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.commission {
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.commission strong {
+  font-weight: 800;
+}
+
+.stock {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 20px var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.block h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.hint {
+  margin: -6px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.video {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.video video {
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: var(--color-text-primary);
+}
+
+.video figcaption {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.downloads {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.downloads li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: 0 6px 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-page);
+}
+
+.mediaLabel {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.mediaLabel span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: 9999px;
+  background: var(--color-brand-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Action principale toujours à portée du pouce, juste au-dessus des onglets. */
+.ctaBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-3) max(16px, env(safe-area-inset-right, 0px)) var(--space-2)
+    max(16px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(to top, var(--color-bg-page) 70%, rgb(243 244 241 / 0%));
+}
+
+.blocked {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.skeleton {
+  aspect-ratio: 1;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(100deg, #eceeea 30%, #f7f8f5 50%, #eceeea 70%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.state p {
+  margin: 0;
+}
+
+.stateTitle {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}

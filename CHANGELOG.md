@@ -6,6 +6,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Ajouté
 
+- Nouvelle commande (SC-14) en 3 étapes : produits (quantités, ajout depuis la liste, ruptures signalées), client final (champs obligatoires et facultatifs, villes avec gratuité à Dakar ou transport), récapitulatif (total à annoncer, mode de paiement, commission attendue, rappel d'annulation). Montants issus du devis de l'API ; envoi avec clé d'idempotence (pas de doublon après une coupure).
+
+### Corrigé
+
+- Build : les polices ne sont plus intégrées en `data:` (bloquées par la CSP de production).
+
+- Fiche produit (SC-13) : galerie avec vignettes, prix, commission, stock, description, vidéos chargées seulement à la demande avec leur taille (aperçu par la première photo), médias à télécharger pour les partager, « Vendre ce produit » toujours visible, cas « pas disponible » et rupture.
+- Messages WhatsApp « Renouveler » et « Monter de niveau » préremplis avec le nom, le numéro et le niveau (DEC-94).
+- Catalogue vendeur (SC-12) : cartes produit (image, prix, commission mise en avant, stock exact, « Indisponible »), recherche, filtre « En stock », « Voir plus », incitation à monter de niveau (DEC-83), ventes bloquées avec explication (abonnement expiré, compte en vérification). « Vendre ce produit » ouvre la future Nouvelle commande.
 - Identité « Halo » (DEC-93) : couleurs, police Plus Jakarta Sans hébergée (`@fontsource-variable/plus-jakarta-sans` 5.3.0), logo et favicon, boutons à flèche, animations (coupées si « réduire les animations »). Appliquée aux écrans d'accès.
 - Espace vendeur : barre de 5 onglets (DEC-82), écran Accueil (SC-11 : bannières de compte et d'abonnement, niveau et échéance, commissions, commandes par étape), onglet Compte avec déconnexion. Les autres onglets affichent « Cet écran arrive bientôt ».
 - Écrans d'accès SC-02 à SC-05 (exception DEC-86, sans maquette Figma) : inscription, code SMS (essais restants, renvoi après 60 s), CNI et compte Wave / Orange Money (contrôle du format et du poids avant envoi), connexion. Page d'attente provisoire après l'envoi des pièces.
