@@ -138,7 +138,7 @@ export function VerificationDocumentsPage() {
             setFieldErrors((f) => omit(f, 'name'));
           }}
         />
-        <Button type="submit" aria-busy={busy}>
+        <Button type="submit" arrow aria-busy={busy}>
           {busy ? 'Envoi…' : 'Envoyer pour validation'}
         </Button>
       </form>

@@ -6,6 +6,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Ajouté
 
+- Identité « Halo » (DEC-93) : couleurs, police Plus Jakarta Sans hébergée (`@fontsource-variable/plus-jakarta-sans` 5.3.0), logo et favicon, boutons à flèche, animations (coupées si « réduire les animations »). Appliquée aux écrans d'accès.
+- Espace vendeur : barre de 5 onglets (DEC-82), écran Accueil (SC-11 : bannières de compte et d'abonnement, niveau et échéance, commissions, commandes par étape), onglet Compte avec déconnexion. Les autres onglets affichent « Cet écran arrive bientôt ».
 - Écrans d'accès SC-02 à SC-05 (exception DEC-86, sans maquette Figma) : inscription, code SMS (essais restants, renvoi après 60 s), CNI et compte Wave / Orange Money (contrôle du format et du poids avant envoi), connexion. Page d'attente provisoire après l'envoi des pièces.
 - Retours du fondateur du 17/11/2026 (DEC-88 à DEC-90) : aucun code interne affiché ; aide sous le nom ; « Mot de passe oublié » renvoie vers WhatsApp (`VITE_SUPPORT_WHATSAPP`) ; préfixe +221 et clavier numérique ; bouton œil ; mot de passe de 8 caractères minimum ; bouton principal toujours actif, avec ce qui manque affiché sous chaque champ ; case des conditions obligatoire et page « Conditions d'utilisation » (texte à venir).
 - Choix de la photo de CNI en français, avec aperçu ; numéros affichés au format 77 000 00 01 ; un test vérifie qu'aucun code interne n'apparaît à l'écran (41 tests).

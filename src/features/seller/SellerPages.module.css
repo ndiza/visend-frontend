@@ -1,0 +1,40 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.rows div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rows dt {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.rows dd {
+  margin: 0;
+  font-weight: 700;
+}

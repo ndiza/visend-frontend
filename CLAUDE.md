@@ -4,7 +4,7 @@ Ce fichier complète le `CLAUDE.md` racine, qu'il faut lire en premier.
 
 ## Règles propres au frontend
 
-1. **Pas d'écran sans maquette Figma validée** (MISSION §2). Vérifiez le statut dans `docs/design/ui-components.md §4` avant d'intégrer un écran.
+1. **Écrans (DEC-92)** : plus besoin de maquette Figma. Structure tirée des wireframes v1 et de `docs/design/screen-inventory.md`, style tiré de `docs/design/inspirations/`. Chaque écran est validé par le fondateur dans son navigateur, en format téléphone. Aucun code interne (DEC-xx, PD-xx…) affiché à l'utilisateur.
 2. **Aucune règle métier côté client.** Visibilité, commissions, statuts et calculs d'argent viennent de l'API. Les gardes de route servent au confort, pas à la sécurité.
 3. **Montants :** entiers XOF fournis par l'API, affichés avec `formatXof`. Jamais de calcul financier.
 4. **Appels API :** toujours via `shared/api/client.ts` (même origine, CSRF). Jamais de jeton dans `localStorage`.

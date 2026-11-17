@@ -143,7 +143,7 @@ export function SignupPage() {
             conditions d’utilisation
           </Link>
         </Checkbox>
-        <Button type="submit" aria-busy={busy}>
+        <Button type="submit" arrow aria-busy={busy}>
           {busy ? 'Création…' : 'Créer mon compte'}
         </Button>
       </form>

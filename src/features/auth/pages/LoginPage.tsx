@@ -56,7 +56,10 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Se connecter">
+    <AuthLayout
+      title="Bon retour !"
+      subtitle="Connectez-vous pour suivre vos commandes et vos commissions."
+    >
       {errors.form && (
         <Notice tone="danger" title={errors.form}>
           Vérifiez votre numéro et votre mot de passe.
@@ -87,7 +90,7 @@ export function LoginPage() {
             setErrors((e) => omit(e, 'password'));
           }}
         />
-        <Button type="submit" aria-busy={busy}>
+        <Button type="submit" arrow aria-busy={busy}>
           {busy ? 'Connexion…' : 'Se connecter'}
         </Button>
       </form>

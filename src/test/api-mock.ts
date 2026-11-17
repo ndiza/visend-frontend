@@ -51,3 +51,42 @@ export function seller(overrides: Record<string, unknown> = {}) {
     },
   };
 }
+
+export function access(overrides: Record<string, unknown> = {}) {
+  return {
+    level: 2,
+    visibility_threshold_xof: 14_900,
+    subscription_state: 'active',
+    ends_at: '2026-12-12T10:00:00Z',
+    grace_until: '2026-12-15T10:00:00Z',
+    can_order: true,
+    reason: 'ok',
+    renewal_reminder: null,
+    can_upgrade: true,
+    ...overrides,
+  };
+}
+
+/** Réponses par défaut de l'espace vendeur (accès, commissions, commandes). */
+export function sellerSpace(
+  overrides: {
+    access?: Record<string, unknown>;
+    money?: Record<string, unknown>;
+    orders?: unknown[];
+  } = {},
+) {
+  return {
+    'GET /seller/access': { status: 200, body: access(overrides.access) },
+    'GET /seller/commissions/summary': {
+      status: 200,
+      body: {
+        due_xof: 12_000,
+        paid_xof: 45_500,
+        next_due_at: '2026-11-18T15:00:00Z',
+        outstanding_charges_xof: 0,
+        ...overrides.money,
+      },
+    },
+    'GET /seller/orders/summary': { status: 200, body: overrides.orders ?? [] },
+  };
+}

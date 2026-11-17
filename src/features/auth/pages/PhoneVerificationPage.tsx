@@ -100,7 +100,7 @@ export function PhoneVerificationPage() {
             setError(undefined);
           }}
         />
-        <Button type="submit" aria-busy={busy}>
+        <Button type="submit" arrow aria-busy={busy}>
           {busy ? 'Vérification…' : 'Confirmer'}
         </Button>
       </form>

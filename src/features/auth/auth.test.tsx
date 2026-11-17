@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppRoutes } from '../../app/routes';
 import { whatsappUrl } from '../../shared/lib/support';
-import { apiError, mockApi, seller } from '../../test/api-mock';
+import { apiError, mockApi, seller, sellerSpace } from '../../test/api-mock';
 import { nextPathFor } from './api';
 import type { Me } from './api';
 import { phoneDigits, phoneProblem, toInternational } from './phone';
@@ -263,7 +263,7 @@ describe('SC-03 Code SMS', () => {
     mockApi({ 'GET /auth/me': apiError(403, 'not_authenticated') });
     renderAt('/verification-telephone');
 
-    expect(await screen.findByRole('heading', { name: 'Se connecter' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /^Bon retour\s!$/ })).toBeVisible();
   });
 });
 
@@ -310,9 +310,14 @@ describe('SC-04 Pièces justificatives', () => {
 
   it('envoie la CNI et le compte Orange Money, puis affiche l’attente de validation', async () => {
     const done = seller({ phone_verified: true, documents_submitted: true });
+    let current = verified;
     const calls = mockApi({
-      'GET /auth/me': { status: 200, body: verified },
-      'PUT /seller/profile/verification': { status: 200, body: done },
+      'GET /auth/me': () => ({ status: 200, body: current }),
+      'PUT /seller/profile/verification': () => {
+        current = done;
+        return { status: 200, body: done };
+      },
+      ...sellerSpace(),
     });
     renderAt('/verification-compte');
     await screen.findByDisplayValue('77 000 00 01');
@@ -389,8 +394,14 @@ describe('SC-05 Connexion', () => {
   });
 
   it('affiche le texte WhatsApp sans lien tant que le numéro n’est pas réglé', () => {
+    // Indépendant de la machine : .env.local peut contenir un vrai numéro.
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '');
+    mockApi({});
+    renderAt('/connexion');
+
+    expect(screen.getByText('Contactez-nous sur WhatsApp.')).toBeVisible();
+    expect(screen.queryByRole('link', { name: /WhatsApp/ })).toBeNull();
     expect(whatsappUrl('')).toBeNull();
-    expect(whatsappUrl(undefined)).toBeNull();
   });
 
   it('affiche un message neutre si les identifiants sont faux', async () => {
@@ -461,11 +472,11 @@ describe('SC-05 Connexion', () => {
   it('redirige la racine vers la connexion', () => {
     mockApi({});
     renderAt('/');
-    expect(screen.getByRole('heading', { name: 'Se connecter' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: /^Bon retour\s!$/ })).toBeVisible();
   });
 });
 
-describe('Page d’attente provisoire', () => {
+describe('Onglet Compte', () => {
   it('se déconnecte', async () => {
     const calls = mockApi({
       'GET /auth/me': {
@@ -473,12 +484,13 @@ describe('Page d’attente provisoire', () => {
         body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
       },
       'POST /auth/logout': { status: 204 },
+      ...sellerSpace(),
     });
-    renderAt('/app');
-    expect(await screen.findByText('Compte validé')).toBeVisible();
+    renderAt('/app/compte');
+    expect(await screen.findByText('+221 77 000 00 01')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
 
-    expect(await screen.findByRole('heading', { name: 'Se connecter' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /^Bon retour\s!$/ })).toBeVisible();
     expect(calls.some((c) => c.key === 'POST /auth/logout')).toBe(true);
   });
 });

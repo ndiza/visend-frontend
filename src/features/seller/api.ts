@@ -1,0 +1,32 @@
+/** Données de l'espace vendeur. Toutes les règles sont calculées par l'API. */
+import { apiFetch } from '../../shared/api/client';
+
+export interface Access {
+  level: number | null;
+  visibility_threshold_xof: number | null;
+  subscription_state: 'none' | 'active' | 'grace' | 'expired';
+  ends_at: string | null;
+  grace_until: string | null;
+  can_order: boolean;
+  reason: string;
+  renewal_reminder: 'soon' | 'today' | null;
+  can_upgrade: boolean;
+}
+
+export interface OrderCount {
+  status: string;
+  label: string;
+  count: number;
+}
+
+export interface CommissionSummary {
+  due_xof: number;
+  paid_xof: number;
+  next_due_at: string | null;
+  outstanding_charges_xof: number;
+}
+
+export const fetchAccess = () => apiFetch<Access>('/seller/access');
+export const fetchOrderCounts = () => apiFetch<OrderCount[]>('/seller/orders/summary');
+export const fetchCommissionSummary = () =>
+  apiFetch<CommissionSummary>('/seller/commissions/summary');

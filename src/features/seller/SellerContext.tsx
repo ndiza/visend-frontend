@@ -1,0 +1,18 @@
+import { createContext, useContext } from 'react';
+
+import type { Me } from '../auth/api';
+import type { Access } from './api';
+
+export interface SellerSession {
+  me: Me;
+  access: Access;
+}
+
+export const SellerContext = createContext<SellerSession | null>(null);
+
+/** Vendeur connecté et son accès (niveau, abonnement), chargés par l'espace vendeur. */
+export function useSeller(): SellerSession {
+  const session = useContext(SellerContext);
+  if (!session) throw new Error('useSeller doit être utilisé dans SellerLayout');
+  return session;
+}

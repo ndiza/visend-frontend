@@ -5,16 +5,90 @@ import styles from './ui.module.css';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'secondary';
+  /** Flèche dans un cercle blanc, pour l'action principale d'un écran. */
+  arrow?: boolean;
 };
 
-export function Button({ variant = 'primary', className, ...props }: ButtonProps) {
+export function Button({
+  variant = 'primary',
+  arrow = false,
+  className,
+  children,
+  ...props
+}: ButtonProps) {
   return (
     <button
       type="button"
       {...props}
-      className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}
-    />
+      className={[styles.button, styles[variant], arrow && styles.withArrow, className]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {arrow ? <span>{children}</span> : children}
+      {arrow && (
+        <span className={styles.arrow} aria-hidden="true">
+          <ArrowIcon />
+        </span>
+      )}
+    </button>
   );
+}
+
+export function ArrowIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 12h13M13 6l6 6-6 6"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Logo VISEND : symbole (V dont la branche droite devient une flèche) et mot « visend ». */
+export function Logo({ size = 40, wordmark = true }: { size?: number; wordmark?: boolean }) {
+  return (
+    <span className={styles.logo}>
+      <svg width={size} height={size} viewBox="0 0 40 40" role="img" aria-label="VISEND">
+        <rect width="40" height="40" rx="12" fill="#111311" />
+        <path
+          d="M10.5 12.5 19 28.5 30 10"
+          fill="none"
+          stroke="#fff"
+          strokeWidth="3.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M23.5 10H30v6.5"
+          fill="none"
+          stroke="#2ec48c"
+          strokeWidth="3.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {wordmark && (
+        <span className={styles.wordmark} aria-hidden="true">
+          visend
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Carte blanche arrondie, ombre légère. */
+export function Card({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string | undefined;
+}) {
+  return <div className={[styles.card, className].filter(Boolean).join(' ')}>{children}</div>;
 }
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'prefix'> & {
@@ -158,7 +232,11 @@ export function Checkbox({ checked, onChange, error, children }: CheckboxProps) 
   );
 }
 
-type NoticeProps = { tone?: 'info' | 'danger' | 'success'; title: string; children?: ReactNode };
+type NoticeProps = {
+  tone?: 'info' | 'danger' | 'success' | 'warning';
+  title: string;
+  children?: ReactNode;
+};
 
 export function Notice({ tone = 'info', title, children }: NoticeProps) {
   return (

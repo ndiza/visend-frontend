@@ -1,0 +1,212 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { AppRoutes } from '../../app/routes';
+import { formatXof } from '../../shared/lib/money';
+import { apiError, mockApi, seller, sellerSpace } from '../../test/api-mock';
+
+const ready = (overrides: Record<string, unknown> = {}) =>
+  seller({ phone_verified: true, documents_submitted: true, status: 'approved', ...overrides });
+
+function renderHome(options: Parameters<typeof sellerSpace>[0] = {}, me = ready()) {
+  const calls = mockApi({ 'GET /auth/me': { status: 200, body: me }, ...sellerSpace(options) });
+  render(
+    <MemoryRouter initialEntries={['/app']}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+  return calls;
+}
+
+const text = () => (document.body.textContent ?? '').replace(/\s+/g, ' ');
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe('SC-11 Accueil vendeur', () => {
+  it('montre le niveau, l’échéance et l’argent, sans code interne', async () => {
+    renderHome();
+
+    expect(await screen.findByRole('heading', { name: 'Bonjour Awa' })).toBeVisible();
+    expect(screen.getByText('Niveau 2')).toBeVisible();
+    expect(screen.getByText('Actif')).toBeVisible();
+    expect(await screen.findByText(/Échéance : 12 décembre 2026/)).toBeVisible();
+    expect(await screen.findByText('18 novembre')).toBeVisible();
+    expect(text()).toContain(formatXof(12_000).replace(/\s+/g, ' '));
+    expect(text()).toContain(formatXof(45_500).replace(/\s+/g, ' '));
+    expect(screen.queryByText('Montant restant dû')).toBeNull();
+    expect(text()).not.toMatch(/\b(DEC|PD|SC|ADR)-\d+/);
+  });
+
+  it('montre le montant restant dû après un refus hors de Dakar', async () => {
+    renderHome({ money: { outstanding_charges_xof: 5_000 } });
+
+    expect(await screen.findByText('Montant restant dû')).toBeVisible();
+    expect(screen.getByText(/Retenu sur vos prochaines commissions/)).toBeVisible();
+  });
+
+  it('a 5 onglets avec l’Accueil en premier et actif', async () => {
+    renderHome();
+    const nav = await screen.findByRole('navigation', { name: 'Navigation principale' });
+    const links = within(nav).getAllByRole('link');
+
+    expect(links.map((l) => l.textContent)).toEqual([
+      'Accueil',
+      'Catalogue',
+      'Commandes',
+      'Commissions',
+      'Compte',
+    ]);
+    expect(links[0]).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('liste les commandes par étape avec un lien vers chaque étape', async () => {
+    renderHome({
+      orders: [
+        { status: 'new', label: 'Nouvelle', count: 2 },
+        { status: 'shipping', label: 'En livraison', count: 1 },
+      ],
+    });
+
+    const link = await screen.findByRole('link', { name: /Nouvelle\s*2/ });
+    expect(link).toHaveAttribute('href', '/app/commandes?etape=new');
+    expect(screen.getByRole('link', { name: 'Tout voir' })).toBeVisible();
+  });
+
+  it('indique qu’il n’y a encore aucune commande', async () => {
+    renderHome();
+    expect(await screen.findByText('Aucune commande pour le moment.')).toBeVisible();
+  });
+
+  it('propose « Nouvelle commande » seulement si le vendeur peut commander', async () => {
+    renderHome();
+    fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle commande' }));
+    expect(await screen.findByRole('heading', { name: 'Catalogue' })).toBeVisible();
+  });
+});
+
+describe('Bannières du compte', () => {
+  it('compte en cours de vérification', async () => {
+    renderHome(
+      { access: { can_order: false, reason: 'account_pending_review' } },
+      ready({ status: 'pending_review' }),
+    );
+
+    expect(await screen.findByText('Compte en cours de vérification')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Nouvelle commande' })).toBeNull();
+  });
+
+  it('demande refusée : motif et lien pour corriger', async () => {
+    // Un vendeur refusé est renvoyé vers ses pièces ; la bannière sert si l'accès est direct.
+    renderHome({}, ready({ status: 'rejected', review_note: 'CNI floue' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Vérification de votre compte' }),
+    ).toBeVisible();
+  });
+
+  it('compte suspendu : motif et contact WhatsApp', async () => {
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
+    renderHome(
+      { access: { can_order: false, reason: 'account_suspended', level: null } },
+      ready({ status: 'suspended', review_note: 'Trop de refus' }),
+    );
+
+    expect(await screen.findByText('Compte suspendu')).toBeVisible();
+    expect(screen.getByText(/Motif : Trop de refus/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Contactez-nous sur WhatsApp' })).toBeVisible();
+  });
+});
+
+describe('Bannières d’abonnement', () => {
+  it('rappel 3 jours avant l’échéance, avec « Renouveler »', async () => {
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
+    renderHome({ access: { renewal_reminder: 'soon' } });
+
+    expect(
+      await screen.findByText('Votre abonnement Niveau 2 se termine le 12 décembre'),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Renouveler' }).getAttribute('href')).toMatch(
+      /^https:\/\/wa\.me\/221770000000\?text=/,
+    );
+  });
+
+  it('rappel le jour de l’échéance', async () => {
+    renderHome({ access: { renewal_reminder: 'today' } });
+    expect(
+      await screen.findByText('Votre abonnement Niveau 2 se termine aujourd’hui'),
+    ).toBeVisible();
+  });
+
+  it('période de grâce : date limite pour commander', async () => {
+    renderHome({ access: { subscription_state: 'grace' } });
+    expect(
+      await screen.findByText(/Vous pouvez encore commander jusqu’au 15 décembre/),
+    ).toBeVisible();
+    expect(screen.getByText('Période de grâce')).toBeVisible();
+  });
+
+  it('expiré : commandes bloquées, catalogue visible', async () => {
+    renderHome({ access: { subscription_state: 'expired', can_order: false } });
+
+    expect(await screen.findByText('Abonnement expiré : commandes bloquées')).toBeVisible();
+    expect(screen.getByText(/Terminé le 12 décembre 2026/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Nouvelle commande' })).toBeNull();
+  });
+
+  it('aucun abonnement', async () => {
+    renderHome({
+      access: { subscription_state: 'none', level: null, ends_at: null, can_order: false },
+    });
+    expect(await screen.findByText('Aucun abonnement actif')).toBeVisible();
+  });
+});
+
+describe('Chargement de l’espace vendeur', () => {
+  it('renvoie un compte incomplet vers l’étape à finir', async () => {
+    renderHome({}, seller());
+    expect(await screen.findByRole('heading', { name: 'Confirmez votre numéro' })).toBeVisible();
+  });
+
+  it('renvoie vers la connexion sans session', async () => {
+    mockApi({ 'GET /auth/me': apiError(403, 'not_authenticated') });
+    render(
+      <MemoryRouter initialEntries={['/app']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { name: /^Bon retour\s!$/ })).toBeVisible();
+  });
+
+  it('propose de réessayer si les chiffres ne se chargent pas', async () => {
+    let fail = true;
+    mockApi({
+      'GET /auth/me': { status: 200, body: ready() },
+      ...sellerSpace(),
+      'GET /seller/orders/summary': () =>
+        fail ? { status: 500, body: {} } : { status: 200, body: [] },
+    });
+    render(
+      <MemoryRouter initialEntries={['/app']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Impossible de charger vos chiffres.')).toBeVisible();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByText('Aucune commande pour le moment.')).toBeVisible();
+  });
+
+  it('propose de réessayer si l’espace ne se charge pas', async () => {
+    mockApi({ 'GET /auth/me': { status: 500, body: {} } });
+    render(
+      <MemoryRouter initialEntries={['/app']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(/Impossible de charger votre espace/)).toBeVisible();
+  });
+});

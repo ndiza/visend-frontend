@@ -1,0 +1,233 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Arrivée en cascade (désactivée si le téléphone demande moins d'animations). */
+.page > * {
+  animation: visend-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.page > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.page > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.page > :nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+.page > :nth-child(n + 5) {
+  animation-delay: 0.24s;
+}
+
+.page > .hello {
+  animation: visend-unblur 0.8s ease-out both;
+}
+
+.hello {
+  margin: var(--space-2) 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.eyebrow,
+.eyebrowLight {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.plan {
+  gap: var(--space-2);
+}
+
+.planHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.level {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Pastille d'état : toujours un texte, jamais la couleur seule. */
+.pill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.active {
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success-fg);
+}
+
+.grace {
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning-fg);
+}
+
+.expired {
+  background: var(--color-status-danger-bg);
+  color: var(--color-status-danger-fg);
+}
+
+.none {
+  background: var(--color-status-info-bg);
+  color: var(--color-status-info-fg);
+}
+
+/* Carte « argent » : encre foncée et halo vert, la plus visible de l'écran. */
+.money {
+  position: relative;
+  overflow: hidden;
+  gap: var(--space-2);
+  background: var(--color-text-primary);
+  color: #fff;
+}
+
+.money::before {
+  content: '';
+  position: absolute;
+  top: -90px;
+  right: -70px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(46 196 140 / 45%), rgb(46 196 140 / 0%) 70%);
+  pointer-events: none;
+}
+
+.money > * {
+  position: relative;
+}
+
+.eyebrowLight {
+  color: rgb(255 255 255 / 70%);
+}
+
+.big {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.moneyRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid rgb(255 255 255 / 15%);
+}
+
+.moneyRows div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 14px;
+}
+
+.moneyRows dt {
+  color: rgb(255 255 255 / 70%);
+}
+
+.moneyRows dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.moneyNote {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(255 255 255 / 70%);
+}
+
+.orders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sectionHead h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.sectionHead a {
+  color: var(--color-accent-strong);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.count {
+  min-width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
