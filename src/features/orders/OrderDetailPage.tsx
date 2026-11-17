@@ -1,0 +1,267 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router';
+
+import { ApiError } from '../../shared/api/client';
+import { formatDayTime } from '../../shared/lib/date';
+import { formatXof } from '../../shared/lib/money';
+import { Button, Card, Notice } from '../../shared/ui';
+import { formatInternational } from '../auth/phone';
+import { cancelOrder, fetchOrder } from './api';
+import type { SellerOrderDetail } from './api';
+import styles from './Orders.module.css';
+import { partialMention } from './orderText';
+import { StatusBadge } from './status';
+import { usePolling } from './usePolling';
+
+type State =
+  | { kind: 'loading' }
+  | { kind: 'ready'; order: SellerOrderDetail }
+  | { kind: 'missing' }
+  | { kind: 'failed' };
+
+/**
+ * SC-16 : détail d'une commande. Produits commandés et gardés, client, historique daté,
+ * commission et son échéance (DEC-63), annulation avec confirmation (DEC-65).
+ */
+export function OrderDetailPage() {
+  const { orderId = '' } = useParams();
+  const [state, setState] = useState<State>({ kind: 'loading' });
+  const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const load = useCallback(() => {
+    fetchOrder(orderId)
+      .then((order) => setState({ kind: 'ready', order }))
+      .catch((err: unknown) => {
+        setState((current) =>
+          current.kind === 'ready'
+            ? current // rafraîchissement raté : on garde l'affichage
+            : { kind: err instanceof ApiError && err.status === 404 ? 'missing' : 'failed' },
+        );
+      });
+  }, [orderId]);
+
+  useEffect(load, [load]);
+  usePolling(load);
+
+  async function onCancel() {
+    setCancelling(true);
+    setError(undefined);
+    try {
+      const order = await cancelOrder(orderId);
+      setState({ kind: 'ready', order });
+      setConfirming(false);
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.code === 'cancellation_not_allowed'
+          ? 'La commande est déjà en préparation : seul VISEND peut encore l’annuler.'
+          : 'L’annulation n’a pas abouti. Réessayez.',
+      );
+      setConfirming(false);
+      load();
+    } finally {
+      setCancelling(false);
+    }
+  }
+
+  const back = (
+    <Link to="/app/commandes" className={styles.back} aria-label="Retour à mes commandes">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M19 12H6M11 6l-6 6 6 6"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      Mes commandes
+    </Link>
+  );
+
+  if (state.kind !== 'ready') {
+    return (
+      <div className={styles.page}>
+        {back}
+        {state.kind === 'loading' ? (
+          <p className={styles.muted} role="status">
+            Chargement…
+          </p>
+        ) : state.kind === 'missing' ? (
+          <div className={styles.state}>
+            <p>Cette commande est introuvable.</p>
+          </div>
+        ) : (
+          <div className={styles.state}>
+            <p>Impossible de charger cette commande.</p>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setState({ kind: 'loading' });
+                load();
+              }}
+            >
+              Réessayer
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const { order } = state;
+  const partial = partialMention(order.items);
+  const recorded = order.items.every((i) => i.quantity_kept !== null);
+  const waitingMoney = order.status === 'delivered' && order.commission === null;
+
+  return (
+    <div className={styles.page}>
+      {back}
+
+      <header className={styles.detailHead}>
+        <StatusBadge status={order.status} label={order.status_label} />
+        <h1 className={styles.title}>{order.customer.name}</h1>
+        <p className={styles.muted}>
+          {order.delivery.city} · commandée le {formatDayTime(order.created_at)}
+        </p>
+        {partial && <p className={styles.partial}>{partial}</p>}
+      </header>
+
+      {error && <Notice tone="danger" title={error} />}
+
+      {order.commission ? (
+        <Card className={styles.moneyCard}>
+          <span className={styles.eyebrow}>Votre commission · {order.commission.status_label}</span>
+          <p className={styles.big}>{formatXof(order.commission.net_xof)}</p>
+          {order.commission.deducted_xof > 0 && (
+            <p className={styles.moneyNote}>
+              {formatXof(order.commission.amount_xof)} moins{' '}
+              {formatXof(order.commission.deducted_xof)} retenus (colis refusés hors de Dakar).
+            </p>
+          )}
+          {order.commission.status !== 'paid' && (
+            <p className={styles.moneyNote}>
+              Versement attendu au plus tard le {formatDayTime(order.commission.due_at)}.
+            </p>
+          )}
+        </Card>
+      ) : waitingMoney ? (
+        <Notice title="Livrée : en attente de l’encaissement">
+          {order.delivery.is_dakar
+            ? 'Votre commission sera calculée dès que le livreur aura remis les espèces à VISEND.'
+            : 'Votre commission sera calculée dès que VISEND aura reçu le paiement du client.'}
+        </Notice>
+      ) : ['confirmed', 'preparing'].includes(order.status) ? (
+        <Notice title="Bon à savoir">
+          Si un produit manque au moment de préparer le colis, VISEND vous contacte pour choisir
+          avec votre client entre une livraison partielle et l’annulation.
+        </Notice>
+      ) : null}
+
+      <Card>
+        <h2 className={styles.cardTitle}>Produits</h2>
+        <ul className={styles.detailItems}>
+          {order.items.map((item) => (
+            <li key={item.product_id}>
+              <span>
+                {item.quantity} × {item.product_name}
+                {recorded && (
+                  <small className={styles.kept}>
+                    {item.quantity_kept === item.quantity
+                      ? 'gardé'
+                      : item.quantity_kept === 0
+                        ? 'refusé'
+                        : `${item.quantity_kept ?? 0} gardé${(item.quantity_kept ?? 0) > 1 ? 's' : ''} sur ${item.quantity}`}
+                  </small>
+                )}
+              </span>
+              <span className={styles.unit}>{formatXof(item.unit_price_xof)} l’unité</span>
+            </li>
+          ))}
+        </ul>
+        <dl className={styles.totals}>
+          <div>
+            <dt>Transport</dt>
+            <dd>{order.delivery.is_dakar ? 'Gratuit' : formatXof(order.totals.transport_xof)}</dd>
+          </div>
+          <div>
+            <dt>À encaisser auprès du client</dt>
+            <dd>{formatXof(order.totals.to_announce_xof)}</dd>
+          </div>
+          <div>
+            <dt>Commission attendue</dt>
+            <dd className={styles.commission}>{formatXof(order.totals.expected_commission_xof)}</dd>
+          </div>
+        </dl>
+      </Card>
+
+      <Card>
+        <h2 className={styles.cardTitle}>Client</h2>
+        <dl className={styles.info}>
+          <div>
+            <dt>Téléphone</dt>
+            <dd>
+              {formatInternational(order.customer.phone)}
+              {order.customer.phone_2 && ` · ${formatInternational(order.customer.phone_2)}`}
+            </dd>
+          </div>
+          <div>
+            <dt>Adresse</dt>
+            <dd>
+              {order.customer.address}, {order.delivery.city}
+            </dd>
+          </div>
+          <div>
+            <dt>Point de repère</dt>
+            <dd>{order.customer.landmark}</dd>
+          </div>
+          {order.customer.preferred_delivery_slot && (
+            <div>
+              <dt>Créneau souhaité</dt>
+              <dd>{order.customer.preferred_delivery_slot}</dd>
+            </div>
+          )}
+          {order.customer.comment && (
+            <div>
+              <dt>Commentaire</dt>
+              <dd>{order.customer.comment}</dd>
+            </div>
+          )}
+        </dl>
+      </Card>
+
+      <Card>
+        <h2 className={styles.cardTitle}>Historique</h2>
+        <ol className={styles.timeline}>
+          {order.history.map((event) => (
+            <li key={`${event.to}-${event.at}`}>
+              <strong>{event.label}</strong>
+              <span className={styles.muted}>{formatDayTime(event.at)}</span>
+            </li>
+          ))}
+        </ol>
+      </Card>
+
+      {order.can_cancel &&
+        (confirming ? (
+          <Card className={styles.confirm}>
+            <p>
+              <strong>Annuler cette commande ?</strong> Les produits redeviennent disponibles. Cette
+              action est définitive.
+            </p>
+            <Button aria-busy={cancelling} onClick={() => void onCancel()}>
+              {cancelling ? 'Annulation…' : 'Oui, annuler la commande'}
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirming(false)}>
+              Non, la garder
+            </Button>
+          </Card>
+        ) : (
+          <Button variant="secondary" onClick={() => setConfirming(true)}>
+            Annuler la commande
+          </Button>
+        ))}
+    </div>
+  );
+}

@@ -10,6 +10,8 @@ import { CatalogPage } from '../features/catalog/CatalogPage';
 import { ProductPage } from '../features/catalog/ProductPage';
 import { HomePage } from '../features/home/HomePage';
 import { NewOrderPage } from '../features/orders/NewOrderPage';
+import { OrderDetailPage } from '../features/orders/OrderDetailPage';
+import { OrdersPage } from '../features/orders/OrdersPage';
 import { AccountPage } from '../features/seller/AccountPage';
 import { ComingSoonPage } from '../features/seller/ComingSoonPage';
 import { SellerLayout } from '../layouts/SellerLayout';
@@ -33,7 +35,8 @@ export function AppRoutes() {
         <Route path="catalogue" element={<CatalogPage />} />
         <Route path="catalogue/:productId" element={<ProductPage />} />
         <Route path="commandes/nouvelle" element={<NewOrderPage />} />
-        <Route path="commandes" element={<ComingSoonPage title="Mes commandes" />} />
+        <Route path="commandes" element={<OrdersPage />} />
+        <Route path="commandes/:orderId" element={<OrderDetailPage />} />
         <Route path="commissions" element={<ComingSoonPage title="Mes commissions" />} />
         <Route path="compte" element={<AccountPage />} />
       </Route>

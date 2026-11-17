@@ -53,6 +53,8 @@ export interface CreatedOrder {
     transport_xof: number;
     to_announce_xof: number;
     expected_commission_xof: number;
+    /** Vrai une fois la livraison saisie : seuls les exemplaires gardés comptent. */
+    counts_kept_only?: boolean;
   };
   delivery: { city: string; is_dakar: boolean; transport_fee_xof: number };
   customer: { name: string; phone: string };
@@ -76,3 +78,65 @@ export const createOrder = (
     body: JSON.stringify(body),
     headers: { 'Idempotency-Key': idempotencyKey },
   });
+
+export interface OrderItem {
+  product_id: string;
+  product_name: string;
+  quantity: number;
+  quantity_kept: number | null;
+  unit_price_xof: number;
+  unit_commission_xof: number;
+}
+
+export interface SellerOrder {
+  id: string;
+  status: string;
+  status_label: string;
+  is_partially_delivered: boolean;
+  can_cancel: boolean;
+  customer: {
+    name: string;
+    phone: string;
+    phone_2: string;
+    address: string;
+    landmark: string;
+    comment: string;
+    preferred_delivery_slot: string;
+  };
+  delivery: { city: string; is_dakar: boolean; transport_fee_xof: number };
+  items: OrderItem[];
+  totals: CreatedOrder['totals'];
+  created_at: string;
+}
+
+export interface SellerOrderDetail extends SellerOrder {
+  history: { from: string; to: string; label: string; at: string }[];
+  commission: {
+    amount_xof: number;
+    deducted_xof: number;
+    net_xof: number;
+    due_at: string;
+    status: string;
+    status_label: string;
+  } | null;
+}
+
+export interface OrdersPage {
+  count: number;
+  next: string | null;
+  results: SellerOrder[];
+}
+
+export function fetchOrders(params: { status?: string; search?: string; page?: number }) {
+  const query = new URLSearchParams();
+  if (params.status) query.set('status', params.status);
+  if (params.search) query.set('search', params.search);
+  if (params.page && params.page > 1) query.set('page', String(params.page));
+  const qs = query.toString();
+  return apiFetch<OrdersPage>(`/seller/orders${qs ? `?${qs}` : ''}`);
+}
+
+export const fetchOrder = (id: string) => apiFetch<SellerOrderDetail>(`/seller/orders/${id}`);
+
+export const cancelOrder = (id: string) =>
+  apiFetch<SellerOrderDetail>(`/seller/orders/${id}/cancel`, { method: 'POST' });
