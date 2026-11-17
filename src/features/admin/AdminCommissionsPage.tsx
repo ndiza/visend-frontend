@@ -1,0 +1,271 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
+
+import { ApiError } from '../../shared/api/client';
+import { formatDayTime } from '../../shared/lib/date';
+import { formatXof } from '../../shared/lib/money';
+import { Card, Notice } from '../../shared/ui';
+import { formatInternational } from '../auth/phone';
+import {
+  createPayout,
+  fetchAdminCommissions,
+  fetchPayouts,
+  PAYOUT_LABELS,
+  payoutFailed,
+  payoutSucceeded,
+  WALLETS,
+} from '../commissions/api';
+import type { Commission, Payout } from '../commissions/api';
+import styles from './Admin.module.css';
+import { ConfirmAction } from './Confirm';
+
+type Tab = 'due' | 'pending' | 'history';
+
+/**
+ * SC-38 : commissions à verser, triées par échéance (DEC-63). Versement validé par l'admin,
+ * un vendeur à la fois, une ou plusieurs commissions (DEC-62) ; virement manuel en attendant
+ * le prestataire (PD-08) ; commissions gelées d'un vendeur suspendu (DEC-80).
+ */
+export function AdminCommissionsPage() {
+  const [tab, setTab] = useState<Tab>('due');
+  const [due, setDue] = useState<Commission[] | null>(null);
+  const [payouts, setPayouts] = useState<Payout[] | null>(null);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string }>();
+  // Heure de référence pour « en retard », relue à chaque chargement des données.
+  const [now, setNow] = useState(() => Date.now());
+
+  const load = useCallback(() => {
+    fetchAdminCommissions('due')
+      .then((p) => {
+        setDue(p.results);
+        setNow(Date.now());
+      })
+      .catch(() => setDue([]));
+    fetchPayouts('')
+      .then((p) => setPayouts(p.results))
+      .catch(() => setPayouts([]));
+  }, []);
+
+  useEffect(load, [load]);
+
+  const bySeller = new Map<string, Commission[]>();
+  for (const c of due ?? []) bySeller.set(c.seller.id, [...(bySeller.get(c.seller.id) ?? []), c]);
+
+  async function approve(commissions: Commission[]) {
+    const ids = commissions.filter((c) => selected.has(c.id)).map((c) => c.id);
+    try {
+      const payout = await createPayout(ids.length ? ids : commissions.map((c) => c.id));
+      setNotice({
+        tone: 'success',
+        text: `Versement de ${formatXof(payout.amount_xof)} validé pour ${payout.seller.full_name}. Faites le virement, puis saisissez sa référence dans « Virements à faire ».`,
+      });
+      setSelected(new Set());
+      load();
+    } catch (err) {
+      setNotice({
+        tone: 'danger',
+        text: err instanceof ApiError ? err.message : 'Le versement n’a pas été validé.',
+      });
+    }
+  }
+
+  async function finish(payout: Payout, ok: boolean, reference?: string) {
+    try {
+      if (ok) await payoutSucceeded(payout.id, reference ?? '');
+      else await payoutFailed(payout.id);
+      setNotice({
+        tone: 'success',
+        text: ok
+          ? `Virement de ${formatXof(payout.amount_xof)} à ${payout.seller.full_name} enregistré comme réussi.`
+          : `Virement marqué échoué : les commissions de ${payout.seller.full_name} sont de nouveau à verser.`,
+      });
+      load();
+    } catch (err) {
+      setNotice({
+        tone: 'danger',
+        text: err instanceof ApiError ? err.message : 'L’enregistrement n’a pas abouti.',
+      });
+    }
+  }
+
+  const pending = payouts?.filter((p) => p.status === 'pending') ?? [];
+  const history = payouts?.filter((p) => p.status !== 'pending') ?? [];
+
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.title}>Commissions</h1>
+      <div className={styles.chips} role="group" aria-label="Vue">
+        {(
+          [
+            ['due', `À verser (${due?.length ?? '…'})`],
+            ['pending', `Virements à faire (${payouts ? pending.length : '…'})`],
+            ['history', 'Historique'],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={tab === value}
+            onClick={() => setTab(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {notice && <Notice tone={notice.tone} title={notice.text} />}
+
+      {tab === 'due' &&
+        (due === null ? (
+          <p className={styles.muted}>Chargement…</p>
+        ) : due.length === 0 ? (
+          <p className={styles.state}>Aucune commission à verser.</p>
+        ) : (
+          [...bySeller.values()].map((commissions) => {
+            const seller = commissions[0]!.seller;
+            return (
+              <Card key={seller.id}>
+                <div className={styles.head}>
+                  <h2 className={styles.cardTitle}>
+                    <Link className={styles.textLink} to={`/admin/vendeurs/${seller.id}`}>
+                      {seller.full_name}
+                    </Link>
+                  </h2>
+                  {seller.frozen && (
+                    <span className={`${styles.pill} ${styles.bad}`}>
+                      Gelées : vendeur suspendu
+                    </span>
+                  )}
+                </div>
+                <p className={styles.muted}>
+                  Vers {WALLETS[seller.payout.wallet] ?? '—'}{' '}
+                  {seller.payout.phone ? formatInternational(seller.payout.phone) : ''} · titulaire{' '}
+                  <strong>{seller.payout.account_name || '—'}</strong>
+                </p>
+                <ul className={styles.rows}>
+                  {commissions.map((c) => {
+                    const late = new Date(c.due_at).getTime() < now;
+                    return (
+                      <li key={c.id} className={styles.row}>
+                        <label className={styles.rowTop}>
+                          <span>
+                            <input
+                              type="checkbox"
+                              checked={selected.has(c.id)}
+                              disabled={seller.frozen}
+                              aria-label={`Sélectionner la commission de ${c.order.customer_name}`}
+                              onChange={(e) =>
+                                setSelected((s) => {
+                                  const next = new Set(s);
+                                  if (e.target.checked) next.add(c.id);
+                                  else next.delete(c.id);
+                                  return next;
+                                })
+                              }
+                            />{' '}
+                            {c.order.customer_name} · {c.order.city}
+                          </span>
+                          <strong>{formatXof(c.net_xof)}</strong>
+                        </label>
+                        <span className={late ? styles.late : styles.rowMeta}>
+                          {late ? 'En retard : ' : 'Due au plus tard le '}
+                          {formatDayTime(c.due_at)}
+                          {c.deducted_xof > 0 && ` · retenue ${formatXof(c.deducted_xof)}`}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {!seller.frozen && (
+                  <ConfirmAction
+                    label={
+                      commissions.some((c) => selected.has(c.id))
+                        ? 'Valider le versement des commissions cochées'
+                        : `Valider le versement (${commissions.length} commission${commissions.length > 1 ? 's' : ''})`
+                    }
+                    question={
+                      <p>
+                        Valider ce versement pour {seller.full_name} ? Le montant total est calculé
+                        par la plateforme ; vous ferez ensuite le virement vers{' '}
+                        {WALLETS[seller.payout.wallet] ?? '—'}{' '}
+                        {seller.payout.phone ? formatInternational(seller.payout.phone) : ''}.
+                      </p>
+                    }
+                    confirmLabel="Oui, valider"
+                    onConfirm={() => approve(commissions)}
+                  />
+                )}
+              </Card>
+            );
+          })
+        ))}
+
+      {tab === 'pending' &&
+        (pending.length === 0 ? (
+          <p className={styles.state}>Aucun virement à faire.</p>
+        ) : (
+          pending.map((p) => (
+            <Card key={p.id}>
+              <div className={styles.head}>
+                <h2 className={styles.cardTitle}>{formatXof(p.amount_xof)}</h2>
+                <span className={`${styles.pill} ${styles.wait}`}>{PAYOUT_LABELS[p.status]}</span>
+              </div>
+              <p className={styles.muted}>
+                {p.seller.full_name} · {p.commissions_count} commission
+                {p.commissions_count > 1 ? 's' : ''}
+              </p>
+              <p>
+                Vers{' '}
+                <strong>
+                  {WALLETS[p.payout_wallet] ?? p.payout_wallet}{' '}
+                  {formatInternational(p.payout_phone)}
+                </strong>
+                , titulaire <strong>{p.seller.account_name || '—'}</strong>
+              </p>
+              <ConfirmAction
+                label="Virement réussi"
+                question={<p>Le virement de {formatXof(p.amount_xof)} est-il bien arrivé ?</p>}
+                reasonLabel="Référence du virement"
+                reasonError="Recopiez la référence du virement."
+                confirmLabel="Enregistrer comme réussi"
+                onConfirm={(reference) => finish(p, true, reference)}
+              />
+              <ConfirmAction
+                label="Virement échoué"
+                variant="secondary"
+                question={
+                  <p>Marquer ce virement comme échoué ? Les commissions redeviennent à verser.</p>
+                }
+                confirmLabel="Oui, échoué"
+                onConfirm={() => finish(p, false)}
+              />
+            </Card>
+          ))
+        ))}
+
+      {tab === 'history' &&
+        (history.length === 0 ? (
+          <p className={styles.state}>Aucun versement terminé.</p>
+        ) : (
+          <ul className={styles.rows}>
+            {history.map((p) => (
+              <li key={p.id} className={styles.row}>
+                <span className={styles.rowTop}>
+                  <strong>{formatXof(p.amount_xof)}</strong>
+                  <span
+                    className={`${styles.pill} ${p.status === 'succeeded' ? styles.good : styles.bad}`}
+                  >
+                    {PAYOUT_LABELS[p.status]}
+                  </span>
+                </span>
+                <span className={styles.rowMeta}>
+                  {p.seller.full_name} · {formatDayTime(p.completed_at ?? p.created_at)}
+                  {p.provider_reference && ` · réf. ${p.provider_reference}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ))}
+    </div>
+  );
+}

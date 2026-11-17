@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 
+import { AdminCommissionsPage } from '../features/admin/AdminCommissionsPage';
 import { AdminHomePage } from '../features/admin/AdminHomePage';
 import { DakarDeliveryPage } from '../features/admin/deliveries/DakarDeliveryPage';
 import { DeliveriesPage } from '../features/admin/deliveries/DeliveriesPage';
@@ -17,12 +18,12 @@ import { TermsPage } from '../features/auth/pages/TermsPage';
 import { VerificationDocumentsPage } from '../features/auth/pages/VerificationDocumentsPage';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 import { ProductPage } from '../features/catalog/ProductPage';
+import { MyCommissionsPage } from '../features/commissions/MyCommissionsPage';
 import { HomePage } from '../features/home/HomePage';
 import { NewOrderPage } from '../features/orders/NewOrderPage';
 import { OrderDetailPage } from '../features/orders/OrderDetailPage';
 import { OrdersPage } from '../features/orders/OrdersPage';
 import { AccountPage } from '../features/seller/AccountPage';
-import { ComingSoonPage } from '../features/seller/ComingSoonPage';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { SellerLayout } from '../layouts/SellerLayout';
 
@@ -47,7 +48,7 @@ export function AppRoutes() {
         <Route path="commandes/nouvelle" element={<NewOrderPage />} />
         <Route path="commandes" element={<OrdersPage />} />
         <Route path="commandes/:orderId" element={<OrderDetailPage />} />
-        <Route path="commissions" element={<ComingSoonPage title="Mes commissions" />} />
+        <Route path="commissions" element={<MyCommissionsPage />} />
         <Route path="compte" element={<AccountPage />} />
       </Route>
       <Route path="/admin" element={<AdminLayout />}>
@@ -60,6 +61,7 @@ export function AppRoutes() {
         <Route path="livraisons/hors-dakar" element={<OutsideListPage />} />
         <Route path="livraisons/hors-dakar/:orderId" element={<OutsideDeliveryPage />} />
         <Route path="livraisons/:orderId" element={<DakarDeliveryPage />} />
+        <Route path="commissions" element={<AdminCommissionsPage />} />
         <Route path="reglages" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/connexion" replace />} />

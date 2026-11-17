@@ -29,6 +29,7 @@ const TILES: { key: keyof WorkQueues; label: string; to: string }[] = [
     label: 'Produits refusés attendus au dépôt',
     to: '/admin/livraisons',
   },
+  { key: 'commissions_due', label: 'Commissions à verser', to: '/admin/commissions' },
 ];
 
 /** A1 : files de travail du jour, chacune avec son compteur et un lien (SC-30). */

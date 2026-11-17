@@ -10,6 +10,8 @@ type Props = {
   confirmLabel: string;
   /** Motif obligatoire (refus, suspension) : montré au vendeur. */
   reasonLabel?: string;
+  /** Message si le champ est vide (par défaut : motif montré au vendeur). */
+  reasonError?: string;
   variant?: 'primary' | 'secondary';
   onConfirm: (reason?: string) => Promise<void>;
 };
@@ -20,6 +22,7 @@ export function ConfirmAction({
   question,
   confirmLabel,
   reasonLabel,
+  reasonError = 'Indiquez le motif : il sera montré au vendeur.',
   variant = 'primary',
   onConfirm,
 }: Props) {
@@ -30,7 +33,7 @@ export function ConfirmAction({
 
   async function confirm() {
     if (reasonLabel && !reason.trim()) {
-      setError('Indiquez le motif : il sera montré au vendeur.');
+      setError(reasonError);
       return;
     }
     setBusy(true);

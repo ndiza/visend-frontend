@@ -159,6 +159,7 @@ export interface WorkQueues {
   cash_overdue: number;
   payments_pending: number;
   refused_returns_pending: number;
+  commissions_due: number;
 }
 
 export const fetchWorkQueues = () => apiFetch<WorkQueues>('/admin/dashboard');

@@ -26,6 +26,12 @@ const NAV = [
     d: 'M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   },
   {
+    to: '/admin/commissions',
+    label: 'Commissions',
+    end: false,
+    d: 'M12 4c4.4 0 8 1.6 8 3.5S16.4 11 12 11 4 9.4 4 7.5 7.6 4 12 4ZM4 7.5v4.5c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5V7.5M4 12v4.5C4 18.4 7.6 20 12 20s8-1.6 8-3.5V12',
+  },
+  {
     to: '/admin/vendeurs',
     label: 'Vendeurs',
     end: false,
