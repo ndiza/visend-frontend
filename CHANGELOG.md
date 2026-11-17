@@ -6,6 +6,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Ajouté
 
+- Commissions : « Mes commissions » (vendeur) et « Commissions à verser » (admin, 5ᵉ onglet). Plus aucun onglet « bientôt » côté vendeur.
 - Espace admin : accueil (files de travail), vendeurs (CNI sur confirmation, comparaison des noms, valider / refuser / suspendre / réactiver), file des commandes et détail (étapes renvoyées par le serveur), livraisons Dakar (somme rapportée tapée et vérifiée, espèces reçues, retards, retours au dépôt), saisie hors Dakar au téléphone (produits gardés, numéros de réception, paiement tapé et vérifié, message au transporteur), réglages ; historique avec auteur, date, montants et références.
 - Mes commandes (SC-15) : liste avec client, étape, ville, produits, montants, mention de livraison partielle ; filtre par étape (pilules avec compteurs), recherche par client, « Voir plus » ; rafraîchissement toutes les 30 s (étapes à jour en moins d'une minute).
 - Détail d'une commande (SC-16) : commission et échéance, attente d'encaissement, produits gardés ou refusés, client, historique daté, annulation avec confirmation.
