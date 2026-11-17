@@ -1,0 +1,577 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { AppRoutes } from '../../app/routes';
+import { formatXof } from '../../shared/lib/money';
+import { apiError, mockApi, seller as sellerMe } from '../../test/api-mock';
+
+const ADMIN = { id: 'a', role: 'admin', username: 'fondateur' };
+
+const item = (
+  id: string,
+  name: string,
+  quantity: number,
+  price: number,
+  kept: number | null = null,
+) => ({
+  product_id: id,
+  product_name: name,
+  quantity,
+  quantity_kept: kept,
+  unit_price_xof: price,
+  unit_commission_xof: price / 5,
+});
+
+function adminOrder(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'o1',
+    status: 'shipping',
+    status_label: 'En livraison',
+    is_partially_delivered: false,
+    can_cancel: false,
+    customer: {
+      name: 'Fatou Sall',
+      phone: '+221761234567',
+      phone_2: '',
+      address: 'Quartier Escale',
+      landmark: 'Gare routière',
+      comment: '',
+      preferred_delivery_slot: '',
+    },
+    delivery: { city: 'Thiès', is_dakar: false, transport_fee_xof: 2_500 },
+    items: [item('p1', 'Montre', 2, 25_000), item('p2', 'Lampe', 1, 9_000)],
+    totals: {
+      products_xof: 59_000,
+      transport_xof: 2_500,
+      to_announce_xof: 61_500,
+      expected_commission_xof: 11_800,
+    },
+    created_at: '2026-11-17T10:00:00Z',
+    history: [],
+    commission: null,
+    seller: { id: 's1', full_name: 'Démo Vendeur' },
+    carrier: { kind: 'external_carrier', name: 'Transporteur Thiès' },
+    refused_return_pending: false,
+    refused_returned_at: null,
+    cash: null,
+    payments: [],
+    next_steps: [],
+    ...overrides,
+  };
+}
+
+const page = (results: unknown[]) => ({
+  status: 200,
+  body: { count: results.length, next: null, results },
+});
+
+function renderAt(path: string, routes: Record<string, unknown> = {}) {
+  const calls = mockApi({
+    'GET /auth/me': { status: 200, body: ADMIN },
+    ...(routes as Record<string, never>),
+  });
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+  return calls;
+}
+
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const type = (label: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const text = () => (document.body.textContent ?? '').replace(/\s+/g, ' ');
+const xof = (n: number) => formatXof(n).replace(/\s+/g, ' ');
+const sent = (calls: ReturnType<typeof mockApi>, key: string) =>
+  JSON.parse(calls.find((c) => c.key === key)?.init.body as string) as Record<string, unknown>;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('Accès à l’espace admin', () => {
+  it('renvoie un vendeur vers son propre espace', async () => {
+    mockApi({
+      'GET /auth/me': { status: 200, body: sellerMe({ phone_verified: false }) },
+    });
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { name: 'Confirmez votre numéro' })).toBeVisible();
+  });
+});
+
+describe('A1 Accueil admin', () => {
+  it('montre les files de travail et met en avant les espèces en retard', async () => {
+    renderAt('/admin', {
+      'GET /admin/dashboard': {
+        status: 200,
+        body: {
+          sellers_to_review: 2,
+          orders_to_confirm: 3,
+          orders_to_prepare: 0,
+          orders_to_ship: 1,
+          orders_shipping: 4,
+          cash_to_confirm: 2,
+          cash_overdue: 1,
+          payments_pending: 1,
+          refused_returns_pending: 1,
+        },
+      },
+    });
+
+    expect(await screen.findByText('Remise d’espèces en retard de plus de 24 h')).toBeVisible();
+    expect(screen.getByRole('link', { name: /3\s*Commandes à confirmer/ })).toHaveAttribute(
+      'href',
+      '/admin/commandes?etape=new',
+    );
+    expect(text()).not.toMatch(/\b(DEC|PD|SC|ADR)-\d+/);
+  });
+});
+
+describe('A2 Vendeurs', () => {
+  const SELLER = {
+    id: 's1',
+    full_name: 'Awa Diop',
+    phone: '+221770000001',
+    legal_status: 'individual',
+    status: 'pending_review',
+    review_note: '',
+    phone_verified: true,
+    documents_submitted: true,
+    created_at: '2026-11-17T10:00:00Z',
+    ninea: '',
+    payout: { wallet: 'wave', phone: '+221770000001', account_name: 'Awa Ndiaye' },
+    subscription: { level: 2, state: 'active', ends_at: null },
+    refusals: {},
+  };
+
+  it('liste les demandes à valider d’abord', async () => {
+    const calls = renderAt('/admin/vendeurs', {
+      'GET /admin/sellers?status=pending_review': page([SELLER]),
+    });
+    expect(await screen.findByText('Awa Diop')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'À valider', pressed: true })).toBeVisible();
+    expect(calls.some((c) => c.key === 'GET /admin/sellers?status=pending_review')).toBe(true);
+  });
+
+  it('signale un titulaire de compte différent du nom déclaré', async () => {
+    renderAt('/admin/vendeurs/s1', {
+      'GET /admin/sellers/s1': { status: 200, body: SELLER },
+      'GET /admin/sellers/s1/journal': { status: 200, body: [] },
+    });
+    expect(await screen.findByText(/Les deux noms diffèrent/)).toBeVisible();
+  });
+
+  it('n’affiche la CNI qu’après confirmation (consultation enregistrée)', async () => {
+    renderAt('/admin/vendeurs/s1', {
+      'GET /admin/sellers/s1': { status: 200, body: SELLER },
+      'GET /admin/sellers/s1/journal': { status: 200, body: [] },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Afficher la CNI' }));
+    expect(screen.queryByRole('img', { name: /CNI/ })).toBeNull();
+    click('Afficher');
+
+    expect(screen.getByRole('img', { name: 'CNI de Awa Diop' })).toHaveAttribute(
+      'src',
+      '/api/v1/admin/sellers/s1/id-document',
+    );
+    expect(screen.getByText('Consultation enregistrée dans l’historique.')).toBeVisible();
+  });
+
+  it('valide après confirmation, et le refus exige un motif', async () => {
+    const calls = renderAt('/admin/vendeurs/s1', {
+      'GET /admin/sellers/s1': { status: 200, body: SELLER },
+      'GET /admin/sellers/s1/journal': { status: 200, body: [] },
+      'POST /admin/sellers/s1/reject': {
+        status: 200,
+        body: { ...SELLER, status: 'rejected', review_note: 'CNI floue' },
+      },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Refuser la demande' }));
+    click('Refuser');
+    expect(screen.getByText(/Indiquez le motif/)).toBeVisible();
+    expect(calls.some((c) => c.key.endsWith('/reject'))).toBe(false);
+
+    type('Motif du refus', 'CNI floue');
+    click('Refuser');
+
+    expect(await screen.findByText('Motif communiqué au vendeur')).toBeVisible();
+    expect(sent(calls, 'POST /admin/sellers/s1/reject')).toEqual({ reason: 'CNI floue' });
+  });
+
+  it('affiche l’historique avec auteur, date et motif', async () => {
+    renderAt('/admin/vendeurs/s1', {
+      'GET /admin/sellers/s1': {
+        status: 200,
+        body: { ...SELLER, status: 'suspended', review_note: 'Trop de refus' },
+      },
+      'GET /admin/sellers/s1/journal': {
+        status: 200,
+        body: [
+          {
+            action: 'seller.suspended',
+            label: 'Vendeur suspendu',
+            actor: 'fondateur',
+            at: '2026-11-17T12:00:00Z',
+            before: {},
+            after: { status: 'suspended', note: 'Trop de refus' },
+          },
+        ],
+      },
+    });
+    expect(await screen.findByText('Vendeur suspendu')).toBeVisible();
+    expect(screen.getByText('motif : Trop de refus')).toBeVisible();
+    expect(screen.getByText(/fondateur · mardi 17 novembre/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Réactiver le vendeur' })).toBeVisible();
+  });
+});
+
+describe('A3 File des commandes', () => {
+  it('propose seulement les étapes renvoyées par le serveur', async () => {
+    const calls = renderAt('/admin/commandes/o1', {
+      'GET /admin/orders/o1': {
+        status: 200,
+        body: adminOrder({
+          status: 'new',
+          status_label: 'Nouvelle',
+          next_steps: ['cancelled', 'confirmed'],
+        }),
+      },
+      'GET /admin/orders/o1/journal': { status: 200, body: [] },
+      'POST /admin/orders/o1/transitions': {
+        status: 200,
+        body: adminOrder({
+          status: 'confirmed',
+          status_label: 'Confirmée',
+          next_steps: ['cancelled', 'preparing'],
+        }),
+      },
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmer la commande' }));
+    expect(screen.queryByRole('button', { name: 'Mettre en préparation' })).toBeNull();
+    click('Oui');
+
+    expect(await screen.findByRole('button', { name: 'Mettre en préparation' })).toBeVisible();
+    expect(sent(calls, 'POST /admin/orders/o1/transitions')).toEqual({ to_status: 'confirmed' });
+  });
+
+  it('expédier exige de dire qui livre', async () => {
+    const calls = renderAt('/admin/commandes/o1', {
+      'GET /admin/orders/o1': {
+        status: 200,
+        body: adminOrder({ status: 'preparing', next_steps: ['cancelled', 'shipping'] }),
+      },
+      'GET /admin/orders/o1/journal': { status: 200, body: [] },
+      'POST /admin/orders/o1/transitions': { status: 200, body: adminOrder() },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Expédier le colis' }));
+    expect(screen.getByText('Indiquez qui livre ce colis.')).toBeVisible();
+
+    type('Nom du livreur', 'Ibrahima');
+    click('Expédier le colis');
+
+    await screen.findByText(/Saisir la livraison/);
+    expect(sent(calls, 'POST /admin/orders/o1/transitions')).toEqual({
+      to_status: 'shipping',
+      carrier_kind: 'visend_courier',
+      carrier_name: 'Ibrahima',
+    });
+  });
+
+  it('affiche l’historique des actions d’argent avec montant et référence', async () => {
+    renderAt('/admin/commandes/o1', {
+      'GET /admin/orders/o1': {
+        status: 200,
+        body: adminOrder({ status: 'paid', status_label: 'Payée' }),
+      },
+      'GET /admin/orders/o1/journal': {
+        status: 200,
+        body: [
+          {
+            action: 'order.mobile_payment_confirmed',
+            label: 'Paiement confirmé',
+            actor: 'fondateur',
+            at: '2026-11-17T18:09:00Z',
+            before: {},
+            after: { amount_xof: 52_500, provider: 'manual-wave', reference: 'WV-1' },
+          },
+        ],
+      },
+    });
+    expect(await screen.findByText('Paiement confirmé')).toBeVisible();
+    expect(text()).toContain(`${xof(52_500)} · réf. WV-1 · wave`);
+  });
+});
+
+describe('A4 Livraisons dans Dakar', () => {
+  const dakarOrder = (o: Record<string, unknown> = {}) =>
+    adminOrder({
+      delivery: { city: 'Dakar', is_dakar: true, transport_fee_xof: 0 },
+      carrier: { kind: 'visend_courier', name: 'Ibrahima' },
+      ...o,
+    });
+
+  it('le montant est calculé par le serveur et l’admin tape la somme rapportée', async () => {
+    let quoted = 0;
+    const calls = renderAt('/admin/livraisons/o1', {
+      'GET /admin/orders/o1': { status: 200, body: dakarOrder() },
+      'POST /admin/orders/o1/delivery-quote': () => {
+        quoted += 1;
+        return {
+          status: 200,
+          body: {
+            products_xof: 50_000,
+            transport_xof: 0,
+            to_collect_xof: quoted > 1 ? 50_000 : 59_000,
+            commission_xof: 10_000,
+            nothing_kept: false,
+          },
+        };
+      },
+      'POST /admin/orders/o1/delivery': apiError(409, 'amount_mismatch', {
+        expected_xof: 50_000,
+        received_xof: 49_000,
+      }),
+    });
+    await screen.findByText(xof(59_000));
+
+    click('Un de moins gardé : Lampe');
+    expect(await screen.findByText(xof(50_000))).toBeVisible();
+    click('Enregistrer la livraison');
+    expect(screen.getByText('Tapez la somme rapportée par le livreur.')).toBeVisible();
+
+    type(/Somme rapportée/, '49 000');
+    click('Enregistrer la livraison');
+    expect(await screen.findByText(/Ne correspond pas : attendu/)).toBeVisible();
+    expect(sent(calls, 'POST /admin/orders/o1/delivery')).toEqual({
+      outcome: 'delivered',
+      kept: [
+        { product_id: 'p1', quantity: 2 },
+        { product_id: 'p2', quantity: 0 },
+      ],
+      amount_collected_xof: 49_000,
+    });
+  });
+
+  it('confirme les espèces reçues et annonce l’échéance de la commission', async () => {
+    const delivered = dakarOrder({
+      status: 'delivered',
+      cash: {
+        amount_xof: 25_000,
+        collected_at: '2026-11-16T08:00:00Z',
+        remitted_at: null,
+        overdue: true,
+      },
+    });
+    const calls = renderAt('/admin/livraisons', {
+      'GET /admin/orders?zone=dakar&status=shipping': page([]),
+      'GET /admin/orders?zone=dakar&status=delivered': page([delivered]),
+      'GET /admin/orders?refused_return_pending=true': page([]),
+      'POST /admin/orders/o1/cash-remittance': {
+        status: 200,
+        body: {
+          ...delivered,
+          status: 'paid',
+          commission: {
+            amount_xof: 5_000,
+            deducted_xof: 0,
+            net_xof: 5_000,
+            due_at: '2026-11-18T16:00:00Z',
+            status: 'due',
+            status_label: 'Due',
+          },
+        },
+      },
+    });
+    expect(await screen.findByText('En retard')).toBeVisible();
+    click('Espèces reçues');
+    expect(
+      screen.getByText(/Le délai de 24 h ouvrées pour verser la commission démarre maintenant/),
+    ).toBeVisible();
+    click('Oui, espèces reçues');
+
+    expect(
+      await screen.findByText(/Commission du vendeur due au plus tard le mercredi 18 novembre/),
+    ).toBeVisible();
+    expect(calls.some((c) => c.key === 'POST /admin/orders/o1/cash-remittance')).toBe(true);
+  });
+
+  it('remet en stock les produits refusés seulement après confirmation du retour', async () => {
+    const back = dakarOrder({
+      status: 'paid',
+      refused_return_pending: true,
+      items: [item('p1', 'Montre', 1, 25_000, 1), item('p2', 'Lampe', 1, 9_000, 0)],
+    });
+    const calls = renderAt('/admin/livraisons', {
+      'GET /admin/orders?zone=dakar&status=shipping': page([]),
+      'GET /admin/orders?zone=dakar&status=delivered': page([]),
+      'GET /admin/orders?refused_return_pending=true': page([back]),
+      'POST /admin/orders/o1/refused-return': {
+        status: 200,
+        body: { ...back, refused_return_pending: false },
+      },
+    });
+    expect(await screen.findByText('1 × Lampe')).toBeVisible();
+    click('Revenus au dépôt');
+    expect(calls.some((c) => c.key.endsWith('/refused-return'))).toBe(false);
+    click('Oui, ils sont au dépôt');
+
+    expect(await screen.findByText(/remis en stock/)).toBeVisible();
+  });
+});
+
+describe('A5 Saisie hors de Dakar', () => {
+  const routes = (extra: Record<string, unknown> = {}) => ({
+    'GET /admin/orders/o1': { status: 200, body: adminOrder() },
+    'GET /admin/settings/receiving-accounts': {
+      status: 200,
+      body: { wave_number: 'TEST 70 000 00 00', orange_money_number: '' },
+    },
+    'POST /admin/orders/o1/delivery-quote': {
+      status: 200,
+      body: {
+        products_xof: 50_000,
+        transport_xof: 2_500,
+        to_collect_xof: 52_500,
+        commission_xof: 10_000,
+        nothing_kept: false,
+      },
+    },
+    ...extra,
+  });
+
+  it('rappelle de ne jamais remettre le colis sur l’écran du client et montre le numéro de réception', async () => {
+    renderAt('/admin/livraisons/hors-dakar/o1', routes());
+    expect(
+      await screen.findByText(/Ne jamais faire remettre le colis sur la foi de l’écran du client/),
+    ).toBeVisible();
+    expect(await screen.findByText(xof(52_500))).toBeVisible();
+    expect(screen.getByText('Wave : TEST 70 000 00 00')).toBeVisible();
+    const link = screen.getByRole('link', {
+      name: 'Envoyer les instructions au client sur WhatsApp',
+    });
+    expect(link.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/221761234567\?text=/);
+  });
+
+  it('signale des numéros de réception non réglés', async () => {
+    renderAt(
+      '/admin/livraisons/hors-dakar/o1',
+      routes({
+        'GET /admin/settings/receiving-accounts': {
+          status: 200,
+          body: { wave_number: '', orange_money_number: '' },
+        },
+      }),
+    );
+    expect(await screen.findByText(/Numéros de réception non renseignés/)).toBeVisible();
+  });
+
+  it('enregistre la livraison puis le paiement avec le montant tapé et la référence', async () => {
+    const calls = renderAt(
+      '/admin/livraisons/hors-dakar/o1',
+      routes({
+        'POST /admin/orders/o1/delivery': {
+          status: 200,
+          body: adminOrder({ status: 'delivered' }),
+        },
+        'POST /admin/orders/o1/mobile-payment': {
+          status: 200,
+          body: adminOrder({ status: 'paid', status_label: 'Payée' }),
+        },
+      }),
+    );
+    await screen.findByText(xof(52_500));
+    click('Un de moins gardé : Lampe');
+    click('Confirmer le paiement reçu');
+    expect(screen.getByText('Tapez le montant reçu.')).toBeVisible();
+    expect(screen.getByText('Recopiez la référence de la transaction.')).toBeVisible();
+
+    type(/Montant reçu/, '52 500');
+    type('Référence de la transaction', 'WV-123');
+    click('Confirmer le paiement reçu');
+
+    expect(await screen.findByText('Paiement confirmé pour Fatou Sall')).toBeVisible();
+    expect(sent(calls, 'POST /admin/orders/o1/delivery')).toEqual({
+      outcome: 'delivered',
+      kept: [
+        { product_id: 'p1', quantity: 2 },
+        { product_id: 'p2', quantity: 0 },
+      ],
+    });
+    expect(sent(calls, 'POST /admin/orders/o1/mobile-payment')).toEqual({
+      wallet: 'wave',
+      provider_reference: 'WV-123',
+      amount_xof: 52_500,
+    });
+    const carrier = screen.getByRole('link', { name: /Confirmer au transporteur sur WhatsApp/ });
+    expect(decodeURIComponent(carrier.getAttribute('href') ?? '')).toContain(
+      'paiement reçu pour la commande de Fatou Sall',
+    );
+  });
+
+  it('refuse un montant différent en donnant le montant attendu', async () => {
+    renderAt(
+      '/admin/livraisons/hors-dakar/o1',
+      routes({
+        'GET /admin/orders/o1': {
+          status: 200,
+          body: adminOrder({
+            status: 'delivered',
+            totals: {
+              products_xof: 50_000,
+              transport_xof: 2_500,
+              to_announce_xof: 52_500,
+              expected_commission_xof: 10_000,
+            },
+          }),
+        },
+        'POST /admin/orders/o1/mobile-payment': apiError(409, 'amount_mismatch', {
+          expected_xof: 52_500,
+          received_xof: 61_500,
+        }),
+      }),
+    );
+    expect(await screen.findByText(xof(52_500))).toBeVisible();
+    type(/Montant reçu/, '61500');
+    type('Référence de la transaction', 'WV-9');
+    click('Confirmer le paiement reçu');
+
+    expect(await screen.findByText(`Ne correspond pas : attendu ${xof(52_500)}.`)).toBeVisible();
+  });
+});
+
+describe('Réglages', () => {
+  it('enregistre les numéros de réception', async () => {
+    const calls = renderAt('/admin/reglages', {
+      'GET /admin/settings/receiving-accounts': {
+        status: 200,
+        body: { wave_number: '', orange_money_number: '' },
+      },
+      'PUT /admin/settings/receiving-accounts': {
+        status: 200,
+        body: {
+          wave_number: 'TEST 70 000 00 00',
+          orange_money_number: '',
+          updated_at: '2026-11-17T12:00:00Z',
+        },
+      },
+    });
+    type(
+      await screen.findByLabelText('Numéro Wave de VISEND').then(() => 'Numéro Wave de VISEND'),
+      'TEST 70 000 00 00',
+    );
+    click('Enregistrer');
+
+    expect(await screen.findByText(/Numéros enregistrés/)).toBeVisible();
+    expect(sent(calls, 'PUT /admin/settings/receiving-accounts')).toEqual({
+      wave_number: 'TEST 70 000 00 00',
+      orange_money_number: '',
+    });
+  });
+});

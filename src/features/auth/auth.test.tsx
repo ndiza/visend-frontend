@@ -458,13 +458,27 @@ describe('SC-05 Connexion', () => {
       'GET /auth/csrf': { status: 204 },
       'POST /auth/login': { status: 200, body: { id: 'a', role: 'admin', username: 'admin' } },
       'GET /auth/me': { status: 200, body: { id: 'a', role: 'admin', username: 'admin' } },
+      'GET /admin/dashboard': {
+        status: 200,
+        body: {
+          sellers_to_review: 0,
+          orders_to_confirm: 0,
+          orders_to_prepare: 0,
+          orders_to_ship: 0,
+          orders_shipping: 0,
+          cash_to_confirm: 0,
+          cash_overdue: 0,
+          payments_pending: 0,
+          refused_returns_pending: 0,
+        },
+      },
     });
     renderAt('/connexion');
     type('Téléphone', 'admin');
     type('Mot de passe', 'secret');
     submit();
 
-    expect(await screen.findByText('Espace administration en construction.')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Aujourd’hui' })).toBeVisible();
     const login = calls.find((c) => c.key === 'POST /auth/login');
     expect(JSON.parse(login?.init.body as string)).toMatchObject({ identifier: 'admin' });
   });

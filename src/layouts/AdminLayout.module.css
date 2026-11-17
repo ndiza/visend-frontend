@@ -1,0 +1,136 @@
+/* Téléphone d'abord : barre en bas (sans effets coûteux pour un Android d'entrée de gamme). */
+.shell {
+  min-height: 100vh;
+  background: var(--color-bg-page);
+}
+
+.side {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: var(--color-bg-surface);
+  border-top: 1px solid var(--color-border-subtle);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.brand,
+.sideFoot {
+  display: none;
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.active {
+  color: var(--color-text-primary);
+}
+
+.active svg {
+  color: var(--color-accent);
+}
+
+.main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-7) 0;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.small {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Ordinateur : colonne de navigation à gauche. */
+@media (width >= 900px) {
+  .side {
+    top: 0;
+    right: auto;
+    width: 232px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4);
+    border-top: 0;
+    border-right: 1px solid var(--color-border-subtle);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: 15px;
+  }
+
+  .active {
+    background: var(--color-bg-page);
+  }
+
+  .sideFoot {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+  }
+
+  .main {
+    margin-left: 232px;
+    padding: var(--space-6) var(--space-6) var(--space-7);
+  }
+}

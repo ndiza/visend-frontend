@@ -1,0 +1,133 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+
+import { fetchMe, logout, nextPathFor } from '../features/auth/api';
+import { ApiError } from '../shared/api/client';
+import { Button, Logo } from '../shared/ui';
+import styles from './AdminLayout.module.css';
+
+const NAV = [
+  {
+    to: '/admin',
+    label: 'Accueil',
+    end: true,
+    d: 'M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z',
+  },
+  {
+    to: '/admin/commandes',
+    label: 'Commandes',
+    end: false,
+    d: 'M4 7.5 12 4l8 3.5v9L12 20l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v9',
+  },
+  {
+    to: '/admin/livraisons',
+    label: 'Livraisons',
+    end: false,
+    d: 'M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+  },
+  {
+    to: '/admin/vendeurs',
+    label: 'Vendeurs',
+    end: false,
+    d: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20a6.5 6.5 0 0 1 13 0M16 11a3 3 0 1 0 0-6M18 20a5.5 5.5 0 0 0-2.5-4.6',
+  },
+] as const;
+
+/**
+ * Espace admin (DEC-95) : barre en bas sur téléphone, colonne à gauche sur ordinateur.
+ * Réservé au rôle admin : l'API refuse de toute façon tout le reste.
+ */
+export function AdminLayout() {
+  const navigate = useNavigate();
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(() => {
+    fetchMe()
+      .then((me) => {
+        if (me.role !== 'admin') {
+          void navigate(nextPathFor(me), { replace: true });
+          return;
+        }
+        setReady(true);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof ApiError && error.status === 403) {
+          void navigate('/connexion', { replace: true });
+        } else {
+          setFailed(true);
+        }
+      });
+  }, [navigate]);
+
+  useEffect(load, [load]);
+
+  async function onLogout() {
+    await logout().catch(() => undefined);
+    void navigate('/connexion');
+  }
+
+  return (
+    <div className={styles.shell}>
+      <aside className={styles.side}>
+        <div className={styles.brand}>
+          <Logo size={32} />
+          <span className={styles.tag}>Admin</span>
+        </div>
+        <nav className={styles.nav} aria-label="Navigation admin">
+          {NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                isActive ? `${styles.link} ${styles.active}` : styles.link
+              }
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d={item.d}
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <div className={styles.sideFoot}>
+          <Link to="/admin/reglages" className={styles.small}>
+            Réglages
+          </Link>
+          <button type="button" className={styles.small} onClick={() => void onLogout()}>
+            Se déconnecter
+          </button>
+        </div>
+      </aside>
+      <main className={styles.main}>
+        {ready ? (
+          <Outlet />
+        ) : failed ? (
+          <div className={styles.state}>
+            <p>Impossible de charger l’espace admin.</p>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFailed(false);
+                load();
+              }}
+            >
+              Réessayer
+            </Button>
+          </div>
+        ) : (
+          <p className={styles.state} role="status">
+            Chargement…
+          </p>
+        )}
+      </main>
+    </div>
+  );
+}

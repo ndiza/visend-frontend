@@ -1,0 +1,243 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router';
+
+import { ApiError } from '../../../shared/api/client';
+import { formatDate } from '../../../shared/lib/date';
+import { Card, Notice } from '../../../shared/ui';
+import { formatInternational } from '../../auth/phone';
+import { fetchSeller, fetchSellerJournal, idDocumentUrl, sellerAction } from '../api';
+import type { AdminSellerDetail, JournalEntry } from '../api';
+import styles from '../Admin.module.css';
+import { ConfirmAction } from '../Confirm';
+import { Journal } from '../Journal';
+import { SellerStatusPill } from './SellerStatusPill';
+
+const WALLETS: Record<string, string> = { wave: 'Wave', orange_money: 'Orange Money' };
+const normalize = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * A2 : détail d'un vendeur (DEC-75). La CNI s'affiche ici seulement ; chaque affichage est
+ * enregistré. Le nom du titulaire du compte est placé à côté du nom déclaré pour comparer.
+ */
+export function SellerDetailPage() {
+  const { sellerId = '' } = useParams();
+  const [seller, setSeller] = useState<AdminSellerDetail | null>(null);
+  const [journal, setJournal] = useState<JournalEntry[] | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [error, setError] = useState<string>();
+  const [showCni, setShowCni] = useState(false);
+
+  const load = useCallback(() => {
+    fetchSeller(sellerId)
+      .then(setSeller)
+      .catch((err: unknown) => {
+        if (err instanceof ApiError && err.status === 404) setMissing(true);
+      });
+    fetchSellerJournal(sellerId)
+      .then(setJournal)
+      .catch(() => setJournal([]));
+  }, [sellerId]);
+
+  useEffect(load, [load]);
+
+  async function act(action: 'approve' | 'reject' | 'suspend' | 'reactivate', reason?: string) {
+    setError(undefined);
+    try {
+      setSeller(await sellerAction(sellerId, action, reason));
+      fetchSellerJournal(sellerId)
+        .then(setJournal)
+        .catch(() => undefined);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'L’action n’a pas abouti. Réessayez.');
+    }
+  }
+
+  const back = (
+    <Link to="/admin/vendeurs" className={styles.back}>
+      ← Vendeurs
+    </Link>
+  );
+  if (missing) {
+    return (
+      <div className={styles.page}>
+        {back}
+        <p className={styles.state}>Vendeur introuvable.</p>
+      </div>
+    );
+  }
+  if (!seller) {
+    return (
+      <div className={styles.page}>
+        {back}
+        <p className={styles.muted} role="status">
+          Chargement…
+        </p>
+      </div>
+    );
+  }
+
+  const holder = seller.payout.account_name;
+  const namesDiffer = Boolean(holder) && normalize(holder) !== normalize(seller.full_name);
+
+  return (
+    <div className={styles.page}>
+      {back}
+      <div className={styles.head}>
+        <h1 className={styles.title}>{seller.full_name}</h1>
+        <SellerStatusPill status={seller.status} />
+      </div>
+      {error && <Notice tone="danger" title={error} />}
+      {seller.review_note && seller.status !== 'approved' && (
+        <Notice tone="warning" title="Motif communiqué au vendeur">
+          {seller.review_note}
+        </Notice>
+      )}
+
+      <div className={styles.detail}>
+        <div className={styles.column}>
+          <Card>
+            <h2 className={styles.cardTitle}>Pièce d’identité</h2>
+            {seller.documents_submitted ? (
+              showCni ? (
+                <>
+                  <img
+                    className={styles.cni}
+                    src={idDocumentUrl(seller.id)}
+                    alt={`CNI de ${seller.full_name}`}
+                  />
+                  <p className={styles.muted}>Consultation enregistrée dans l’historique.</p>
+                </>
+              ) : (
+                <ConfirmAction
+                  label="Afficher la CNI"
+                  variant="secondary"
+                  question={<p>Chaque consultation de la CNI est enregistrée avec votre nom.</p>}
+                  confirmLabel="Afficher"
+                  onConfirm={async () => {
+                    setShowCni(true);
+                    await Promise.resolve();
+                    setTimeout(() => {
+                      void fetchSellerJournal(sellerId)
+                        .then(setJournal)
+                        .catch(() => undefined);
+                    }, 800);
+                  }}
+                />
+              )
+            ) : (
+              <p className={styles.muted}>Pas encore envoyée.</p>
+            )}
+          </Card>
+
+          <Card>
+            <h2 className={styles.cardTitle}>Compte de versement</h2>
+            <div className={styles.compare}>
+              <div>
+                <small>Nom déclaré (doit être celui de la CNI)</small>
+                <strong>{seller.full_name}</strong>
+              </div>
+              <div className={namesDiffer ? styles.mismatch : undefined}>
+                <small>Titulaire du compte</small>
+                <strong>{holder || '—'}</strong>
+              </div>
+            </div>
+            {namesDiffer && (
+              <p className={styles.late}>
+                Les deux noms diffèrent : vérifiez avec la CNI avant de valider.
+              </p>
+            )}
+            <dl className={styles.facts}>
+              <div>
+                <dt>Service</dt>
+                <dd>{WALLETS[seller.payout.wallet] ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Numéro du compte</dt>
+                <dd>{seller.payout.phone ? formatInternational(seller.payout.phone) : '—'}</dd>
+              </div>
+            </dl>
+          </Card>
+        </div>
+
+        <div className={styles.column}>
+          <Card>
+            <dl className={styles.facts}>
+              <div>
+                <dt>Téléphone</dt>
+                <dd>
+                  {formatInternational(seller.phone)}{' '}
+                  {seller.phone_verified ? '· confirmé' : '· non confirmé'}
+                </dd>
+              </div>
+              <div>
+                <dt>Statut juridique</dt>
+                <dd>{seller.legal_status === 'company' ? 'Entreprise' : 'Particulier'}</dd>
+              </div>
+              <div>
+                <dt>Inscription</dt>
+                <dd>{formatDate(seller.created_at)}</dd>
+              </div>
+              <div>
+                <dt>Abonnement</dt>
+                <dd>
+                  {seller.subscription.level !== null
+                    ? `Niveau ${seller.subscription.level}`
+                    : 'Aucun'}
+                </dd>
+              </div>
+            </dl>
+          </Card>
+
+          <div className={styles.actions}>
+            {seller.status === 'pending_review' && (
+              <>
+                <ConfirmAction
+                  label="Valider le vendeur"
+                  question={<p>Valider {seller.full_name} ? Il pourra commander.</p>}
+                  confirmLabel="Oui, valider"
+                  onConfirm={() => act('approve')}
+                />
+                <ConfirmAction
+                  label="Refuser la demande"
+                  variant="secondary"
+                  question={
+                    <p>Refuser la demande ? Le vendeur verra le motif et pourra corriger.</p>
+                  }
+                  reasonLabel="Motif du refus"
+                  confirmLabel="Refuser"
+                  onConfirm={(reason) => act('reject', reason)}
+                />
+              </>
+            )}
+            {seller.status === 'approved' && (
+              <ConfirmAction
+                label="Suspendre le vendeur"
+                variant="secondary"
+                question={
+                  <p>
+                    Suspendre {seller.full_name} ? Il perd l’accès au catalogue et aux commandes ;
+                    ses commissions en attente sont gelées.
+                  </p>
+                }
+                reasonLabel="Motif de la suspension"
+                confirmLabel="Suspendre"
+                onConfirm={(reason) => act('suspend', reason)}
+              />
+            )}
+            {seller.status === 'suspended' && (
+              <ConfirmAction
+                label="Réactiver le vendeur"
+                question={<p>Réactiver {seller.full_name} ?</p>}
+                confirmLabel="Oui, réactiver"
+                onConfirm={() => act('reactivate')}
+              />
+            )}
+          </div>
+
+          <Journal entries={journal} />
+        </div>
+      </div>
+    </div>
+  );
+}
