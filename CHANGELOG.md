@@ -12,6 +12,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Corrigé
 
+- Tests instables : échauffement une fois par fichier (`src/test/setup.ts`) ; le démarrage à froid n'est plus imputé au délai du premier test.
 - Build : les polices ne sont plus intégrées en `data:` (bloquées par la CSP de production).
 
 - Fiche produit (SC-13) : galerie avec vignettes, prix, commission, stock, description, vidéos chargées seulement à la demande avec leur taille (aperçu par la première photo), médias à télécharger pour les partager, « Vendre ce produit » toujours visible, cas « pas disponible » et rupture.
