@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { Button } from '../../shared/ui';
 import { logout } from '../auth/api';
+import { MANAGE } from '../../layouts/adminNav';
 import { usePolling } from '../orders/usePolling';
 import { fetchWorkQueues } from './api';
 import type { WorkQueues } from './api';
@@ -86,6 +87,13 @@ export function AdminHomePage() {
               <span className={styles.late}>Remise d’espèces en retard de plus de 24 h</span>
             </Link>
           )}
+          <nav className={styles.chips} aria-label="Gestion">
+            {MANAGE.map((item) => (
+              <Link key={item.to} to={item.to} className={styles.textLink}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
           <div className={styles.tiles}>
             {TILES.map((tile) => (
               <Link key={tile.key} to={tile.to} className={styles.tile}>

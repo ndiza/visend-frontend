@@ -8,6 +8,8 @@ import { OutsideDeliveryPage } from '../features/admin/deliveries/OutsideDeliver
 import { OutsideListPage } from '../features/admin/deliveries/OutsideListPage';
 import { AdminOrderPage } from '../features/admin/orders/AdminOrderPage';
 import { AdminOrdersPage } from '../features/admin/orders/AdminOrdersPage';
+import { ProductEditPage } from '../features/admin/products/ProductEditPage';
+import { ProductsPage } from '../features/admin/products/ProductsPage';
 import { SellerDetailPage } from '../features/admin/sellers/SellerDetailPage';
 import { SellersPage } from '../features/admin/sellers/SellersPage';
 import { SettingsPage } from '../features/admin/SettingsPage';
@@ -62,6 +64,9 @@ export function AppRoutes() {
         <Route path="livraisons/hors-dakar/:orderId" element={<OutsideDeliveryPage />} />
         <Route path="livraisons/:orderId" element={<DakarDeliveryPage />} />
         <Route path="commissions" element={<AdminCommissionsPage />} />
+        <Route path="produits" element={<ProductsPage />} />
+        <Route path="produits/nouveau" element={<ProductEditPage />} />
+        <Route path="produits/:productId" element={<ProductEditPage />} />
         <Route path="reglages" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/connexion" replace />} />

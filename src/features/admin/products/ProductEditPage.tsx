@@ -1,0 +1,373 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+
+import { ApiError } from '../../../shared/api/client';
+import { formatDayTime } from '../../../shared/lib/date';
+import { formatSize } from '../../../shared/lib/size';
+import { Button, Card, ChoiceGroup, FileField, Notice, TextField } from '../../../shared/ui';
+import {
+  adjustStock,
+  createProduct,
+  fetchAdminProduct,
+  fetchProductJournal,
+  fetchStockMovements,
+  removeMedia,
+  updateProduct,
+  uploadMedia,
+} from '../api';
+import type { AdminProduct, JournalEntry, ProductInput, StockMovementRow } from '../api';
+import styles from '../Admin.module.css';
+import { ConfirmAction } from '../Confirm';
+import { Journal } from '../Journal';
+
+type Form = {
+  name: string;
+  description: string;
+  price: string;
+  commission: string;
+  status: AdminProduct['status'];
+};
+const toInt = (v: string) => Number(v.replace(/\D/g, ''));
+
+/** SC-32 et SC-33 : fiche produit (création, modification, médias) et stock motivé. */
+export function ProductEditPage() {
+  const { productId } = useParams();
+  const isNew = !productId;
+  const navigate = useNavigate();
+  const [product, setProduct] = useState<AdminProduct | null>(null);
+  const [form, setForm] = useState<Form>({
+    name: '',
+    description: '',
+    price: '',
+    commission: '',
+    status: 'draft',
+  });
+  const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
+  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string }>();
+  const [movements, setMovements] = useState<StockMovementRow[] | null>(null);
+  const [journal, setJournal] = useState<JournalEntry[] | null>(null);
+
+  const reloadSide = useCallback(() => {
+    if (!productId) return;
+    fetchStockMovements(productId)
+      .then(setMovements)
+      .catch(() => setMovements([]));
+    fetchProductJournal(productId)
+      .then(setJournal)
+      .catch(() => setJournal([]));
+  }, [productId]);
+
+  useEffect(() => {
+    if (!productId) return;
+    fetchAdminProduct(productId)
+      .then((p) => {
+        setProduct(p);
+        setForm({
+          name: p.name,
+          description: p.description,
+          price: String(p.price_xof),
+          commission: String(p.commission_xof),
+          status: p.status,
+        });
+      })
+      .catch(() => setNotice({ tone: 'danger', text: 'Produit introuvable.' }));
+    reloadSide();
+  }, [productId, reloadSide]);
+
+  async function save() {
+    const found: typeof errors = {};
+    if (!form.name.trim()) found.name = 'Indiquez le nom.';
+    if (!form.description.trim()) found.description = 'Indiquez une description.';
+    if (!toInt(form.price)) found.price = 'Indiquez le prix de vente, en F CFA.';
+    if (!toInt(form.commission)) found.commission = 'Indiquez la commission du vendeur, en F CFA.';
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    const body: ProductInput = {
+      name: form.name.trim(),
+      description: form.description.trim(),
+      price_xof: toInt(form.price),
+      commission_xof: toInt(form.commission),
+      status: form.status,
+    };
+    try {
+      if (isNew) {
+        const created = await createProduct(body);
+        void navigate(`/admin/produits/${created.id}`, { replace: true });
+      } else if (productId) {
+        setProduct(await updateProduct(productId, body));
+        setNotice({
+          tone: 'success',
+          text: 'Produit enregistré. Les changements sont inscrits dans l’historique.',
+        });
+        reloadSide();
+      }
+    } catch (err) {
+      setNotice({
+        tone: 'danger',
+        text: err instanceof ApiError ? err.message : 'L’enregistrement n’a pas abouti.',
+      });
+    }
+  }
+
+  const field = (key: keyof Form) => ({
+    value: form[key],
+    error: errors[key],
+    onChange: (e: { target: { value: string } }) =>
+      setForm((f) => ({ ...f, [key]: e.target.value })),
+  });
+
+  return (
+    <div className={styles.page}>
+      <Link to="/admin/produits" className={styles.back}>
+        ← Produits
+      </Link>
+      <div className={styles.head}>
+        <h1 className={styles.title}>
+          {isNew ? 'Nouveau produit' : (product?.name ?? 'Chargement…')}
+        </h1>
+        {product && (
+          <span className={styles.muted}>
+            {product.visible_from_level !== null
+              ? `Visible dès le niveau ${product.visible_from_level}`
+              : 'Visible par aucun niveau (commission trop élevée)'}
+          </span>
+        )}
+      </div>
+      {notice && <Notice tone={notice.tone} title={notice.text} />}
+
+      <div className={styles.detail}>
+        <div className={styles.column}>
+          <Card>
+            <h2 className={styles.cardTitle}>Fiche</h2>
+            <TextField label="Nom" {...field('name')} />
+            <TextField label="Description" {...field('description')} />
+            <TextField
+              label="Prix de vente au client (F CFA)"
+              inputMode="numeric"
+              {...field('price')}
+            />
+            <TextField
+              label="Commission du vendeur (F CFA)"
+              inputMode="numeric"
+              hint="Elle décide aussi des niveaux qui voient le produit."
+              {...field('commission')}
+            />
+            <ChoiceGroup
+              legend="Statut"
+              name="status"
+              value={form.status}
+              onChange={(status) => setForm((f) => ({ ...f, status }))}
+              options={[
+                { value: 'draft', label: 'Brouillon' },
+                { value: 'published', label: 'Publié' },
+                { value: 'archived', label: 'Archivé' },
+              ]}
+            />
+            <Button arrow onClick={() => void save()}>
+              {isNew ? 'Créer le produit' : 'Enregistrer'}
+            </Button>
+          </Card>
+          {product && (
+            <MediaCard
+              product={product}
+              onChange={(p) => {
+                setProduct(p);
+                reloadSide();
+              }}
+            />
+          )}
+        </div>
+        {product && (
+          <div className={styles.column}>
+            <StockCard
+              product={product}
+              movements={movements}
+              onChange={(p) => {
+                setProduct(p);
+                reloadSide();
+              }}
+            />
+            <Journal entries={journal} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function StockCard({
+  product,
+  movements,
+  onChange,
+}: {
+  product: AdminProduct;
+  movements: StockMovementRow[] | null;
+  onChange: (p: AdminProduct) => void;
+}) {
+  const [kind, setKind] = useState<'entry' | 'correction'>('entry');
+  const [quantity, setQuantity] = useState('');
+  const [direction, setDirection] = useState<'add' | 'remove'>('remove');
+  const [reason, setReason] = useState('');
+  const [errors, setErrors] = useState<{ quantity?: string; reason?: string; form?: string }>({});
+  const [done, setDone] = useState<string>();
+
+  async function save() {
+    const qty = Number(quantity.replace(/\D/g, ''));
+    const found: typeof errors = {};
+    if (!qty) found.quantity = 'Indiquez une quantité.';
+    if (!reason.trim())
+      found.reason = 'Le motif est obligatoire : il est inscrit dans l’historique.';
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    const delta = kind === 'entry' || direction === 'add' ? qty : -qty;
+    try {
+      const updated = await adjustStock(product.id, { kind, delta, reason: reason.trim() });
+      onChange(updated);
+      setDone(`Stock mis à jour : ${updated.stock_available} disponible(s).`);
+      setQuantity('');
+      setReason('');
+    } catch (err) {
+      setErrors({ form: err instanceof ApiError ? err.message : 'La correction n’a pas abouti.' });
+    }
+  }
+
+  return (
+    <Card>
+      <h2 className={styles.cardTitle}>Stock : {product.stock_available} disponible(s)</h2>
+      {done && <Notice tone="success" title={done} />}
+      {errors.form && <Notice tone="danger" title={errors.form} />}
+      <ChoiceGroup
+        legend="Mouvement"
+        name="kind"
+        value={kind}
+        onChange={setKind}
+        options={[
+          { value: 'entry', label: 'Arrivage' },
+          { value: 'correction', label: 'Correction' },
+        ]}
+      />
+      {kind === 'correction' && (
+        <ChoiceGroup
+          legend="Sens"
+          name="direction"
+          value={direction}
+          onChange={setDirection}
+          options={[
+            { value: 'remove', label: 'Retirer' },
+            { value: 'add', label: 'Ajouter' },
+          ]}
+        />
+      )}
+      <TextField
+        label="Quantité"
+        inputMode="numeric"
+        value={quantity}
+        error={errors.quantity}
+        onChange={(e) => setQuantity(e.target.value)}
+      />
+      <TextField
+        label="Motif"
+        placeholder="Ex. : arrivage du fournisseur, inventaire, produit cassé"
+        value={reason}
+        error={errors.reason}
+        onChange={(e) => setReason(e.target.value)}
+      />
+      <Button variant="secondary" onClick={() => void save()}>
+        Enregistrer le mouvement
+      </Button>
+      <h3 className={styles.groupTitle}>Derniers mouvements</h3>
+      {movements === null ? (
+        <p className={styles.muted}>Chargement…</p>
+      ) : movements.length === 0 ? (
+        <p className={styles.muted}>Aucun mouvement.</p>
+      ) : (
+        <ol className={styles.journal}>
+          {movements.slice(0, 30).map((m, i) => (
+            <li key={`${m.created_at}-${i}`}>
+              <strong>
+                {m.delta > 0 ? '+' : ''}
+                {m.delta} · {m.reason_label}
+              </strong>
+              {m.note && <span>{m.note}</span>}
+              <small>
+                {m.author || 'Plateforme'} · {formatDayTime(m.created_at)}
+              </small>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Card>
+  );
+}
+
+function MediaCard({
+  product,
+  onChange,
+}: {
+  product: AdminProduct;
+  onChange: (p: AdminProduct) => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  async function upload() {
+    if (!file) {
+      setError('Choisissez une photo ou une vidéo.');
+      return;
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      onChange(
+        await uploadMedia(product.id, file.type.startsWith('video/') ? 'video' : 'image', file),
+      );
+      setFile(null);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'L’envoi n’a pas abouti.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card>
+      <h2 className={styles.cardTitle}>Photos et vidéos</h2>
+      <ul className={styles.rows}>
+        {product.media.map((m, i) => (
+          <li key={m.id} className={styles.row}>
+            <span className={styles.rowTop}>
+              {m.kind === 'image' ? (
+                <img src={m.url} alt="" width={56} height={56} />
+              ) : (
+                <strong>Vidéo</strong>
+              )}
+              <span className={styles.rowMeta}>
+                {m.kind === 'image' ? 'Photo' : 'Vidéo'} {i + 1}
+                {m.size_bytes !== null && ` · ${formatSize(m.size_bytes)}`}
+              </span>
+            </span>
+            <ConfirmAction
+              label="Retirer"
+              variant="secondary"
+              question={<p>Retirer ce média du produit ?</p>}
+              confirmLabel="Oui, retirer"
+              onConfirm={async () => onChange(await removeMedia(m.url))}
+            />
+          </li>
+        ))}
+      </ul>
+      <FileField
+        label="Ajouter un média"
+        hint="Photo JPG, PNG ou WebP (10 Mo max.) ou vidéo MP4 (100 Mo max.)"
+        accept="image/jpeg,image/png,image/webp,video/mp4"
+        file={file}
+        error={error}
+        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+      />
+      <Button variant="secondary" aria-busy={busy} onClick={() => void upload()}>
+        {busy ? 'Envoi…' : 'Envoyer'}
+      </Button>
+    </Card>
+  );
+}

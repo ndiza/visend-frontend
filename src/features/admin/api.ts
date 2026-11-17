@@ -177,3 +177,65 @@ export const saveReceivingAccounts = (body: ReceivingAccounts) =>
     method: 'PUT',
     body: JSON.stringify(body),
   });
+
+// --- Produits et stock (SC-32, SC-33)
+
+export interface AdminProduct {
+  id: string;
+  name: string;
+  description: string;
+  price_xof: number;
+  commission_xof: number;
+  stock_available: number;
+  status: 'draft' | 'published' | 'archived';
+  created_at: string;
+  updated_at: string;
+  media: {
+    id: string;
+    kind: 'image' | 'video';
+    url: string;
+    size_bytes: number | null;
+    sort_order: number;
+  }[];
+  visible_from_level: number | null;
+}
+
+export interface StockMovementRow {
+  delta: number;
+  reason: string;
+  reason_label: string;
+  note: string;
+  author: string;
+  order_id: string | null;
+  created_at: string;
+}
+
+export type ProductInput = Pick<
+  AdminProduct,
+  'name' | 'description' | 'price_xof' | 'commission_xof' | 'status'
+>;
+
+export const fetchAdminProducts = (params: { search?: string; status?: string }) =>
+  apiFetch<Page<AdminProduct>>(`/admin/products${qs({ ...params, page_size: 100 })}`);
+export const fetchAdminProduct = (id: string) => apiFetch<AdminProduct>(`/admin/products/${id}`);
+export const createProduct = (body: ProductInput) => post<AdminProduct>('/admin/products', body);
+export const updateProduct = (id: string, body: Partial<ProductInput>) =>
+  apiFetch<AdminProduct>(`/admin/products/${id}`, { method: 'PATCH', body: JSON.stringify(body) });
+export const adjustStock = (
+  id: string,
+  body: { kind: 'entry' | 'correction'; delta: number; reason: string },
+) => post<AdminProduct>(`/admin/products/${id}/stock`, body);
+export const fetchStockMovements = (id: string) =>
+  apiFetch<StockMovementRow[]>(`/admin/products/${id}/stock-movements`);
+export const fetchProductJournal = (id: string) =>
+  apiFetch<JournalEntry[]>(`/admin/products/${id}/journal`);
+
+export function uploadMedia(id: string, kind: 'image' | 'video', file: File) {
+  const form = new FormData();
+  form.append('kind', kind);
+  form.append('file', file);
+  return apiFetch<AdminProduct>(`/admin/products/${id}/media`, { method: 'POST', body: form });
+}
+
+export const removeMedia = (url: string) =>
+  apiFetch<AdminProduct>(url.replace('/api/v1', ''), { method: 'DELETE' });

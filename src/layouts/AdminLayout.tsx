@@ -5,6 +5,7 @@ import { fetchMe, logout, nextPathFor } from '../features/auth/api';
 import { ApiError } from '../shared/api/client';
 import { Button, Logo } from '../shared/ui';
 import styles from './AdminLayout.module.css';
+import { MANAGE } from './adminNav';
 
 const NAV = [
   {
@@ -104,9 +105,11 @@ export function AdminLayout() {
           ))}
         </nav>
         <div className={styles.sideFoot}>
-          <Link to="/admin/reglages" className={styles.small}>
-            Réglages
-          </Link>
+          {MANAGE.map((item) => (
+            <Link key={item.to} to={item.to} className={styles.small}>
+              {item.label}
+            </Link>
+          ))}
           <button type="button" className={styles.small} onClick={() => void onLogout()}>
             Se déconnecter
           </button>

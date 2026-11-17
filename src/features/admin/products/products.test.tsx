@@ -1,0 +1,186 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { AppRoutes } from '../../../app/routes';
+import { apiError, mockApi } from '../../../test/api-mock';
+
+const ADMIN = { id: 'a', role: 'admin', username: 'fondateur' };
+const PRODUCT = {
+  id: 'p1',
+  name: 'Montre connectée',
+  description: 'Écran couleur.',
+  price_xof: 25_000,
+  commission_xof: 5_000,
+  stock_available: 12,
+  status: 'published',
+  created_at: '2026-11-17T10:00:00Z',
+  updated_at: '2026-11-17T10:00:00Z',
+  media: [],
+  visible_from_level: 1,
+};
+
+function renderAt(path: string, routes: Record<string, unknown>) {
+  const calls = mockApi({
+    'GET /auth/me': { status: 200, body: ADMIN },
+    ...(routes as Record<string, never>),
+  });
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+  return calls;
+}
+
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const type = (label: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const sent = (calls: ReturnType<typeof mockApi>, key: string) =>
+  JSON.parse(calls.find((c) => c.key === key)?.init.body as string) as unknown;
+
+const detailRoutes = (extra: Record<string, unknown> = {}) => ({
+  'GET /admin/products/p1': { status: 200, body: PRODUCT },
+  'GET /admin/products/p1/stock-movements': {
+    status: 200,
+    body: [
+      {
+        delta: 12,
+        reason: 'entry',
+        reason_label: 'Entrée en stock',
+        note: 'Arrivage',
+        author: 'fondateur',
+        order_id: null,
+        created_at: '2026-11-17T09:00:00Z',
+      },
+    ],
+  },
+  'GET /admin/products/p1/journal': { status: 200, body: [] },
+  ...extra,
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('Produits (admin)', () => {
+  it('liste le stock et le niveau à partir duquel le produit est visible', async () => {
+    renderAt('/admin/produits', {
+      'GET /admin/products?page_size=100': {
+        status: 200,
+        body: {
+          count: 2,
+          next: null,
+          results: [
+            PRODUCT,
+            { ...PRODUCT, id: 'p2', name: 'Drone', stock_available: 0, visible_from_level: null },
+          ],
+        },
+      },
+    });
+    expect(await screen.findByText('Visible dès le niveau 1')).toBeVisible();
+    expect(screen.getByText('Visible par aucun niveau')).toBeVisible();
+    expect(screen.getByText('0 en stock')).toBeVisible();
+  });
+
+  it('crée un produit en montrant ce qui manque, montants en entiers', async () => {
+    const calls = renderAt('/admin/produits/nouveau', {
+      'POST /admin/products': { status: 201, body: { ...PRODUCT, status: 'draft' } },
+      ...detailRoutes(),
+    });
+    click(
+      await screen
+        .findByRole('button', { name: 'Créer le produit' })
+        .then(() => 'Créer le produit'),
+    );
+    expect(screen.getByText('Indiquez le nom.')).toBeVisible();
+    expect(screen.getByText('Indiquez la commission du vendeur, en F CFA.')).toBeVisible();
+
+    type('Nom', 'Montre connectée');
+    type('Description', 'Écran couleur.');
+    type(/Prix de vente/, '25 000');
+    type(/Commission du vendeur/, '5 000');
+    click('Créer le produit');
+
+    expect(await screen.findByRole('heading', { name: 'Montre connectée' })).toBeVisible();
+    expect(sent(calls, 'POST /admin/products')).toEqual({
+      name: 'Montre connectée',
+      description: 'Écran couleur.',
+      price_xof: 25_000,
+      commission_xof: 5_000,
+      status: 'draft',
+    });
+  });
+
+  it('une correction de stock exige un motif et envoie un retrait négatif', async () => {
+    const calls = renderAt(
+      '/admin/produits/p1',
+      detailRoutes({
+        'POST /admin/products/p1/stock': { status: 200, body: { ...PRODUCT, stock_available: 10 } },
+      }),
+    );
+    await screen.findByText('Stock : 12 disponible(s)');
+    fireEvent.click(screen.getByLabelText('Correction'));
+    type('Quantité', '2');
+    click('Enregistrer le mouvement');
+    expect(screen.getByText(/Le motif est obligatoire/)).toBeVisible();
+
+    type('Motif', 'Inventaire : 2 cassées');
+    click('Enregistrer le mouvement');
+
+    expect(await screen.findByText('Stock mis à jour : 10 disponible(s).')).toBeVisible();
+    expect(sent(calls, 'POST /admin/products/p1/stock')).toEqual({
+      kind: 'correction',
+      delta: -2,
+      reason: 'Inventaire : 2 cassées',
+    });
+  });
+
+  it('affiche le refus du serveur quand le stock deviendrait négatif', async () => {
+    renderAt(
+      '/admin/produits/p1',
+      detailRoutes({
+        'POST /admin/products/p1/stock': apiError(400, 'stock_negative'),
+      }),
+    );
+    await screen.findByText('Stock : 12 disponible(s)');
+    fireEvent.click(screen.getByLabelText('Correction'));
+    type('Quantité', '50');
+    type('Motif', 'Erreur');
+    click('Enregistrer le mouvement');
+    expect(await screen.findByText('stock_negative')).toBeVisible();
+  });
+
+  it('un arrivage envoie un ajout et montre les mouvements', async () => {
+    const calls = renderAt(
+      '/admin/produits/p1',
+      detailRoutes({
+        'POST /admin/products/p1/stock': { status: 200, body: { ...PRODUCT, stock_available: 22 } },
+      }),
+    );
+    expect(await screen.findByText('+12 · Entrée en stock')).toBeVisible();
+    type('Quantité', '10');
+    type('Motif', 'Arrivage fournisseur');
+    click('Enregistrer le mouvement');
+    await screen.findByText('Stock mis à jour : 22 disponible(s).');
+    expect(sent(calls, 'POST /admin/products/p1/stock')).toEqual({
+      kind: 'entry',
+      delta: 10,
+      reason: 'Arrivage fournisseur',
+    });
+  });
+
+  it('enregistre une modification de prix', async () => {
+    const calls = renderAt(
+      '/admin/produits/p1',
+      detailRoutes({
+        'PATCH /admin/products/p1': { status: 200, body: { ...PRODUCT, price_xof: 27_000 } },
+      }),
+    );
+    await screen.findByDisplayValue('25000');
+    type(/Prix de vente/, '27000');
+    click('Enregistrer');
+    expect(await screen.findByText(/Produit enregistré/)).toBeVisible();
+    expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ price_xof: 27_000 });
+  });
+});
