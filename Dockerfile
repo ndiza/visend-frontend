@@ -8,6 +8,9 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 ARG VITE_API_BASE_URL=/api/v1
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+# Numéro WhatsApp du support (public, pas un secret), intégré au JavaScript au build (DEC-89).
+ARG VITE_SUPPORT_WHATSAPP=
+ENV VITE_SUPPORT_WHATSAPP=${VITE_SUPPORT_WHATSAPP}
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine AS runtime

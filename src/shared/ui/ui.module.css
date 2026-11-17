@@ -1,0 +1,261 @@
+/* Composants de base, noir et blanc (wireframes v1). Zones tactiles d'au moins 44 px. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: 9999px;
+  border: 1px solid var(--color-brand-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--color-brand-primary);
+  color: #fff;
+}
+
+/* Survol seulement à la souris : sur téléphone, l'état resterait affiché après un appui. */
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--color-brand-primary-hover);
+  }
+}
+
+.secondary {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+.button:disabled {
+  background: var(--color-brand-primary-subtle);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.optional {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.input {
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  font: inherit;
+  font-size: 16px; /* 16 px : évite le zoom automatique d'iOS */
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-status-danger-fg);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.error {
+  font-size: 13px;
+  color: var(--color-status-danger-fg);
+}
+
+.notice {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid;
+  font-size: 14px;
+}
+
+.notice strong {
+  display: block;
+}
+
+.info {
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-subtle);
+}
+
+.danger {
+  background: var(--color-status-danger-bg);
+  border-color: var(--color-status-danger-fg);
+  color: var(--color-status-danger-fg);
+}
+
+.success {
+  background: var(--color-status-success-bg);
+  border-color: var(--color-status-success-fg);
+  color: var(--color-status-success-fg);
+}
+
+.choices {
+  display: flex;
+  gap: var(--space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.choices legend {
+  margin-bottom: var(--space-1);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.choice {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  border: 1px solid var(--color-border-input);
+  border-radius: 9999px;
+  background: var(--color-bg-surface);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  background: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+  color: #fff;
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Rond radio masqué visuellement mais gardé pour le clavier et les lecteurs d'écran. */
+.choice input,
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.choice {
+  position: relative;
+}
+
+/* Champ avec préfixe (+221) ou bouton (œil) collé à la saisie. */
+.inputGroup {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.inputGroup:focus-within {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.inputGroup:has([aria-invalid='true']) {
+  border-color: var(--color-status-danger-fg);
+}
+
+.inputGroup .input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+
+.inputGroup .input:focus-visible {
+  outline: none;
+}
+
+.prefix {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border-right: 1px solid var(--color-border-subtle);
+  font-weight: 600;
+}
+
+.toggle {
+  min-width: 48px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: 15px;
+}
+
+.checkbox input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--color-brand-primary);
+}
+
+/* Choix de fichier : bouton en français à la place du contrôle natif. */
+.filePicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 72px;
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  cursor: pointer;
+}
+
+.filePicker:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.filePicker:has([aria-invalid='true']) {
+  border-color: var(--color-status-danger-fg);
+}
+
+.fileAction {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.fileName {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.preview {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-subtle);
+}

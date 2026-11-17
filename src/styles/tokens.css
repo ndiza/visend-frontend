@@ -4,16 +4,17 @@
  * La couleur de marque est provisoire (PD-39).
  */
 :root {
-  --color-bg-page: #f7f8fa;
+  --color-bg-page: #f4f4f5;
   --color-bg-surface: #ffffff;
   --color-border-subtle: #dde1e7;
   --color-border-input: #6b7280;
   --color-text-primary: #111827;
   --color-text-secondary: #4b5563;
   --color-text-muted: #6b7280;
-  --color-brand-primary: #0f5e4f;
-  --color-brand-primary-hover: #0b4a3e;
-  --color-brand-primary-subtle: #e7f3f0;
+  /* Noir et blanc comme les wireframes, en attendant le logo et la couleur (PD-39). */
+  --color-brand-primary: #18181b;
+  --color-brand-primary-hover: #3f3f46;
+  --color-brand-primary-subtle: #f4f4f5;
   --color-status-success-fg: #166534;
   --color-status-success-bg: #dcfce7;
   --color-status-warning-fg: #92400e;

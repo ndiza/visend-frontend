@@ -6,6 +6,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Ajouté
 
+- Écrans d'accès SC-02 à SC-05 (exception DEC-86, sans maquette Figma) : inscription, code SMS (essais restants, renvoi après 60 s), CNI et compte Wave / Orange Money (contrôle du format et du poids avant envoi), connexion. Page d'attente provisoire après l'envoi des pièces.
+- Retours du fondateur du 17/11/2026 (DEC-88 à DEC-90) : aucun code interne affiché ; aide sous le nom ; « Mot de passe oublié » renvoie vers WhatsApp (`VITE_SUPPORT_WHATSAPP`) ; préfixe +221 et clavier numérique ; bouton œil ; mot de passe de 8 caractères minimum ; bouton principal toujours actif, avec ce qui manque affiché sous chaque champ ; case des conditions obligatoire et page « Conditions d'utilisation » (texte à venir).
+- Choix de la photo de CNI en français, avec aperçu ; numéros affichés au format 77 000 00 01 ; un test vérifie qu'aucun code interne n'apparaît à l'écran (41 tests).
+- `Dockerfile` : argument de build `VITE_SUPPORT_WHATSAPP`.
+- React Router 8.5.1 ; composants de base noir et blanc (`shared/ui`) en attendant PD-39.
+- `apiFetch` accepte les envois de fichiers (`FormData`).
+- 19 tests des écrans (29 au total).
 - Socle React 19 + Vite 8 + TypeScript 6 (mode strict), proxy de développement vers l'API.
 - Client HTTP (`apiFetch`) : même origine, en-tête CSRF, conversion du format d'erreur standard.
 - `formatXof` : affichage des montants entiers en XOF.
@@ -20,4 +27,5 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Supprimé
 
+- Écran technique provisoire et son test.
 - `src/probe.tsx` : fichier vide laissé par un conteneur pendant la vérification.
