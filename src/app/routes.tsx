@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router';
 
 import { AdminCommissionsPage } from '../features/admin/AdminCommissionsPage';
 import { AdminHomePage } from '../features/admin/AdminHomePage';
+import { CitiesPage } from '../features/admin/CitiesPage';
+import { JournalPage } from '../features/admin/JournalPage';
 import { DakarDeliveryPage } from '../features/admin/deliveries/DakarDeliveryPage';
 import { DeliveriesPage } from '../features/admin/deliveries/DeliveriesPage';
 import { OutsideDeliveryPage } from '../features/admin/deliveries/OutsideDeliveryPage';
@@ -67,6 +69,8 @@ export function AppRoutes() {
         <Route path="produits" element={<ProductsPage />} />
         <Route path="produits/nouveau" element={<ProductEditPage />} />
         <Route path="produits/:productId" element={<ProductEditPage />} />
+        <Route path="villes" element={<CitiesPage />} />
+        <Route path="journal" element={<JournalPage />} />
         <Route path="reglages" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/connexion" replace />} />

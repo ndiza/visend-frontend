@@ -278,3 +278,28 @@ export const fetchSellerSubscriptions = (id: string) =>
   apiFetch<SellerSubscriptions>(`/admin/sellers/${id}/subscriptions`);
 export const activateSubscription = (id: string, body: ActivationInput) =>
   post<SellerSubscriptions>(`/admin/sellers/${id}/subscriptions`, body);
+
+// --- Villes (SC-40) et journal global (SC-41)
+
+export interface City {
+  id: number;
+  name: string;
+  is_dakar: boolean;
+  transport_fee_xof: number;
+  is_active: boolean;
+  updated_at: string;
+}
+
+export const fetchCities = () => apiFetch<Page<City>>('/admin/cities?page_size=100');
+export const createCity = (body: Omit<City, 'id' | 'updated_at'>) =>
+  post<City>('/admin/cities', body);
+export const updateCity = (id: number, body: Partial<Omit<City, 'id' | 'updated_at'>>) =>
+  apiFetch<City>(`/admin/cities/${id}`, { method: 'PATCH', body: JSON.stringify(body) });
+
+export interface GlobalJournalEntry extends JournalEntry {
+  object: string;
+  link: string;
+}
+
+export const fetchGlobalJournal = (params: { category?: string; actor?: string; page?: number }) =>
+  apiFetch<Page<GlobalJournalEntry>>(`/admin/journal${qs(params)}`);
