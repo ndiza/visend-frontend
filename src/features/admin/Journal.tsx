@@ -30,6 +30,10 @@ function details(entry: JournalEntry): string[] {
     }
   }
   if (typeof a.note === 'string' && a.note) out.push(`motif : ${a.note}`);
+  if (typeof a.level === 'number' && typeof a.months === 'number')
+    out.push(`niveau ${a.level}, ${a.months} mois`);
+  if (typeof a.delta === 'number')
+    out.push(`${a.delta > 0 ? '+' : ''}${a.delta} (stock : ${String(a.stock)})`);
   if (typeof a.wave === 'string')
     out.push(`Wave ${a.wave || '—'}, Orange Money ${String(a.orange_money) || '—'}`);
   return out;

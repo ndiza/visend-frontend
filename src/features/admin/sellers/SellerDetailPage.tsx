@@ -11,6 +11,7 @@ import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
 import { Journal } from '../Journal';
 import { SellerStatusPill } from './SellerStatusPill';
+import { SubscriptionCard } from './SubscriptionCard';
 
 const WALLETS: Record<string, string> = { wave: 'Wave', orange_money: 'Orange Money' };
 const normalize = (s: string) =>
@@ -235,6 +236,13 @@ export function SellerDetailPage() {
             )}
           </div>
 
+          <SubscriptionCard
+            sellerId={seller.id}
+            onChange={() => {
+              void fetchSeller(sellerId).then(setSeller);
+              void fetchSellerJournal(sellerId).then(setJournal);
+            }}
+          />
           <Journal entries={journal} />
         </div>
       </div>

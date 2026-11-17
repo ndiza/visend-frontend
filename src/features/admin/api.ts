@@ -239,3 +239,42 @@ export function uploadMedia(id: string, kind: 'image' | 'video', file: File) {
 
 export const removeMedia = (url: string) =>
   apiFetch<AdminProduct>(url.replace('/api/v1', ''), { method: 'DELETE' });
+
+// --- Abonnements (SC-39, DEC-71)
+
+export interface Plan {
+  level: number;
+  price_xof: number;
+}
+
+export interface SellerSubscriptions {
+  current: {
+    level: number | null;
+    state: string;
+    ends_at: string | null;
+    grace_until: string | null;
+  };
+  history: {
+    level: number;
+    price_xof: number;
+    starts_at: string | null;
+    ends_at: string | null;
+    status: string;
+    created_at: string;
+    payments: { amount_xof: number; provider: string; reference: string; paid_at: string | null }[];
+  }[];
+}
+
+export interface ActivationInput {
+  level: number;
+  months: number;
+  start: 'now' | 'after_current';
+  method: 'wave' | 'orange_money' | 'cash';
+  reference: string;
+}
+
+export const fetchPlans = () => apiFetch<Plan[]>('/admin/plans');
+export const fetchSellerSubscriptions = (id: string) =>
+  apiFetch<SellerSubscriptions>(`/admin/sellers/${id}/subscriptions`);
+export const activateSubscription = (id: string, body: ActivationInput) =>
+  post<SellerSubscriptions>(`/admin/sellers/${id}/subscriptions`, body);
