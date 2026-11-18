@@ -443,8 +443,13 @@ describe('Produit manquant (vendeur)', () => {
 });
 
 describe('Confirmation par téléphone', () => {
-  it('rappelle au vendeur d’appeler son client pour une nouvelle commande', async () => {
-    renderAt('/app/commandes/o1', { 'GET /seller/orders/o1': { status: 200, body: detail() } });
-    expect(await screen.findByText('Appelez votre client')).toBeVisible();
+  it('affiche la date à laquelle le vendeur a confirmé avec son client', async () => {
+    renderAt('/app/commandes/o1', {
+      'GET /seller/orders/o1': {
+        status: 200,
+        body: detail({ client_confirmed_at: '2026-11-17T09:30:00Z' }),
+      },
+    });
+    expect(await screen.findByText(/Client confirmé par téléphone le/)).toBeVisible();
   });
 });

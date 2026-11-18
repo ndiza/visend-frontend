@@ -31,6 +31,14 @@ export function MonthCard({ month }: { month: AdminIndicators['month'] }) {
             {month.margin_xof === null ? 'Prix d’achat manquant' : formatXof(month.margin_xof)}
           </dd>
         </div>
+        <div>
+          <dt>Frais de retour payés par VISEND</dt>
+          <dd>{formatXof(month.return_costs_xof)}</dd>
+        </div>
+        <div>
+          <dt>Retenues récupérées sur les vendeurs</dt>
+          <dd>{formatXof(month.deductions_recovered_xof)}</dd>
+        </div>
       </dl>
       {month.missing_purchase_price.length > 0 && (
         <p className={styles.muted}>

@@ -183,6 +183,8 @@ export interface AdminIndicators {
     subscriptions_xof: number;
     transport_xof: number;
     margin_xof: number | null;
+    return_costs_xof: number;
+    deductions_recovered_xof: number;
     missing_purchase_price: string[];
   };
   refusal_rates: {

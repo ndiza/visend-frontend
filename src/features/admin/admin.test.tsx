@@ -174,6 +174,8 @@ describe('A1 Accueil admin', () => {
             subscriptions_xof: 29_800,
             transport_xof: 5_000,
             margin_xof: null,
+            return_costs_xof: 5_000,
+            deductions_recovered_xof: 3_000,
             missing_purchase_price: ['Montre'],
           },
           refusal_rates: [
@@ -209,6 +211,8 @@ describe('A1 Accueil admin', () => {
     expect(text()).toContain('Prix d’achat à saisir : Montre.');
     expect(text()).not.toContain(xof(120_000 + 29_800 + 5_000));
     expect(text()).toContain('Stock bas (au plus 5)');
+    expect(text()).toContain(`Frais de retour payés par VISEND${xof(5_000)}`);
+    expect(text()).toContain(`Retenues récupérées sur les vendeurs${xof(3_000)}`);
   });
 });
 

@@ -70,7 +70,12 @@ export const fetchQuote = (items: LineRequest[], deliveryCityId: number | null) 
 
 /** La clé d'idempotence évite une commande en double si le réseau coupe pendant l'envoi. */
 export const createOrder = (
-  body: { items: LineRequest[]; customer: CustomerInput; delivery_city_id: number },
+  body: {
+    items: LineRequest[];
+    customer: CustomerInput;
+    delivery_city_id: number;
+    client_confirmed: true;
+  },
   idempotencyKey: string,
 ) =>
   apiFetch<CreatedOrder>('/seller/orders', {
@@ -110,6 +115,7 @@ export interface SellerOrder {
   items: OrderItem[];
   totals: CreatedOrder['totals'];
   created_at: string;
+  client_confirmed_at: string | null;
 }
 
 export interface SellerOrderDetail extends SellerOrder {

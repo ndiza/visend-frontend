@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../../shared/api/client';
 import { formatXof } from '../../shared/lib/money';
 import { omit } from '../../shared/lib/omit';
-import { Button, Card, Notice, TextField } from '../../shared/ui';
+import { Button, Card, Checkbox, Notice, TextField } from '../../shared/ui';
 import { focusFirstInvalid } from '../../shared/ui/focus';
 import { formatInternational, PHONE_PREFIX, phoneProblem, toInternational } from '../auth/phone';
 import { coverUrl, fetchProducts } from '../catalog/api';
@@ -52,6 +52,9 @@ export function NewOrderPage() {
   const [errors, setErrors] = useState<CustomerErrors>({});
   const [stepError, setStepError] = useState<string>();
   const [sending, setSending] = useState(false);
+  // Le vendeur appelle son client avant d'envoyer la commande ; la case est obligatoire.
+  const [confirmed, setConfirmed] = useState(false);
+  const [confirmError, setConfirmError] = useState<string>();
   const [created, setCreated] = useState<CreatedOrder | null>(null);
   // Une clé par brouillon : un nouvel essai après une coupure ne crée pas de doublon.
   const idempotencyKey = useRef(crypto.randomUUID());
@@ -176,6 +179,10 @@ export function NewOrderPage() {
 
   async function send() {
     if (sending || cityId === null) return;
+    if (!confirmed) {
+      setConfirmError('Appelez le client et cochez la case avant d’envoyer la commande.');
+      return;
+    }
     setSending(true);
     setStepError(undefined);
     try {
@@ -183,6 +190,7 @@ export function NewOrderPage() {
         {
           items: lines,
           delivery_city_id: cityId,
+          client_confirmed: true,
           customer: {
             ...customer,
             name: customer.name.trim(),
@@ -258,7 +266,21 @@ export function NewOrderPage() {
         />
       )}
 
-      {step === 3 && <SummaryStep quote={shownQuote} customer={customer} />}
+      {step === 3 && (
+        <>
+          <SummaryStep quote={shownQuote} customer={customer} />
+          <Checkbox
+            checked={confirmed}
+            error={confirmError}
+            onChange={(value) => {
+              setConfirmed(value);
+              setConfirmError(undefined);
+            }}
+          >
+            J’ai appelé le client, il confirme
+          </Checkbox>
+        </>
+      )}
 
       <div className={styles.ctaBar}>
         {step > 1 && (

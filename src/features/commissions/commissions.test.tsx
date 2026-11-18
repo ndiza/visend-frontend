@@ -234,7 +234,8 @@ describe('SC-38 Commissions à verser (admin)', () => {
       'POST /admin/payouts/p1/failed': { status: 200, body: payout('p1', { status: 'failed' }) },
     });
     fireEvent.click(await screen.findByRole('button', { name: /Virements à faire/ }));
-    click('Virement échoué');
+    // La liste des virements arrive par un second chargement : on attend le bouton.
+    fireEvent.click(await screen.findByRole('button', { name: 'Virement échoué' }));
     click('Oui, échoué');
     expect(await screen.findByText(/de nouveau à verser/)).toBeVisible();
   });

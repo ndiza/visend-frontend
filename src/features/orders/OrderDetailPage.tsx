@@ -147,6 +147,11 @@ export function OrderDetailPage() {
         <p className={styles.muted}>
           {order.code} · {order.delivery.city} · commandée le {formatDayTime(order.created_at)}
         </p>
+        {order.client_confirmed_at && (
+          <p className={styles.muted}>
+            Client confirmé par téléphone le {formatDayTime(order.client_confirmed_at)}
+          </p>
+        )}
         {partial && <p className={styles.partial}>{partial}</p>}
       </header>
 
@@ -212,11 +217,6 @@ export function OrderDetailPage() {
           {order.delivery.is_dakar
             ? 'Votre commission sera calculée dès que le livreur aura remis les espèces à VISEND.'
             : 'Votre commission sera calculée dès que VISEND aura reçu le paiement du client.'}
-        </Notice>
-      ) : order.status === 'new' ? (
-        <Notice title="Appelez votre client">
-          Confirmez la commande avec lui par téléphone : produits, adresse et montant à payer à la
-          livraison. Un client qui a confirmé refuse moins souvent son colis.
         </Notice>
       ) : ['confirmed', 'preparing'].includes(order.status) ? (
         <Notice title="Bon à savoir">

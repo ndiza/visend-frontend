@@ -265,6 +265,7 @@ describe('SC-14 Nouvelle commande · récapitulatif et envoi', () => {
     await fillCustomer('1');
     click('Voir le récapitulatif');
     await screen.findByText('Total à annoncer au client');
+    fireEvent.click(screen.getByLabelText('J’ai appelé le client, il confirme'));
     click('Envoyer la commande');
 
     expect(await screen.findByRole('heading', { name: 'Commande envoyée' })).toBeVisible();
@@ -272,6 +273,7 @@ describe('SC-14 Nouvelle commande · récapitulatif et envoi', () => {
     expect(JSON.parse(sent?.init.body as string)).toEqual({
       items: [{ product_id: 'p1', quantity: 1 }],
       delivery_city_id: 1,
+      client_confirmed: true,
       customer: {
         name: 'Fatou Sall',
         phone: '+221761234567',
@@ -297,6 +299,7 @@ describe('SC-14 Nouvelle commande · récapitulatif et envoi', () => {
     await fillCustomer('1');
     click('Voir le récapitulatif');
     await screen.findByText('Total à annoncer au client');
+    fireEvent.click(screen.getByLabelText('J’ai appelé le client, il confirme'));
 
     click('Envoyer la commande');
     expect(await screen.findByText(/elle ne sera pas créée deux fois/)).toBeVisible();
@@ -310,12 +313,28 @@ describe('SC-14 Nouvelle commande · récapitulatif et envoi', () => {
     expect(keys[0]).toBe(keys[1]);
   });
 
+  it('refuse l’envoi tant que la case « J’ai appelé le client » n’est pas cochée', async () => {
+    const calls = renderNewOrder({});
+    await screen.findByText('Montre connectée');
+    await fillCustomer('1');
+    click('Voir le récapitulatif');
+    await screen.findByText('Total à annoncer au client');
+
+    click('Envoyer la commande');
+
+    expect(
+      screen.getByText('Appelez le client et cochez la case avant d’envoyer la commande.'),
+    ).toBeVisible();
+    expect(calls.some((c) => c.key === 'POST /seller/orders')).toBe(false);
+  });
+
   it('stock changé pendant l’envoi : retour aux produits avec un message', async () => {
     renderNewOrder({ 'POST /seller/orders': apiError(409, 'insufficient_stock') });
     await screen.findByText('Montre connectée');
     await fillCustomer('1');
     click('Voir le récapitulatif');
     await screen.findByText('Total à annoncer au client');
+    fireEvent.click(screen.getByLabelText('J’ai appelé le client, il confirme'));
     click('Envoyer la commande');
 
     expect(

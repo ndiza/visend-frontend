@@ -97,6 +97,11 @@ export function AdminOrderPage() {
           {order.seller.full_name}
         </Link>
       </p>
+      <p className={styles.muted}>
+        {order.client_confirmed_at
+          ? `Le vendeur a appelé le client, qui confirme (${formatDayTime(order.client_confirmed_at)}).`
+          : 'Confirmation du client par le vendeur non enregistrée (commande antérieure).'}
+      </p>
       {error && <Notice tone="danger" title={error} />}
       {order.missing_choice_expected && (
         <Notice tone="danger" title="En attente du vendeur">

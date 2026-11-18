@@ -96,11 +96,13 @@ describe('Produits (admin)', () => {
     );
     expect(screen.getByText('Indiquez le nom.')).toBeVisible();
     expect(screen.getByText('Indiquez la commission du vendeur, en F CFA.')).toBeVisible();
+    expect(screen.getByText('Indiquez le prix d’achat, en F CFA.')).toBeVisible();
 
     type('Nom', 'Montre connectée');
     type('Description', 'Écran couleur.');
     type(/Prix de vente/, '25 000');
     type(/Commission du vendeur/, '5 000');
+    type(/Prix d’achat/, '14 000');
     click('Créer le produit');
 
     expect(await screen.findByRole('heading', { name: 'Montre connectée' })).toBeVisible();
@@ -109,7 +111,7 @@ describe('Produits (admin)', () => {
       description: 'Écran couleur.',
       price_xof: 25_000,
       commission_xof: 5_000,
-      purchase_price_xof: null, // pas encore connu
+      purchase_price_xof: 14_000,
       status: 'draft',
     });
   });
@@ -181,6 +183,9 @@ describe('Produits (admin)', () => {
     );
     await screen.findByDisplayValue('25000');
     type(/Prix de vente/, '27000');
+    click('Enregistrer');
+    expect(screen.getByText('Indiquez le prix d’achat, en F CFA.')).toBeVisible();
+    type(/Prix d’achat/, '14000');
     click('Enregistrer');
     expect(await screen.findByText(/Produit enregistré/)).toBeVisible();
     expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ price_xof: 27_000 });

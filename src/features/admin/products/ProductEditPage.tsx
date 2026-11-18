@@ -83,6 +83,7 @@ export function ProductEditPage() {
     if (!form.description.trim()) found.description = 'Indiquez une description.';
     if (!toInt(form.price)) found.price = 'Indiquez le prix de vente, en F CFA.';
     if (!toInt(form.commission)) found.commission = 'Indiquez la commission du vendeur, en F CFA.';
+    if (!toInt(form.purchase)) found.purchase = 'Indiquez le prix d’achat, en F CFA.';
     setErrors(found);
     if (Object.keys(found).length) return;
     const body: ProductInput = {
@@ -90,8 +91,7 @@ export function ProductEditPage() {
       description: form.description.trim(),
       price_xof: toInt(form.price),
       commission_xof: toInt(form.commission),
-      // Vide = pas encore connu : la marge affichera « prix d'achat manquant ».
-      purchase_price_xof: form.purchase.trim() ? toInt(form.purchase) : null,
+      purchase_price_xof: toInt(form.purchase), // obligatoire (vérifié aussi par le serveur)
       status: form.status,
     };
     try {
@@ -160,7 +160,7 @@ export function ProductEditPage() {
             <TextField
               label="Prix d’achat (F CFA)"
               inputMode="numeric"
-              hint="Visible par l’admin seulement. Sert au calcul de la marge."
+              hint="Obligatoire. Visible par l’admin seulement, sert au calcul de la marge."
               {...field('purchase')}
             />
             <ChoiceGroup
