@@ -17,6 +17,9 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    // Le rapport de couverture (make verify) s'écrit dans coverage/ : sans cette exclusion,
+    // chaque lancement des tests rechargeait en boucle les pages ouvertes dans le navigateur.
+    watch: { ignored: ['**/coverage/**'] },
     proxy: {
       '/api': { target: apiProxyTarget, changeOrigin: false },
       '/healthz': { target: apiProxyTarget, changeOrigin: false },
