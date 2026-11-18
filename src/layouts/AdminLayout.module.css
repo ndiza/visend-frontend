@@ -134,3 +134,19 @@
     padding: var(--space-6) var(--space-6) var(--space-7);
   }
 }
+
+/* Impression (étiquette du colis) : seule la page imprimée reste. */
+@media print {
+  .side {
+    display: none;
+  }
+
+  .shell {
+    background: #fff;
+  }
+
+  .main {
+    max-width: none;
+    padding: 0;
+  }
+}

@@ -10,6 +10,7 @@ import { OutsideDeliveryPage } from '../features/admin/deliveries/OutsideDeliver
 import { OutsideListPage } from '../features/admin/deliveries/OutsideListPage';
 import { AdminOrderPage } from '../features/admin/orders/AdminOrderPage';
 import { AdminOrdersPage } from '../features/admin/orders/AdminOrdersPage';
+import { LabelPage } from '../features/admin/orders/LabelPage';
 import { ProductEditPage } from '../features/admin/products/ProductEditPage';
 import { ProductsPage } from '../features/admin/products/ProductsPage';
 import { SellerDetailPage } from '../features/admin/sellers/SellerDetailPage';
@@ -61,6 +62,7 @@ export function AppRoutes() {
         <Route path="vendeurs/:sellerId" element={<SellerDetailPage />} />
         <Route path="commandes" element={<AdminOrdersPage />} />
         <Route path="commandes/:orderId" element={<AdminOrderPage />} />
+        <Route path="commandes/:orderId/etiquette" element={<LabelPage />} />
         <Route path="livraisons" element={<DeliveriesPage />} />
         <Route path="livraisons/hors-dakar" element={<OutsideListPage />} />
         <Route path="livraisons/hors-dakar/:orderId" element={<OutsideDeliveryPage />} />

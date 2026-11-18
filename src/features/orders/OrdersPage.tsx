@@ -90,7 +90,7 @@ export function OrdersPage() {
         </svg>
         <input
           type="search"
-          placeholder="Nom ou téléphone du client"
+          placeholder="Client, téléphone ou code"
           value={query}
           onChange={(e) => {
             setOrders(null);
@@ -167,7 +167,7 @@ export function OrdersPage() {
                       <StatusBadge status={order.status} label={order.status_label} />
                     </div>
                     <p className={styles.muted}>
-                      {order.delivery.city} · {formatShortDay(order.created_at)}
+                      {order.code} · {order.delivery.city} · {formatShortDay(order.created_at)}
                     </p>
                     <p className={styles.items}>{itemsSummary(order.items)}</p>
                     {partial && <p className={styles.partial}>{partial}</p>}

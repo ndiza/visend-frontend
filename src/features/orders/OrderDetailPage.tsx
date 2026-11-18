@@ -145,7 +145,7 @@ export function OrderDetailPage() {
         <StatusBadge status={order.status} label={order.status_label} />
         <h1 className={styles.title}>{order.customer.name}</h1>
         <p className={styles.muted}>
-          {order.delivery.city} · commandée le {formatDayTime(order.created_at)}
+          {order.code} · {order.delivery.city} · commandée le {formatDayTime(order.created_at)}
         </p>
         {partial && <p className={styles.partial}>{partial}</p>}
       </header>

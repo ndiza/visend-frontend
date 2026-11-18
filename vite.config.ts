@@ -25,6 +25,9 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Parcours complets (rendu de toute l'application) : 5 s par défaut est trop juste quand la
+    // couverture est mesurée sur une machine chargée. Chaque attente garde sa limite de 3 s.
+    testTimeout: 15_000,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],

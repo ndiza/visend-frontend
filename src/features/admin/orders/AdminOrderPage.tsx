@@ -91,7 +91,8 @@ export function AdminOrderPage() {
         <StatusBadge status={order.status} label={order.status_label} />
       </div>
       <p className={styles.muted}>
-        {order.delivery.city} · commandée le {formatDayTime(order.created_at)} · vendeur{' '}
+        <strong>{order.code}</strong> · {order.delivery.city} · commandée le{' '}
+        {formatDayTime(order.created_at)} · vendeur{' '}
         <Link className={styles.textLink} to={`/admin/vendeurs/${order.seller.id}`}>
           {order.seller.full_name}
         </Link>
@@ -229,6 +230,11 @@ export function AdminOrderPage() {
                   Expédier le colis
                 </Button>
               </Card>
+            )}
+            {['confirmed', 'preparing', 'shipping'].includes(order.status) && (
+              <Link className={styles.textLink} to={`/admin/commandes/${order.id}/etiquette`}>
+                Imprimer l’étiquette du colis →
+              </Link>
             )}
             {(order.status === 'shipping' || order.status === 'delivered') && (
               <Link

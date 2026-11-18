@@ -74,7 +74,7 @@ export function AdminOrdersPage() {
           className={styles.search}
           type="search"
           aria-label="Rechercher une commande"
-          placeholder="Client, téléphone ou vendeur"
+          placeholder="Code, client, téléphone ou vendeur"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -125,7 +125,7 @@ export function AdminOrdersPage() {
                   <StatusBadge status={order.status} label={order.status_label} />
                 </span>
                 <span className={styles.rowMeta}>
-                  {order.delivery.city} · vendeur {order.seller.full_name}
+                  {order.code} · {order.delivery.city} · vendeur {order.seller.full_name}
                 </span>
                 <span className={styles.rowMeta}>
                   {formatXof(order.totals.to_announce_xof)} · {formatShortDay(order.created_at)}

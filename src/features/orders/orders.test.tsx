@@ -13,6 +13,7 @@ const me = seller({ phone_verified: true, documents_submitted: true, status: 'ap
 function order(id: string, overrides: Record<string, unknown> = {}) {
   return {
     id,
+    code: 'VS-7K3M9P',
     status: 'new',
     status_label: 'Nouvelle',
     is_partially_delivered: false,

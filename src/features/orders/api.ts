@@ -91,6 +91,7 @@ export interface OrderItem {
 
 export interface SellerOrder {
   id: string;
+  code: string;
   status: string;
   status_label: string;
   is_partially_delivered: boolean;

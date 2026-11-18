@@ -27,6 +27,7 @@ const item = (
 function adminOrder(overrides: Record<string, unknown> = {}) {
   return {
     id: 'o1',
+    code: 'VS-7K3M9P',
     status: 'shipping',
     status_label: 'En livraison',
     is_partially_delivered: false,
@@ -639,5 +640,48 @@ describe('Produit manquant (admin)', () => {
     });
     expect(await screen.findByText(/à livrer : 1 · gardé : 1/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Un de plus gardé : Montre' })).toBeDisabled();
+  });
+});
+
+describe('Étiquette du colis', () => {
+  it('au nom de VISEND, avec le code lisible, sans vendeur ni prix', async () => {
+    const print = vi.fn();
+    vi.stubGlobal('print', print);
+    renderAt('/admin/commandes/o1/etiquette', {
+      'GET /admin/orders/o1': {
+        status: 200,
+        body: adminOrder({
+          items: [
+            { ...item('p1', 'Montre', 2, 25_000), quantity_missing: 1 },
+            item('p2', 'Lampe', 1, 9_000),
+          ],
+        }),
+      },
+    });
+    const label = await screen.findByRole('article', { name: 'Étiquette du colis' });
+
+    expect(label).toHaveTextContent('VISEND');
+    expect(label).toHaveTextContent('VS-7K3M9P');
+    expect(label).toHaveTextContent('Fatou Sall');
+    expect(label).toHaveTextContent('2 articles'); // 1 montre (1 manquante) + 1 lampe
+    expect(label).not.toHaveTextContent('Démo Vendeur');
+    expect(label).not.toHaveTextContent('F CFA');
+    click('Imprimer l’étiquette');
+    expect(print).toHaveBeenCalled();
+  });
+
+  it('se retrouve depuis la commande', async () => {
+    renderAt('/admin/commandes/o1', {
+      'GET /admin/orders/o1': {
+        status: 200,
+        body: adminOrder({ status: 'preparing', status_label: 'En préparation' }),
+      },
+      'GET /admin/orders/o1/journal': { status: 200, body: [] },
+    });
+    expect(await screen.findByRole('link', { name: /Imprimer l’étiquette/ })).toHaveAttribute(
+      'href',
+      '/admin/commandes/o1/etiquette',
+    );
+    expect(text()).toContain('VS-7K3M9P · Thiès');
   });
 });
