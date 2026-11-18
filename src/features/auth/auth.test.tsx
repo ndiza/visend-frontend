@@ -483,10 +483,13 @@ describe('SC-05 Connexion', () => {
     expect(JSON.parse(login?.init.body as string)).toMatchObject({ identifier: 'admin' });
   });
 
-  it('redirige la racine vers la connexion', () => {
+  it('affiche la page publique à la racine, avec un lien vers la connexion', () => {
     mockApi({});
     renderAt('/');
-    expect(screen.getByRole('heading', { name: /^Bon retour\s!$/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
+      'href',
+      '/connexion',
+    );
   });
 });
 

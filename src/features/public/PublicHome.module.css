@@ -1,0 +1,350 @@
+/* SC-01 : page publique, direction « Halo » (DEC-93). Mobile d'abord. */
+.page {
+  min-height: 100vh;
+  background: var(--color-bg-page);
+  padding: 0 var(--space-4) 96px;
+}
+
+.page main {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.header {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+}
+
+.headerLinks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.textLink {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cta,
+.ctaLarge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--color-brand-primary);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+}
+
+.ctaLarge {
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  font-size: 1.05rem;
+}
+
+.cta:hover,
+.ctaLarge:hover {
+  background: var(--color-brand-primary-hover);
+}
+
+.cta:focus-visible,
+.ctaLarge:focus-visible,
+.textLink:focus-visible,
+.faq summary:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-7) 0 var(--space-6);
+}
+
+.halo {
+  position: absolute;
+  top: -80px;
+  left: -60px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(46 196 140 / 34%), rgb(243 244 241 / 0%) 70%);
+  filter: blur(10px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero > :not(.halo) {
+  position: relative;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  max-width: 14ch;
+}
+
+.lead {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--color-text-secondary);
+  font-size: 1.1rem;
+}
+
+.section {
+  padding: var(--space-6) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.step {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.step h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.05rem;
+}
+
+.step p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.stepNumber {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-weight: 800;
+}
+
+.args {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.args li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-bg-surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.args span {
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.products {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+  font-size: 0.92rem;
+}
+
+.product b {
+  color: var(--color-accent-strong);
+}
+
+.photo {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-primary-subtle);
+}
+
+.plans {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.planName {
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.planPrice {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.planPrice small {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.faq {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.faq details {
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.faq summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.faq p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-7) 0;
+  text-align: center;
+}
+
+/* Bouton « S'inscrire » fixe sur téléphone (SC-01). */
+.stickyBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: rgb(243 244 241 / 94%);
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+}
+
+.stickyBar .ctaLarge {
+  flex: 1;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width >= 720px) {
+  .page {
+    padding-bottom: 0;
+  }
+
+  .stickyBar {
+    display: none;
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .step {
+    flex-direction: column;
+  }
+
+  .products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero > :not(.halo) {
+    animation: visend-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}

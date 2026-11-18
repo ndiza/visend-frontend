@@ -4,7 +4,15 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../../../shared/api/client';
 import { formatDayTime } from '../../../shared/lib/date';
 import { formatSize } from '../../../shared/lib/size';
-import { Button, Card, ChoiceGroup, FileField, Notice, TextField } from '../../../shared/ui';
+import {
+  Button,
+  Card,
+  Checkbox,
+  ChoiceGroup,
+  FileField,
+  Notice,
+  TextField,
+} from '../../../shared/ui';
 import {
   adjustStock,
   createProduct,
@@ -27,6 +35,7 @@ type Form = {
   commission: string;
   purchase: string;
   status: AdminProduct['status'];
+  preview: boolean;
 };
 const toInt = (v: string) => Number(v.replace(/\D/g, ''));
 
@@ -43,6 +52,7 @@ export function ProductEditPage() {
     commission: '',
     purchase: '',
     status: 'draft',
+    preview: false,
   });
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string }>();
@@ -71,6 +81,7 @@ export function ProductEditPage() {
           commission: String(p.commission_xof),
           purchase: p.purchase_price_xof === null ? '' : String(p.purchase_price_xof),
           status: p.status,
+          preview: p.in_public_preview,
         });
       })
       .catch(() => setNotice({ tone: 'danger', text: 'Produit introuvable.' }));
@@ -93,6 +104,7 @@ export function ProductEditPage() {
       commission_xof: toInt(form.commission),
       purchase_price_xof: toInt(form.purchase), // obligatoire (vérifié aussi par le serveur)
       status: form.status,
+      in_public_preview: form.preview,
     };
     try {
       if (isNew) {
@@ -114,7 +126,7 @@ export function ProductEditPage() {
     }
   }
 
-  const field = (key: keyof Form) => ({
+  const field = (key: Exclude<keyof Form, 'status' | 'preview'>) => ({
     value: form[key],
     error: errors[key],
     onChange: (e: { target: { value: string } }) =>
@@ -174,6 +186,12 @@ export function ProductEditPage() {
                 { value: 'archived', label: 'Archivé' },
               ]}
             />
+            <Checkbox
+              checked={form.preview}
+              onChange={(preview) => setForm((f) => ({ ...f, preview }))}
+            >
+              Montrer sur la page publique (photo, nom, commission et niveau, environ 6 produits)
+            </Checkbox>
             <Button arrow onClick={() => void save()}>
               {isNew ? 'Créer le produit' : 'Enregistrer'}
             </Button>

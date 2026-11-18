@@ -16,6 +16,8 @@ import { ProductsPage } from '../features/admin/products/ProductsPage';
 import { SellerDetailPage } from '../features/admin/sellers/SellerDetailPage';
 import { SellersPage } from '../features/admin/sellers/SellersPage';
 import { SettingsPage } from '../features/admin/SettingsPage';
+import { SubscriptionsPage } from '../features/admin/subscriptions/SubscriptionsPage';
+import { PublicHomePage } from '../features/public/PublicHomePage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { PhoneVerificationPage } from '../features/auth/pages/PhoneVerificationPage';
 import { SignupPage } from '../features/auth/pages/SignupPage';
@@ -40,7 +42,7 @@ import { SellerLayout } from '../layouts/SellerLayout';
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/connexion" replace />} />
+      <Route path="/" element={<PublicHomePage />} />
       <Route path="/inscription" element={<SignupPage />} />
       <Route path="/connexion" element={<LoginPage />} />
       <Route path="/verification-telephone" element={<PhoneVerificationPage />} />
@@ -71,6 +73,7 @@ export function AppRoutes() {
         <Route path="produits" element={<ProductsPage />} />
         <Route path="produits/nouveau" element={<ProductEditPage />} />
         <Route path="produits/:productId" element={<ProductEditPage />} />
+        <Route path="abonnements" element={<SubscriptionsPage />} />
         <Route path="villes" element={<CitiesPage />} />
         <Route path="journal" element={<JournalPage />} />
         <Route path="reglages" element={<SettingsPage />} />

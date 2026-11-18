@@ -8,18 +8,7 @@ import { activateSubscription, fetchPlans, fetchSellerSubscriptions } from '../a
 import type { ActivationInput, Plan, SellerSubscriptions } from '../api';
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
-
-const STATES: Record<string, string> = {
-  active: 'Actif',
-  grace: 'Période de grâce',
-  expired: 'Expiré',
-  none: 'Aucun abonnement',
-};
-const METHODS: Record<ActivationInput['method'], string> = {
-  wave: 'Wave',
-  orange_money: 'Orange Money',
-  cash: 'Espèces',
-};
+import { PAYMENT_METHODS, SUBSCRIPTION_STATES } from '../subscriptionText';
 
 /**
  * SC-39 : activer ou prolonger un abonnement à la main, en attendant Bictorys (DEC-71).
@@ -86,7 +75,7 @@ export function SubscriptionCard({
       {data && (
         <p className={styles.muted}>
           {data.current.level !== null ? `Niveau ${data.current.level} · ` : ''}
-          {STATES[data.current.state] ?? data.current.state}
+          {SUBSCRIPTION_STATES[data.current.state] ?? data.current.state}
           {data.current.ends_at && ` · jusqu’au ${formatDate(data.current.ends_at)}`}
         </p>
       )}
@@ -143,7 +132,7 @@ export function SubscriptionCard({
         name="method"
         value={method}
         onChange={setMethod}
-        options={Object.entries(METHODS).map(([value, label]) => ({
+        options={Object.entries(PAYMENT_METHODS).map(([value, label]) => ({
           value: value as ActivationInput['method'],
           label,
         }))}
@@ -153,9 +142,10 @@ export function SubscriptionCard({
         question={
           <p>
             {months} mois au niveau {level}
-            {plan ? ` (${formatXof(plan.price_xof)} par mois)` : ''}, payé par {METHODS[method]},
-            début : {start === 'now' ? 'aujourd’hui' : 'à la suite de la période en cours'}. Le
-            montant total est calculé par la plateforme.
+            {plan ? ` (${formatXof(plan.price_xof)} par mois)` : ''}, payé par{' '}
+            {PAYMENT_METHODS[method]}, début :{' '}
+            {start === 'now' ? 'aujourd’hui' : 'à la suite de la période en cours'}. Le montant
+            total est calculé par la plateforme.
           </p>
         }
         reasonLabel="Référence du paiement"

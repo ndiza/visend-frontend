@@ -13,6 +13,7 @@ const PRODUCT = {
   price_xof: 25_000,
   commission_xof: 5_000,
   purchase_price_xof: null,
+  in_public_preview: false,
   stock_available: 12,
   status: 'published',
   created_at: '2026-11-17T10:00:00Z',
@@ -113,6 +114,7 @@ describe('Produits (admin)', () => {
       commission_xof: 5_000,
       purchase_price_xof: 14_000,
       status: 'draft',
+      in_public_preview: false,
     });
   });
 
@@ -207,5 +209,25 @@ describe('Produits (admin)', () => {
     click('Enregistrer');
     await screen.findByText(/Produit enregistré/);
     expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ purchase_price_xof: 14_000 });
+  });
+
+  it('coche le produit pour la page publique', async () => {
+    const calls = renderAt(
+      '/admin/produits/p1',
+      detailRoutes({
+        'PATCH /admin/products/p1': {
+          status: 200,
+          body: { ...PRODUCT, purchase_price_xof: 14_000, in_public_preview: true },
+        },
+      }),
+    );
+    await screen.findByDisplayValue('25000');
+    const box = screen.getByLabelText(/Montrer sur la page publique/);
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    type(/Prix d’achat/, '14000');
+    click('Enregistrer');
+    await screen.findByText(/Produit enregistré/);
+    expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ in_public_preview: true });
   });
 });

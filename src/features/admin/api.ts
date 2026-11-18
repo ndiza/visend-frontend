@@ -229,6 +229,7 @@ export interface AdminProduct {
   price_xof: number;
   commission_xof: number;
   purchase_price_xof: number | null;
+  in_public_preview: boolean;
   stock_available: number;
   status: 'draft' | 'published' | 'archived';
   created_at: string;
@@ -255,7 +256,13 @@ export interface StockMovementRow {
 
 export type ProductInput = Pick<
   AdminProduct,
-  'name' | 'description' | 'price_xof' | 'commission_xof' | 'purchase_price_xof' | 'status'
+  | 'name'
+  | 'description'
+  | 'price_xof'
+  | 'commission_xof'
+  | 'purchase_price_xof'
+  | 'in_public_preview'
+  | 'status'
 >;
 
 export const fetchAdminProducts = (params: { search?: string; status?: string }) =>
@@ -358,3 +365,26 @@ export const saveCatalogSettings = (low_stock_threshold: number) =>
     method: 'PUT',
     body: JSON.stringify({ low_stock_threshold }),
   });
+
+export type SubscriptionState = 'none' | 'active' | 'grace' | 'expired';
+
+export interface SubscriptionRow {
+  seller_id: string;
+  full_name: string;
+  phone: string;
+  seller_status: SellerStatus;
+  level: number | null;
+  state: SubscriptionState;
+  ends_at: string | null;
+  grace_until: string | null;
+  paid_until: string | null;
+  last_payment: {
+    amount_xof: number;
+    provider: string;
+    reference: string;
+    paid_at: string | null;
+  } | null;
+}
+
+export const fetchSubscriptions = (state = '') =>
+  apiFetch<SubscriptionRow[]>(`/admin/subscriptions${qs({ state })}`);
