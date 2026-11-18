@@ -133,6 +133,68 @@ describe('A1 Accueil admin', () => {
     );
     expect(text()).not.toMatch(/\b(DEC|PD|SC|ADR)-\d+/);
   });
+
+  it('affiche les indicateurs et les vendeurs à relancer après 24 h', async () => {
+    renderAt('/admin', {
+      'GET /admin/dashboard': {
+        status: 200,
+        body: {
+          sellers_to_review: 0,
+          orders_to_confirm: 0,
+          orders_to_prepare: 0,
+          orders_to_ship: 0,
+          orders_shipping: 0,
+          cash_to_confirm: 0,
+          cash_overdue: 0,
+          payments_pending: 0,
+          refused_returns_pending: 0,
+          commissions_due: 2,
+          commissions_due_xof: 13_000,
+          awaiting_seller_overdue: 1,
+        },
+      },
+      'GET /admin/indicators': {
+        status: 200,
+        body: {
+          today_by_status: [{ status: 'new', label: 'Nouvelle', count: 3 }],
+          awaiting_seller: [
+            {
+              id: 'o9',
+              code: 'VS-ABCDEF',
+              customer_name: 'Moussa Ba',
+              seller: 'Démo Vendeur',
+              seller_id: 's1',
+              since: '2026-11-16T09:00:00Z',
+            },
+          ],
+          lowest_stock: [{ id: 'p1', name: 'Montre', stock_available: 0 }],
+          refusal_rates: [
+            {
+              seller_id: 's1',
+              full_name: 'Démo Vendeur',
+              orders_attempted: 4,
+              orders_refused: 1,
+              refusal_rate_percent: 25,
+            },
+          ],
+          subscriptions_expiring: [
+            { seller_id: 's2', full_name: 'Awa Diop', level: 2, ends_at: '2026-11-20T10:00:00Z' },
+          ],
+        },
+      },
+    });
+
+    expect(await screen.findByText(/Vendeur à relancer/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'VS-ABCDEF · Moussa Ba' })).toHaveAttribute(
+      'href',
+      '/admin/commandes/o9',
+    );
+    expect(screen.getByText('Rupture')).toBeVisible();
+    expect(text()).toContain('25 % (1 sur 4)');
+    expect(text()).toContain('Awa Diop · niveau 2');
+    expect(text()).toContain(xof(13_000));
+    expect(text()).not.toMatch(/chiffre d’affaires|marge/i);
+  });
 });
 
 describe('A2 Vendeurs', () => {

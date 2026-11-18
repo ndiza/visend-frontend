@@ -73,6 +73,7 @@ export function sellerSpace(
     access?: Record<string, unknown>;
     money?: Record<string, unknown>;
     orders?: unknown[];
+    indicators?: Record<string, unknown>;
   } = {},
 ) {
   return {
@@ -88,5 +89,16 @@ export function sellerSpace(
       },
     },
     'GET /seller/orders/summary': { status: 200, body: overrides.orders ?? [] },
+    'GET /seller/indicators': {
+      status: 200,
+      body: {
+        orders_this_month: 0,
+        orders_attempted: 0,
+        orders_delivered: 0,
+        delivery_success_percent: null,
+        subscription_days_left: null,
+        ...overrides.indicators,
+      },
+    },
   };
 }

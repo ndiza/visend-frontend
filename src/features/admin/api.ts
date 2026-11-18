@@ -161,7 +161,38 @@ export interface WorkQueues {
   payments_pending: number;
   refused_returns_pending: number;
   commissions_due: number;
+  commissions_due_xof: number;
+  awaiting_seller_overdue: number;
 }
+
+/** Indicateurs de l'accueil admin (chiffre d'affaires et marge pas encore définis). */
+export interface AdminIndicators {
+  today_by_status: { status: string; label: string; count: number }[];
+  awaiting_seller: {
+    id: string;
+    code: string;
+    customer_name: string;
+    seller: string;
+    seller_id: string;
+    since: string;
+  }[];
+  lowest_stock: { id: string; name: string; stock_available: number }[];
+  refusal_rates: {
+    seller_id: string;
+    full_name: string;
+    orders_attempted: number;
+    orders_refused: number;
+    refusal_rate_percent: number;
+  }[];
+  subscriptions_expiring: {
+    seller_id: string;
+    full_name: string;
+    level: number;
+    ends_at: string;
+  }[];
+}
+
+export const fetchAdminIndicators = () => apiFetch<AdminIndicators>('/admin/indicators');
 
 export const fetchWorkQueues = () => apiFetch<WorkQueues>('/admin/dashboard');
 

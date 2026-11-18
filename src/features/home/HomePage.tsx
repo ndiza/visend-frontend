@@ -5,8 +5,8 @@ import { formatDate, formatDay } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
 import { whatsappUrl } from '../../shared/lib/support';
 import { Button, Card, Notice } from '../../shared/ui';
-import { fetchCommissionSummary, fetchOrderCounts } from '../seller/api';
-import type { Access, CommissionSummary, OrderCount } from '../seller/api';
+import { fetchCommissionSummary, fetchOrderCounts, fetchSellerIndicators } from '../seller/api';
+import type { Access, CommissionSummary, OrderCount, SellerIndicators } from '../seller/api';
 import { renewUrl, subscribeUrl } from '../seller/contact';
 import { useSeller } from '../seller/SellerContext';
 import styles from './HomePage.module.css';
@@ -28,6 +28,7 @@ export function HomePage() {
   const [money, setMoney] = useState<CommissionSummary | null>(null);
   const [orders, setOrders] = useState<OrderCount[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [stats, setStats] = useState<SellerIndicators | null>(null);
 
   const load = useCallback(() => {
     Promise.all([fetchCommissionSummary(), fetchOrderCounts()])
@@ -36,6 +37,9 @@ export function HomePage() {
         setOrders(counts);
       })
       .catch(() => setFailed(true));
+    fetchSellerIndicators()
+      .then(setStats)
+      .catch(() => setStats(null)); // indicateurs secondaires : la page reste utilisable
   }, []);
 
   useEffect(load, [load]);
@@ -76,6 +80,9 @@ export function HomePage() {
               <p className={styles.muted}>
                 {access.subscription_state === 'expired' ? 'Terminé le ' : 'Échéance : '}
                 {formatDate(access.ends_at)}
+                {stats &&
+                  (stats.subscription_days_left ?? 0) > 0 &&
+                  ` · ${stats.subscription_days_left ?? 0} jour${(stats.subscription_days_left ?? 0) > 1 ? 's' : ''} restant${(stats.subscription_days_left ?? 0) > 1 ? 's' : ''}`}
               </p>
             )}
           </>
@@ -120,6 +127,26 @@ export function HomePage() {
               </p>
             )}
           </Card>
+
+          {stats && (
+            <Card>
+              <span className={styles.eyebrow}>Mon activité</span>
+              <dl className={styles.moneyRows}>
+                <div>
+                  <dt>Commandes ce mois-ci</dt>
+                  <dd>{stats.orders_this_month}</dd>
+                </div>
+                <div>
+                  <dt>Livraisons réussies (depuis le début)</dt>
+                  <dd>
+                    {stats.delivery_success_percent === null
+                      ? 'Pas encore de livraison'
+                      : `${stats.delivery_success_percent} % (${stats.orders_delivered} sur ${stats.orders_attempted})`}
+                  </dd>
+                </div>
+              </dl>
+            </Card>
+          )}
 
           <section className={styles.orders} aria-labelledby="orders-title">
             <div className={styles.sectionHead}>

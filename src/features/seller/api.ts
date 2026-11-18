@@ -30,3 +30,13 @@ export const fetchAccess = () => apiFetch<Access>('/seller/access');
 export const fetchOrderCounts = () => apiFetch<OrderCount[]>('/seller/orders/summary');
 export const fetchCommissionSummary = () =>
   apiFetch<CommissionSummary>('/seller/commissions/summary');
+
+export interface SellerIndicators {
+  orders_this_month: number;
+  orders_attempted: number;
+  orders_delivered: number;
+  delivery_success_percent: number | null;
+  subscription_days_left: number | null;
+}
+
+export const fetchSellerIndicators = () => apiFetch<SellerIndicators>('/seller/indicators');

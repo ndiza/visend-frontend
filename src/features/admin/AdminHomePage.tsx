@@ -8,8 +8,14 @@ import { usePolling } from '../orders/usePolling';
 import { fetchWorkQueues } from './api';
 import type { WorkQueues } from './api';
 import styles from './Admin.module.css';
+import { Indicators } from './Indicators';
+import { formatXof } from '../../shared/lib/money';
 
-const TILES: { key: keyof WorkQueues; label: string; to: string }[] = [
+const TILES: {
+  key: Exclude<keyof WorkQueues, 'commissions_due_xof' | 'awaiting_seller_overdue'>;
+  label: string;
+  to: string;
+}[] = [
   { key: 'sellers_to_review', label: 'Vendeurs à valider', to: '/admin/vendeurs' },
   { key: 'orders_to_confirm', label: 'Commandes à confirmer', to: '/admin/commandes?etape=new' },
   {
@@ -99,9 +105,13 @@ export function AdminHomePage() {
               <Link key={tile.key} to={tile.to} className={styles.tile}>
                 <strong>{queues[tile.key]}</strong>
                 <span>{tile.label}</span>
+                {tile.key === 'commissions_due' && queues.commissions_due > 0 && (
+                  <span className={styles.muted}>{formatXof(queues.commissions_due_xof)}</span>
+                )}
               </Link>
             ))}
           </div>
+          <Indicators />
         </>
       )}
     </div>

@@ -48,6 +48,21 @@ describe('SC-11 Accueil vendeur', () => {
     expect(screen.getByText(/Retenu sur vos prochaines commissions/)).toBeVisible();
   });
 
+  it('montre son activité : commandes du mois, livraisons réussies, jours restants', async () => {
+    renderHome({
+      indicators: {
+        orders_this_month: 7,
+        orders_attempted: 6,
+        orders_delivered: 5,
+        delivery_success_percent: 83,
+        subscription_days_left: 12,
+      },
+    });
+    expect(await screen.findByText('83 % (5 sur 6)')).toBeVisible();
+    expect(text()).toContain('Commandes ce mois-ci7');
+    expect(text()).toContain('12 jours restants');
+  });
+
   it('a 5 onglets avec l’Accueil en premier et actif', async () => {
     renderHome();
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' });
