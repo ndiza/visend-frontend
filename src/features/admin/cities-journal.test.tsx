@@ -133,3 +133,24 @@ describe('Journal global', () => {
     expect(calls.some((c) => c.key === 'GET /admin/journal?category=money&page=1')).toBe(true);
   });
 });
+
+describe('Détails du journal', () => {
+  it('décrit un manquant, le choix du vendeur et un changement de tarif', async () => {
+    const { describeEntry } = await import('./journalText');
+    const base = { label: '', actor: 'x', at: '2026-11-17T10:00:00Z', before: {} };
+    expect(
+      describeEntry({ ...base, action: 'order.items_missing', after: { missing: { Montre: 1 } } }),
+    ).toEqual(['manquants : Montre × 1']);
+    expect(
+      describeEntry({ ...base, action: 'order.seller_choice', after: { choice: 'send_rest' } }),
+    ).toEqual(['choix : envoyer le reste']);
+    expect(
+      describeEntry({
+        ...base,
+        action: 'city.updated',
+        before: { transport_fee_xof: 2_500 },
+        after: { transport_fee_xof: 3_000 },
+      }).map((t) => t.replace(/\s+/g, ' ')),
+    ).toEqual([`tarif ${xof(2_500)} → ${xof(3_000)}`]);
+  });
+});
