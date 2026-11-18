@@ -143,26 +143,30 @@ describe('SC-38 Commissions à verser (admin)', () => {
     expect(await screen.findByRole('link', { name: 'Awa Diop' })).toBeVisible();
     expect(text()).toContain('Vers Wave +221 77 000 00 01 · titulaire Awa Diop');
     expect(
-      screen.getByRole('button', { name: 'Valider le versement (2 commissions)' }),
+      screen.getByRole('button', { name: 'Valider le versement du jour (2 commissions)' }),
     ).toBeVisible();
   });
 
-  it('ne verse que les commissions cochées, après confirmation', async () => {
+  it('verse en une fois toutes les commissions dues du vendeur, après confirmation', async () => {
     const calls = renderAdmin({
       'GET /admin/commissions?status=due&page_size=100': page([commission(1), commission(2)]),
       'GET /admin/payouts': page([]),
       'POST /admin/payouts': {
         status: 201,
-        body: payout('p1', { amount_xof: 10_000, commissions_count: 1 }),
+        body: payout('p1', { amount_xof: 20_000, commissions_count: 2 }),
       },
     });
-    fireEvent.click(await screen.findByLabelText('Sélectionner la commission de Client 2'));
-    click('Valider le versement des commissions cochées');
+    click(
+      await screen
+        .findByRole('button', { name: /Valider le versement du jour/ })
+        .then(() => /Valider le versement du jour/),
+    );
+    expect(screen.getByText(/Il regroupe toutes ses commissions dues/)).toBeVisible();
     expect(calls.some((c) => c.key === 'POST /admin/payouts')).toBe(false);
     click('Oui, valider');
 
     expect(await screen.findByText(/Versement de .* validé pour Awa Diop/)).toBeVisible();
-    expect(sent(calls, 'POST /admin/payouts')).toEqual({ commission_ids: [2] });
+    expect(sent(calls, 'POST /admin/payouts')).toEqual({ commission_ids: [1, 2] });
   });
 
   it('montre les commissions gelées d’un vendeur suspendu, sans bouton de versement', async () => {
@@ -174,7 +178,18 @@ describe('SC-38 Commissions à verser (admin)', () => {
     });
     expect(await screen.findByText('Gelées : vendeur suspendu')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Valider le versement/ })).toBeNull();
-    expect(screen.getByLabelText('Sélectionner la commission de Client 1')).toBeDisabled();
+  });
+
+  it('un seul versement par jour : déjà versé aujourd’hui, pas de bouton', async () => {
+    renderAdmin({
+      'GET /admin/commissions?status=due&page_size=100': page([
+        commission(1, { seller: { ...commission(1).seller, paid_today: true } }),
+      ]),
+      'GET /admin/payouts': page([]),
+    });
+    expect(await screen.findByText('Déjà versé aujourd’hui')).toBeVisible();
+    expect(screen.getByText(/ces commissions partiront demain/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Valider le versement/ })).toBeNull();
   });
 
   it('signale une commission en retard', async () => {

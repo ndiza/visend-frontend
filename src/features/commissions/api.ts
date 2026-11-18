@@ -8,6 +8,7 @@ export interface Commission {
     id: string;
     full_name: string;
     frozen: boolean;
+    paid_today?: boolean;
     payout: { wallet: string; phone: string; account_name: string };
   };
   amount_xof: number;

@@ -23,14 +23,14 @@ type Tab = 'due' | 'pending' | 'history';
 
 /**
  * SC-38 : commissions à verser, triées par échéance (DEC-63). Versement validé par l'admin,
- * un vendeur à la fois, une ou plusieurs commissions (DEC-62) ; virement manuel en attendant
- * le prestataire (PD-08) ; commissions gelées d'un vendeur suspendu (DEC-80).
+ * un vendeur à la fois (DEC-62) ; un versement par vendeur et par jour, qui regroupe tout le dû
+ * (DEC-101) ; virement manuel depuis le compte VISEND avec référence (DEC-102) ; commissions
+ * gelées d'un vendeur suspendu (DEC-80).
  */
 export function AdminCommissionsPage() {
   const [tab, setTab] = useState<Tab>('due');
   const [due, setDue] = useState<Commission[] | null>(null);
   const [payouts, setPayouts] = useState<Payout[] | null>(null);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string }>();
   // Heure de référence pour « en retard », relue à chaque chargement des données.
   const [now, setNow] = useState(() => Date.now());
@@ -53,14 +53,12 @@ export function AdminCommissionsPage() {
   for (const c of due ?? []) bySeller.set(c.seller.id, [...(bySeller.get(c.seller.id) ?? []), c]);
 
   async function approve(commissions: Commission[]) {
-    const ids = commissions.filter((c) => selected.has(c.id)).map((c) => c.id);
     try {
-      const payout = await createPayout(ids.length ? ids : commissions.map((c) => c.id));
+      const payout = await createPayout(commissions.map((c) => c.id));
       setNotice({
         tone: 'success',
-        text: `Versement de ${formatXof(payout.amount_xof)} validé pour ${payout.seller.full_name}. Faites le virement, puis saisissez sa référence dans « Virements à faire ».`,
+        text: `Versement de ${formatXof(payout.amount_xof)} validé pour ${payout.seller.full_name}. Faites le virement depuis le compte VISEND, puis saisissez sa référence dans « Virements à faire ».`,
       });
-      setSelected(new Set());
       load();
     } catch (err) {
       setNotice({
@@ -136,6 +134,9 @@ export function AdminCommissionsPage() {
                       Gelées : vendeur suspendu
                     </span>
                   )}
+                  {!seller.frozen && seller.paid_today && (
+                    <span className={styles.pill}>Déjà versé aujourd’hui</span>
+                  )}
                 </div>
                 <p className={styles.muted}>
                   Vers {WALLETS[seller.payout.wallet] ?? '—'}{' '}
@@ -147,26 +148,12 @@ export function AdminCommissionsPage() {
                     const late = new Date(c.due_at).getTime() < now;
                     return (
                       <li key={c.id} className={styles.row}>
-                        <label className={styles.rowTop}>
+                        <span className={styles.rowTop}>
                           <span>
-                            <input
-                              type="checkbox"
-                              checked={selected.has(c.id)}
-                              disabled={seller.frozen}
-                              aria-label={`Sélectionner la commission de ${c.order.customer_name}`}
-                              onChange={(e) =>
-                                setSelected((s) => {
-                                  const next = new Set(s);
-                                  if (e.target.checked) next.add(c.id);
-                                  else next.delete(c.id);
-                                  return next;
-                                })
-                              }
-                            />{' '}
                             {c.order.customer_name} · {c.order.city}
                           </span>
                           <strong>{formatXof(c.net_xof)}</strong>
-                        </label>
+                        </span>
                         <span className={late ? styles.late : styles.rowMeta}>
                           {late ? 'En retard : ' : 'Due au plus tard le '}
                           {formatDayTime(c.due_at)}
@@ -176,17 +163,19 @@ export function AdminCommissionsPage() {
                     );
                   })}
                 </ul>
-                {!seller.frozen && (
+                {!seller.frozen && seller.paid_today && (
+                  <p className={styles.muted}>
+                    Un versement par jour et par vendeur : ces commissions partiront demain.
+                  </p>
+                )}
+                {!seller.frozen && !seller.paid_today && (
                   <ConfirmAction
-                    label={
-                      commissions.some((c) => selected.has(c.id))
-                        ? 'Valider le versement des commissions cochées'
-                        : `Valider le versement (${commissions.length} commission${commissions.length > 1 ? 's' : ''})`
-                    }
+                    label={`Valider le versement du jour (${commissions.length} commission${commissions.length > 1 ? 's' : ''})`}
                     question={
                       <p>
-                        Valider ce versement pour {seller.full_name} ? Le montant total est calculé
-                        par la plateforme ; vous ferez ensuite le virement vers{' '}
+                        Valider le versement du jour pour {seller.full_name} ? Il regroupe toutes
+                        ses commissions dues ; le montant total est calculé par la plateforme. Vous
+                        ferez ensuite le virement depuis le compte VISEND vers{' '}
                         {WALLETS[seller.payout.wallet] ?? '—'}{' '}
                         {seller.payout.phone ? formatInternational(seller.payout.phone) : ''}.
                       </p>
