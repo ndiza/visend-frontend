@@ -55,10 +55,14 @@ describe('SC-11 Accueil vendeur', () => {
         orders_attempted: 6,
         orders_delivered: 5,
         delivery_success_percent: 83,
+        last_30_days_attempted: 2,
+        last_30_days_delivered: 2,
+        last_30_days_success_percent: 100,
         subscription_days_left: 12,
       },
     });
     expect(await screen.findByText('83 % (5 sur 6)')).toBeVisible();
+    expect(screen.getByText('100 % (2 sur 2)')).toBeVisible();
     expect(text()).toContain('Commandes ce mois-ci7');
     expect(text()).toContain('12 jours restants');
   });

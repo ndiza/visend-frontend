@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { formatDayTime } from '../../shared/lib/date';
 import { Button, Card, Notice, TextField } from '../../shared/ui';
 import { fetchReceivingAccounts, saveReceivingAccounts } from './api';
+import { StockThresholdCard } from './StockThresholdCard';
 import type { ReceivingAccounts } from './api';
 import styles from './Admin.module.css';
 
@@ -66,6 +67,7 @@ export function SettingsPage() {
           </Button>
         </Card>
       )}
+      <StockThresholdCard />
     </div>
   );
 }

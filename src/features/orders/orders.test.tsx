@@ -441,3 +441,10 @@ describe('Produit manquant (vendeur)', () => {
     expect(partialMention([it1])).toBe('1 produit sur 2 livré');
   });
 });
+
+describe('Confirmation par téléphone', () => {
+  it('rappelle au vendeur d’appeler son client pour une nouvelle commande', async () => {
+    renderAt('/app/commandes/o1', { 'GET /seller/orders/o1': { status: 200, body: detail() } });
+    expect(await screen.findByText('Appelez votre client')).toBeVisible();
+  });
+});

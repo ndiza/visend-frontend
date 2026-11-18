@@ -12,6 +12,7 @@ const PRODUCT = {
   description: 'Écran couleur.',
   price_xof: 25_000,
   commission_xof: 5_000,
+  purchase_price_xof: null,
   stock_available: 12,
   status: 'published',
   created_at: '2026-11-17T10:00:00Z',
@@ -108,6 +109,7 @@ describe('Produits (admin)', () => {
       description: 'Écran couleur.',
       price_xof: 25_000,
       commission_xof: 5_000,
+      purchase_price_xof: null, // pas encore connu
       status: 'draft',
     });
   });
@@ -182,5 +184,23 @@ describe('Produits (admin)', () => {
     click('Enregistrer');
     expect(await screen.findByText(/Produit enregistré/)).toBeVisible();
     expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ price_xof: 27_000 });
+  });
+
+  it('enregistre le prix d’achat, réservé à l’admin', async () => {
+    const calls = renderAt(
+      '/admin/produits/p1',
+      detailRoutes({
+        'PATCH /admin/products/p1': {
+          status: 200,
+          body: { ...PRODUCT, purchase_price_xof: 14_000 },
+        },
+      }),
+    );
+    await screen.findByDisplayValue('25000');
+    expect(screen.getByText(/Visible par l’admin seulement/)).toBeVisible();
+    type(/Prix d’achat/, '14 000');
+    click('Enregistrer');
+    await screen.findByText(/Produit enregistré/);
+    expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ purchase_price_xof: 14_000 });
   });
 });

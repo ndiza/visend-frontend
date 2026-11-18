@@ -154,3 +154,22 @@ describe('Détails du journal', () => {
     ).toEqual([`tarif ${xof(2_500)} → ${xof(3_000)}`]);
   });
 });
+
+describe('Réglage du stock bas', () => {
+  it('enregistre le seuil', async () => {
+    const calls = renderAt('/admin/reglages', {
+      'GET /admin/settings/receiving-accounts': {
+        status: 200,
+        body: { wave_number: '', orange_money_number: '' },
+      },
+      'GET /admin/settings/catalog': { status: 200, body: { low_stock_threshold: 5 } },
+      'PUT /admin/settings/catalog': { status: 200, body: { low_stock_threshold: 8 } },
+    });
+    fireEvent.change(await screen.findByLabelText('Seuil de stock bas'), {
+      target: { value: '8' },
+    });
+    click('Enregistrer le seuil');
+    expect(await screen.findByText('Seuil enregistré : 8.')).toBeVisible();
+    expect(sent(calls, 'PUT /admin/settings/catalog')).toEqual({ low_stock_threshold: 8 });
+  });
+});

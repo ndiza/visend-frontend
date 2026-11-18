@@ -137,6 +137,14 @@ export function HomePage() {
                   <dd>{stats.orders_this_month}</dd>
                 </div>
                 <div>
+                  <dt>Livraisons réussies (30 derniers jours)</dt>
+                  <dd>
+                    {stats.last_30_days_success_percent === null
+                      ? 'Pas de livraison'
+                      : `${stats.last_30_days_success_percent} % (${stats.last_30_days_delivered} sur ${stats.last_30_days_attempted})`}
+                  </dd>
+                </div>
+                <div>
                   <dt>Livraisons réussies (depuis le début)</dt>
                   <dd>
                     {stats.delivery_success_percent === null

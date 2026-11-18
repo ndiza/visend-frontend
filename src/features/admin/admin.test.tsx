@@ -167,7 +167,15 @@ describe('A1 Accueil admin', () => {
               since: '2026-11-16T09:00:00Z',
             },
           ],
-          lowest_stock: [{ id: 'p1', name: 'Montre', stock_available: 0 }],
+          low_stock_threshold: 5,
+          low_stock: [{ id: 'p1', name: 'Montre', stock_available: 0 }],
+          month: {
+            sales_xof: 120_000,
+            subscriptions_xof: 29_800,
+            transport_xof: 5_000,
+            margin_xof: null,
+            missing_purchase_price: ['Montre'],
+          },
           refusal_rates: [
             {
               seller_id: 's1',
@@ -193,7 +201,14 @@ describe('A1 Accueil admin', () => {
     expect(text()).toContain('25 % (1 sur 4)');
     expect(text()).toContain('Awa Diop · niveau 2');
     expect(text()).toContain(xof(13_000));
-    expect(text()).not.toMatch(/chiffre d’affaires|marge/i);
+    // 3 montants séparés, sans total ; jamais de marge fausse.
+    expect(text()).toContain(`Ventes de produits payées${xof(120_000)}`);
+    expect(text()).toContain(`Abonnements${xof(29_800)}`);
+    expect(text()).toContain('Transport encaissé (reversé aux transporteurs)');
+    expect(screen.getByText('Prix d’achat manquant')).toBeVisible();
+    expect(text()).toContain('Prix d’achat à saisir : Montre.');
+    expect(text()).not.toContain(xof(120_000 + 29_800 + 5_000));
+    expect(text()).toContain('Stock bas (au plus 5)');
   });
 });
 

@@ -165,7 +165,7 @@ export interface WorkQueues {
   awaiting_seller_overdue: number;
 }
 
-/** Indicateurs de l'accueil admin (chiffre d'affaires et marge pas encore définis). */
+/** Indicateurs de l'accueil admin. */
 export interface AdminIndicators {
   today_by_status: { status: string; label: string; count: number }[];
   awaiting_seller: {
@@ -176,7 +176,15 @@ export interface AdminIndicators {
     seller_id: string;
     since: string;
   }[];
-  lowest_stock: { id: string; name: string; stock_available: number }[];
+  low_stock_threshold: number;
+  low_stock: { id: string; name: string; stock_available: number }[];
+  month: {
+    sales_xof: number;
+    subscriptions_xof: number;
+    transport_xof: number;
+    margin_xof: number | null;
+    missing_purchase_price: string[];
+  };
   refusal_rates: {
     seller_id: string;
     full_name: string;
@@ -218,6 +226,7 @@ export interface AdminProduct {
   description: string;
   price_xof: number;
   commission_xof: number;
+  purchase_price_xof: number | null;
   stock_available: number;
   status: 'draft' | 'published' | 'archived';
   created_at: string;
@@ -244,7 +253,7 @@ export interface StockMovementRow {
 
 export type ProductInput = Pick<
   AdminProduct,
-  'name' | 'description' | 'price_xof' | 'commission_xof' | 'status'
+  'name' | 'description' | 'price_xof' | 'commission_xof' | 'purchase_price_xof' | 'status'
 >;
 
 export const fetchAdminProducts = (params: { search?: string; status?: string }) =>
@@ -339,3 +348,11 @@ export const fetchGlobalJournal = (params: { category?: string; actor?: string; 
 /** Produit manquant avant l'expédition : la commande attend le choix du vendeur. */
 export const markMissing = (id: string, missing: Kept) =>
   post<AdminOrder>(`/admin/orders/${id}/missing-items`, { missing });
+
+export const fetchCatalogSettings = () =>
+  apiFetch<{ low_stock_threshold: number }>('/admin/settings/catalog');
+export const saveCatalogSettings = (low_stock_threshold: number) =>
+  apiFetch<{ low_stock_threshold: number }>('/admin/settings/catalog', {
+    method: 'PUT',
+    body: JSON.stringify({ low_stock_threshold }),
+  });

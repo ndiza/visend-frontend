@@ -25,6 +25,7 @@ type Form = {
   description: string;
   price: string;
   commission: string;
+  purchase: string;
   status: AdminProduct['status'];
 };
 const toInt = (v: string) => Number(v.replace(/\D/g, ''));
@@ -40,6 +41,7 @@ export function ProductEditPage() {
     description: '',
     price: '',
     commission: '',
+    purchase: '',
     status: 'draft',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
@@ -67,6 +69,7 @@ export function ProductEditPage() {
           description: p.description,
           price: String(p.price_xof),
           commission: String(p.commission_xof),
+          purchase: p.purchase_price_xof === null ? '' : String(p.purchase_price_xof),
           status: p.status,
         });
       })
@@ -87,6 +90,8 @@ export function ProductEditPage() {
       description: form.description.trim(),
       price_xof: toInt(form.price),
       commission_xof: toInt(form.commission),
+      // Vide = pas encore connu : la marge affichera « prix d'achat manquant ».
+      purchase_price_xof: form.purchase.trim() ? toInt(form.purchase) : null,
       status: form.status,
     };
     try {
@@ -151,6 +156,12 @@ export function ProductEditPage() {
               inputMode="numeric"
               hint="Elle décide aussi des niveaux qui voient le produit."
               {...field('commission')}
+            />
+            <TextField
+              label="Prix d’achat (F CFA)"
+              inputMode="numeric"
+              hint="Visible par l’admin seulement. Sert au calcul de la marge."
+              {...field('purchase')}
             />
             <ChoiceGroup
               legend="Statut"

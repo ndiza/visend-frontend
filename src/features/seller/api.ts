@@ -36,6 +36,9 @@ export interface SellerIndicators {
   orders_attempted: number;
   orders_delivered: number;
   delivery_success_percent: number | null;
+  last_30_days_attempted: number;
+  last_30_days_delivered: number;
+  last_30_days_success_percent: number | null;
   subscription_days_left: number | null;
 }
 

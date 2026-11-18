@@ -7,6 +7,7 @@ import { usePolling } from '../orders/usePolling';
 import { fetchAdminIndicators } from './api';
 import type { AdminIndicators } from './api';
 import styles from './Admin.module.css';
+import { MonthCard } from './MonthCard';
 
 /**
  * Indicateurs de l'accueil admin. Les commandes en attente du choix du vendeur depuis plus
@@ -53,6 +54,8 @@ export function Indicators() {
       )}
 
       <div className={styles.detail}>
+        <MonthCard month={data.month} />
+
         <Card>
           <h2 className={styles.cardTitle}>Commandes du jour</h2>
           {data.today_by_status.length === 0 ? (
@@ -91,12 +94,12 @@ export function Indicators() {
         </Card>
 
         <Card>
-          <h2 className={styles.cardTitle}>Stocks les plus bas</h2>
-          {data.lowest_stock.length === 0 ? (
-            <p className={styles.muted}>Aucun produit publié.</p>
+          <h2 className={styles.cardTitle}>Stock bas (au plus {data.low_stock_threshold})</h2>
+          {data.low_stock.length === 0 ? (
+            <p className={styles.muted}>Aucun produit publié sous le seuil.</p>
           ) : (
             <dl className={styles.facts}>
-              {data.lowest_stock.map((p) => (
+              {data.low_stock.map((p) => (
                 <div key={p.id}>
                   <dt>
                     <Link className={styles.textLink} to={`/admin/produits/${p.id}`}>
