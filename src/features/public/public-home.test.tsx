@@ -107,4 +107,19 @@ describe('Page publique', () => {
     ).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Mettre en pause : Pourquoi VISEND' })).toBeVisible();
   });
+
+  it('le carrousel se pilote aussi avec des flèches', async () => {
+    renderHome({ status: 200, body: HOME });
+    await screen.findByRole('img', { name: 'Montre connectée' });
+    const carousel = screen.getByRole('region', { name: 'Produits à vendre' });
+    expect(carousel).toHaveAttribute('aria-roledescription', 'carrousel');
+    // jsdom ne fait pas défiler : on vérifie le sens demandé au navigateur.
+    const scrollBy = vi.fn((_options: ScrollToOptions) => undefined);
+    Element.prototype.scrollBy = scrollBy as unknown as Element['scrollBy'];
+    fireEvent.click(screen.getByRole('button', { name: 'Produit suivant' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Produit précédent' }));
+    expect(scrollBy.mock.calls.map(([arg]) => Math.sign(arg.left ?? 0))).toEqual([1, -1]);
+    delete (Element.prototype as Partial<Element>).scrollBy;
+    expect(screen.queryByRole('link', { name: 'Voir comment ça marche' })).not.toBeInTheDocument();
+  });
 });

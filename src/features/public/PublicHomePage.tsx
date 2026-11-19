@@ -8,6 +8,7 @@ import { CtaLink } from './CtaLink';
 import { HeroScene } from './HeroScene';
 import { Icon } from './icons';
 import { Marquee } from './Marquee';
+import { ProductCarousel } from './ProductCarousel';
 import { usePublicHome } from './usePublicHome';
 import styles from './Public.module.css';
 import home from './PublicHome.module.css';
@@ -26,18 +27,11 @@ export function PublicHomePage() {
       <section className={`${styles.hero} ${home.heroSplit}`}>
         <div className={styles.heroText}>
           <div className={styles.halo} aria-hidden="true" />
-          <span className={styles.eyebrow}>Dropshipping au Sénégal, paiement à la livraison</span>
           <h1 className={styles.title}>
             Vendez sans stock, <span className={styles.titleAccent}>on s’occupe de tout.</span>
           </h1>
-          <p className={styles.lead}>
-            Vous vendez sur vos réseaux. Nous stockons, livrons, encaissons et vous payons.
-          </p>
           <div className={styles.actions}>
             <CtaLink to="/inscription">Devenir vendeur</CtaLink>
-            <Link to="/comment-ca-marche" className={styles.textLink}>
-              Voir comment ça marche
-            </Link>
           </div>
         </div>
         <HeroScene />
@@ -47,14 +41,13 @@ export function PublicHomePage() {
         <h2 id="args" className={styles.visuallyHidden}>
           Pourquoi VISEND
         </h2>
-        <Marquee label="Pourquoi VISEND" tone="dark" speed={30}>
+        <Marquee label="Pourquoi VISEND" speed={30}>
           {ARGUMENTS.map((arg) => (
             <div key={arg.title} className={home.chip}>
               <span className={home.chipIcon}>
                 <Icon name={arg.icon} />
               </span>
               <strong>{arg.title}</strong>
-              <span className={home.chipText}>{arg.text}</span>
             </div>
           ))}
         </Marquee>
@@ -120,9 +113,9 @@ export function PublicHomePage() {
                 : `${formatXof(commissions[0] ?? 0)} de commission par vente.`
             }
           />
-          <Marquee label="Produits à vendre" speed={40}>
+          <ProductCarousel label="Produits à vendre">
             <ProductCards products={data.products} />
-          </Marquee>
+          </ProductCarousel>
           <div>
             <CtaLink to="/inscription">Voir tout le catalogue</CtaLink>
           </div>
@@ -171,12 +164,20 @@ function ProductCards({ products }: { products: PublicHome['products'] }) {
             key={`${round}-${p.id}`}
             to="/inscription"
             className={home.product}
+            data-card
+            draggable={false}
             aria-hidden={round > 0 || undefined}
             tabIndex={round > 0 ? -1 : undefined}
           >
             <span className={home.photoWrap}>
               {p.image_url ? (
-                <img src={p.image_url} alt={p.name} loading="lazy" className={home.photo} />
+                <img
+                  src={p.image_url}
+                  alt={p.name}
+                  loading="lazy"
+                  draggable={false}
+                  className={home.photo}
+                />
               ) : (
                 <span className={home.photo} />
               )}

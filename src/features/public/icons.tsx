@@ -15,6 +15,8 @@ const PATHS = {
   chart: 'M4 20V4m0 16h16M8 16v-4m4 4V9m4 7v-6m4 6V6',
   bag: 'M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2',
   pause: 'M9 5v14M15 5v14',
+  arrowLeft: 'M19 12H6m5-6-6 6 6 6',
+  arrowRight: 'M5 12h13m-5-6 6 6-6 6',
   play: 'M7 5v14l12-7L7 5Z',
 } as const;
 

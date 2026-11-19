@@ -38,7 +38,9 @@
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
   border-radius: 999px;
-  background: var(--color-accent-soft);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-green);
+  box-shadow: inset 0 1px 0 #fff;
   color: var(--color-accent-strong);
   font-size: 0.85rem;
   font-weight: 700;
@@ -161,8 +163,10 @@
   gap: var(--space-2);
   padding: var(--space-5);
   border-radius: var(--radius-lg);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
 }
 
 .card h3 {
@@ -181,7 +185,9 @@
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: var(--color-accent-soft);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-green);
+  box-shadow: inset 0 1px 0 #fff;
   color: var(--color-accent-strong);
 }
 
@@ -201,8 +207,10 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--color-text-primary);
-  color: #fff;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
+  color: var(--color-accent-strong);
   font-weight: 800;
 }
 
@@ -250,12 +258,8 @@
 }
 
 .roleCardDark {
-  background: var(--color-text-primary);
-  color: #fff;
-}
-
-.roleCardDark h3 {
-  color: #fff;
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
 }
 
 .checkList {
@@ -280,11 +284,7 @@
 }
 
 .roleCardDark .checkList svg {
-  color: var(--color-accent-glow);
-}
-
-.roleCardDark .checkList li {
-  color: #e7eae6;
+  color: var(--color-accent-strong);
 }
 
 /* ---------- Produits ---------- */
@@ -335,8 +335,10 @@
   gap: var(--space-3);
   padding: var(--space-5);
   border-radius: var(--radius-lg);
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border-subtle);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
   color: var(--color-text-secondary);
 }
 
@@ -376,7 +378,10 @@
 
 .faq details {
   border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
   padding: var(--space-2) var(--space-4);
 }
 
@@ -403,7 +408,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--color-brand-primary-subtle);
+  background: var(--glass-green);
+  box-shadow: inset 0 1px 0 #fff;
   font-weight: 700;
 }
 
@@ -427,24 +433,11 @@
   margin-top: var(--space-7);
   padding: var(--space-7) var(--space-5);
   border-radius: var(--radius-xl);
-  background: var(--color-text-primary);
-  color: #fff;
-}
-
-.band::before {
-  content: '';
-  position: absolute;
-  right: -120px;
-  bottom: -160px;
-  width: 380px;
-  height: 380px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(46 196 140 / 45%), rgb(17 19 17 / 0%) 70%);
-  pointer-events: none;
-}
-
-.band > * {
-  position: relative;
+  border: 1px solid var(--glass-border);
+  background:
+    radial-gradient(circle at 100% 100%, rgb(46 196 140 / 30%), transparent 55%), var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
 }
 
 .band h2 {
@@ -458,11 +451,14 @@
 .band p {
   margin: 0;
   max-width: 44ch;
-  color: #c9cec7;
+  color: var(--color-text-secondary);
 }
 
 .bandLink {
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text-primary);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -587,7 +583,9 @@
 }
 
 .faq details:hover {
-  box-shadow: 0 0 0 1px var(--color-border-subtle);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 14px 30px -18px rgb(11 138 92 / 40%);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -604,7 +602,7 @@
 
   .hoverable:hover .stepNumber,
   .grid > .card:hover .iconBadge {
-    background: var(--color-accent);
+    background: linear-gradient(180deg, #14a16c, var(--color-accent-strong));
     color: #fff;
   }
 
@@ -616,6 +614,7 @@
   }
 
   .timelineItem:hover .stepNumber {
-    background: var(--color-accent);
+    background: linear-gradient(180deg, #14a16c, var(--color-accent-strong));
+    color: #fff;
   }
 }

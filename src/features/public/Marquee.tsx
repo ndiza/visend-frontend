@@ -15,13 +15,11 @@ export function Marquee({
   label,
   children,
   speed = 40,
-  tone = 'light',
 }: {
   label: string;
   children: ReactNode;
   /** Durée d'un tour complet, en secondes. */
   speed?: 20 | 30 | 40 | 60;
-  tone?: 'light' | 'dark';
 }) {
   const [paused, setPaused] = useState(false);
   const [touching, setTouching] = useState(false);
@@ -36,12 +34,7 @@ export function Marquee({
     resume.current = window.setTimeout(() => setTouching(false), 2500);
   };
 
-  const classes = [
-    styles.marquee,
-    styles[`speed${speed}`],
-    tone === 'dark' && styles.dark,
-    (paused || touching) && styles.paused,
-  ]
+  const classes = [styles.marquee, styles[`speed${speed}`], (paused || touching) && styles.paused]
     .filter(Boolean)
     .join(' ');
 
