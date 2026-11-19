@@ -478,7 +478,7 @@ describe('SC-05 Connexion', () => {
     type('Mot de passe', 'secret');
     submit();
 
-    expect(await screen.findByRole('heading', { name: 'Aujourd’hui' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
     const login = calls.find((c) => c.key === 'POST /auth/login');
     expect(JSON.parse(login?.init.body as string)).toMatchObject({ identifier: 'admin' });
   });

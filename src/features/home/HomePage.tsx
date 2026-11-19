@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router';
 
 import { formatDate, formatDay } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
@@ -30,6 +31,8 @@ const STATE_LABEL: Record<Access['subscription_state'], string> = {
  */
 export function HomePage() {
   const { me, access } = useSeller();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
   const [money, setMoney] = useState<CommissionSummary | null>(null);
   const [awaiting, setAwaiting] = useState(0);
   const [sections, setSections] = useState<CatalogSection[] | null>(null);
@@ -53,6 +56,12 @@ export function HomePage() {
   useEffect(load, [load]);
 
   const firstName = (me.seller?.full_name ?? '').split(' ')[0] ?? '';
+
+  function search(event: FormEvent) {
+    event.preventDefault();
+    const text = query.trim();
+    void navigate(text ? `/app/catalogue?recherche=${encodeURIComponent(text)}` : '/app/catalogue');
+  }
   const productCount = sections?.reduce((sum, s) => sum + s.count, 0) ?? null;
   const slides = buildSlides({ me, access, money, catalogCount: productCount });
 
@@ -79,14 +88,29 @@ export function HomePage() {
         </Link>
       </div>
 
-      <AccountBanner />
-      <SubscriptionBanner />
-      {awaiting > 0 && (
-        <Notice tone="danger" title="Un produit manque : votre choix est attendu">
-          {awaiting === 1 ? 'Une commande attend' : `${awaiting} commandes attendent`} votre réponse
-          : envoyer le reste ou annuler. <Link to="/app/commandes?etape=awaiting_seller">Voir</Link>
-        </Notice>
-      )}
+      <form className={styles.searchBar} role="search" onSubmit={search}>
+        <label>
+          <span className={styles.visuallyHidden}>Rechercher un produit</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" />
+            <path
+              d="m20 20-3.5-3.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+          <input
+            type="search"
+            placeholder="Rechercher un produit à vendre"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        <button type="submit">Rechercher</button>
+      </form>
+
+      <TodoSection awaiting={awaiting} />
 
       <HomeBanner slides={slides} />
 
@@ -136,13 +160,13 @@ export function HomePage() {
                     </Link>
                   )}
                 </div>
-                <div className={styles.strip}>
+                <Rail label={name}>
                   {section.products.map((product) => (
                     <div key={product.id} className={styles.stripItem}>
                       <ProductCard product={product} canOrder={access.can_order} />
                     </div>
                   ))}
-                </div>
+                </Rail>
               </section>
             );
           })}
@@ -220,6 +244,81 @@ function buildSlides({
     ),
   });
   return slides;
+}
+
+/** Rangée de produits : glissée au doigt ; flèches ← → sur ordinateur (DEC-115). */
+function Rail({ label, children }: { label: string; children: ReactNode }) {
+  const strip = useRef<HTMLDivElement>(null);
+  // Flèches seulement si la rangée dépasse de l'écran.
+  const [overflows, setOverflows] = useState(false);
+
+  useEffect(() => {
+    const el = strip.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const check = () => setOverflows(el.scrollWidth > el.clientWidth + 4);
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    check();
+    return () => observer.disconnect();
+  }, []);
+
+  const move = (direction: 1 | -1) =>
+    strip.current?.scrollBy({
+      left: direction * strip.current.clientWidth * 0.8,
+      behavior: 'smooth',
+    });
+  return (
+    <div className={styles.rail}>
+      <div ref={strip} className={styles.strip}>
+        {children}
+      </div>
+      {overflows && (
+        <div className={styles.railArrows}>
+          <button
+            type="button"
+            aria-label={`${label} : produits précédents`}
+            onClick={() => move(-1)}
+          >
+            ←
+          </button>
+          <button type="button" aria-label={`${label} : produits suivants`} onClick={() => move(1)}>
+            →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * « À faire » (DEC-115), comme sur les consoles vendeur : les actions qui attendent le vendeur
+ * (compte, abonnement, produit manquant), regroupées sous un seul titre.
+ */
+function TodoSection({ awaiting }: { awaiting: number }) {
+  const { me, access } = useSeller();
+  const hasAccount = ['pending_review', 'rejected', 'suspended'].includes(me.seller?.status ?? '');
+  const hasSubscription =
+    access.subscription_state === 'expired' ||
+    access.subscription_state === 'grace' ||
+    access.subscription_state === 'none' ||
+    access.renewal_reminder === 'today' ||
+    access.renewal_reminder === 'soon';
+  if (!hasAccount && !hasSubscription && awaiting === 0) return null;
+  return (
+    <section className={styles.todo} aria-labelledby="todo-title">
+      <h2 id="todo-title" className={styles.todoTitle}>
+        À faire
+      </h2>
+      <AccountBanner />
+      <SubscriptionBanner />
+      {awaiting > 0 && (
+        <Notice tone="danger" title="Un produit manque : votre choix est attendu">
+          {awaiting === 1 ? 'Une commande attend' : `${awaiting} commandes attendent`} votre réponse
+          : envoyer le reste ou annuler. <Link to="/app/commandes?etape=awaiting_seller">Voir</Link>
+        </Notice>
+      )}
+    </section>
+  );
 }
 
 /** Validation du compte par l'équipe (DEC-75) et suspension (DEC-80). */

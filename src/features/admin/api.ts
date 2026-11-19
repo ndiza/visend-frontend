@@ -409,3 +409,24 @@ export const updateCategory = (id: string, body: { name?: string; position?: num
   });
 export const deleteCategory = (id: string) =>
   apiFetch<null>(`/admin/categories/${id}`, { method: 'DELETE' });
+
+/** Accueil admin : commandes et ventes de produits payées par période. */
+export interface AdminTimeline {
+  scale: 'day' | 'week' | 'month' | 'year';
+  points: { start: string; orders: number; paid_orders: number; sales_xof: number }[];
+}
+export const fetchAdminTimeline = (scale: AdminTimeline['scale']) =>
+  apiFetch<AdminTimeline>(`/admin/stats/timeline?scale=${scale}`);
+
+/** Accueil admin : produits les plus vendus et meilleurs vendeurs du mois. */
+export interface AdminTop {
+  products: { id: string; name: string; units: number; sales_xof: number }[];
+  sellers: {
+    id: string;
+    name: string;
+    orders: number;
+    sales_xof: number;
+    commissions_xof: number;
+  }[];
+}
+export const fetchAdminTop = () => apiFetch<AdminTop>('/admin/stats/top');

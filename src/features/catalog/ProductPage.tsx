@@ -9,6 +9,8 @@ import { useSeller } from '../seller/SellerContext';
 import { fetchProduct } from './api';
 import type { Product, ProductMedia } from './api';
 import styles from './ProductPage.module.css';
+import { ShareIcon } from './ShareIcon';
+import { shareProduct } from './share';
 
 type State =
   | { kind: 'loading' }
@@ -187,13 +189,19 @@ export function ProductPage() {
 
       <div className={styles.ctaBar}>
         {blocked && <p className={styles.blocked}>{blocked}</p>}
-        <Button
-          arrow
-          disabled={!sellable}
-          onClick={() => void navigate(`/app/commandes/nouvelle?produit=${product.id}`)}
-        >
-          Vendre ce produit
-        </Button>
+        <div className={styles.ctaRow}>
+          <button type="button" className={styles.share} onClick={() => void shareProduct(product)}>
+            <ShareIcon />
+            Partager
+          </button>
+          <Button
+            arrow
+            disabled={!sellable}
+            onClick={() => void navigate(`/app/commandes/nouvelle?produit=${product.id}`)}
+          >
+            Vendre ce produit
+          </Button>
+        </div>
       </div>
     </div>
   );

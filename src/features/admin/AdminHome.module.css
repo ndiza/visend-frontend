@@ -1,0 +1,289 @@
+/* Tableau de bord admin (DEC-115) : modèle des consoles e-commerce, en verre (DEC-112). */
+.page {
+  gap: var(--space-5);
+}
+
+.phoneOnly {
+  display: initial;
+}
+
+.manageLink {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sectionHead h2,
+.cardTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* ---------- À faire ---------- */
+.todo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.todoList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-3);
+}
+
+.todoItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-6) var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.todoItem strong {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-size: 18px;
+}
+
+.todoItem span {
+  font-weight: 700;
+}
+
+.todoItem small {
+  color: var(--color-text-secondary);
+}
+
+.go {
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--color-accent-strong);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .todoItem:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.todoItem:focus-visible,
+.manageLink:focus-visible,
+.bars a:focus-visible,
+.rankName:focus-visible,
+.metric button:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- Chiffres du mois ---------- */
+.kpis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+.kpi span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kpi strong {
+  font-size: 1.4rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi small {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.kpiStrong {
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
+}
+
+/* ---------- Graphique + commandes en cours ---------- */
+.grid,
+.duo {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+.metric {
+  display: inline-flex;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgb(255 255 255 / 45%);
+}
+
+.metric button {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.metric button[aria-pressed='true'] {
+  background: var(--color-text-primary);
+  color: #fff;
+}
+
+.bars,
+.ranking {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bars a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.barLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+
+.barTrack {
+  fill: rgb(17 19 17 / 8%);
+}
+
+.barFill {
+  fill: var(--color-accent);
+}
+
+.ranking li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rankName {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.rankValue {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+@media (width >= 720px) {
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (width >= 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    align-items: start;
+  }
+}
+
+/* Ordinateur : la gestion et la déconnexion sont dans le menu de gauche (pas de doublon). */
+@media (width >= 900px) {
+  .phoneOnly {
+    display: none;
+  }
+}

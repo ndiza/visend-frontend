@@ -404,3 +404,31 @@
     padding: 0;
   }
 }
+
+/* Partager (DEC-115) : rond de verre posé sur la photo. */
+.shareButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgb(255 255 255 / 78%);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.shareButton:hover {
+  color: var(--color-accent-strong);
+}
+
+.shareButton:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}

@@ -4,6 +4,8 @@ import { formatXof } from '../../shared/lib/money';
 import { coverUrl } from './api';
 import type { Product } from './api';
 import styles from './CatalogPage.module.css';
+import { ShareIcon } from './ShareIcon';
+import { shareProduct } from './share';
 
 type Props = { product: Product; canOrder: boolean };
 
@@ -17,6 +19,14 @@ export function ProductCard({ product, canOrder }: Props) {
   const sellable = canOrder && product.is_available;
   return (
     <article className={styles.card}>
+      <button
+        type="button"
+        className={styles.shareButton}
+        aria-label={`Partager : ${product.name}`}
+        onClick={() => void shareProduct(product)}
+      >
+        <ShareIcon size={17} />
+      </button>
       <Link to={`/app/catalogue/${product.id}`} className={styles.cardLink}>
         <div className={styles.thumb}>
           {cover ? (

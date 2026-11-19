@@ -455,3 +455,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Ordinateur : pas d'onglets en bas, la barre reste dans la colonne du contenu. */
+@media (width >= 900px) {
+  .ctaBar {
+    position: sticky;
+    bottom: 0;
+    max-width: none;
+    padding: var(--space-3) 0 var(--space-4);
+  }
+}

@@ -18,11 +18,12 @@ const SEARCH_DELAY_MS = 300;
  */
 export function CatalogPage() {
   const { me, access } = useSeller();
-  const [query, setQuery] = useState('');
-  const [search, setSearch] = useState('');
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
-  // Catégorie choisie, gardée dans l'adresse (?categorie=…) : « Tout voir » d'un rayon y mène.
+  // Catégorie et recherche viennent aussi de l'adresse (?categorie=…, ?recherche=…) : les
+  // rayons et la barre de recherche de l'accueil y mènent.
   const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState(() => params.get('recherche') ?? '');
+  const [search, setSearch] = useState(() => (params.get('recherche') ?? '').trim());
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const category = params.get('categorie') ?? '';
   const [rayons, setRayons] = useState<(Category | null)[]>([]);
   const [products, setProducts] = useState<Product[] | null>(null);

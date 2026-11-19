@@ -207,7 +207,8 @@ describe('A1 Accueil admin', () => {
     expect(text()).toContain(`Ventes de produits payées${xof(120_000)}`);
     expect(text()).toContain(`Abonnements${xof(29_800)}`);
     expect(text()).toContain('Transport encaissé (reversé aux transporteurs)');
-    expect(screen.getByText('Prix d’achat manquant')).toBeVisible();
+    // Dans la carte « Marge du mois » et dans le détail du mois.
+    expect(screen.getAllByText('Prix d’achat manquant').length).toBeGreaterThan(0);
     expect(text()).toContain('Prix d’achat à saisir : Montre.');
     expect(text()).not.toContain(xof(120_000 + 29_800 + 5_000));
     expect(text()).toContain('Stock bas (au plus 5)');

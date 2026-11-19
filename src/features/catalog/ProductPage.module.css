@@ -304,3 +304,43 @@
   color: var(--color-text-primary);
   font-weight: 700;
 }
+
+/* Partager et Vendre, côte à côte (DEC-115). */
+.ctaRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.share {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: 0 var(--space-5);
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+/* Ordinateur : pas d'onglets en bas, la barre reste dans la colonne du contenu. */
+@media (width >= 900px) {
+  .ctaBar {
+    position: sticky;
+    bottom: 0;
+    max-width: none;
+    padding: var(--space-3) 0 var(--space-4);
+  }
+}

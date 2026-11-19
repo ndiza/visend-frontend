@@ -1,10 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import { formatDate, formatDayTime } from '../../shared/lib/date';
 import { Card } from '../../shared/ui';
-import { usePolling } from '../orders/usePolling';
-import { fetchAdminIndicators } from './api';
 import type { AdminIndicators } from './api';
 import styles from './Admin.module.css';
 import { MonthCard } from './MonthCard';
@@ -13,19 +10,7 @@ import { MonthCard } from './MonthCard';
  * Indicateurs de l'accueil admin. Les commandes en attente du choix du vendeur depuis plus
  * de 24 h servent à le relancer : l'admin ne choisit pas à sa place.
  */
-export function Indicators() {
-  const [data, setData] = useState<AdminIndicators | null>(null);
-
-  const load = useCallback(() => {
-    fetchAdminIndicators()
-      .then(setData)
-      .catch(() => undefined); // les files de travail restent affichées
-  }, []);
-
-  useEffect(load, [load]);
-  usePolling(load);
-
-  if (!data) return null;
+export function Indicators({ data }: { data: AdminIndicators }) {
   return (
     <>
       {data.awaiting_seller.length > 0 && (
