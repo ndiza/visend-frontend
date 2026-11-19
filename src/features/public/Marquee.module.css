@@ -1,0 +1,116 @@
+/* Défilement continu, mis en pause au survol, au focus, au toucher ou par le bouton. */
+.marquee {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.viewport {
+  overflow: hidden;
+  /* Fondu sur les bords. */
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+}
+
+.group {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+.toggle {
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 50%;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.dark {
+  flex-direction: row;
+  align-items: center;
+}
+
+.dark .viewport {
+  flex: 1;
+  min-width: 0;
+}
+
+.dark .toggle {
+  align-self: center;
+  flex: none;
+  border-color: #3b403c;
+  background: #1e221f;
+  color: #fff;
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    animation: marquee-scroll var(--marquee-duration, 40s) linear infinite;
+  }
+
+  .speed20 .track {
+    animation-duration: 20s;
+  }
+  .speed30 .track {
+    animation-duration: 30s;
+  }
+  .speed40 .track {
+    animation-duration: 40s;
+  }
+  .speed60 .track {
+    animation-duration: 60s;
+  }
+
+  .viewport:hover .track,
+  .viewport:focus-within .track,
+  .paused .track {
+    animation-play-state: paused;
+  }
+}
+
+/* Animations réduites : pas de mouvement, défilement à la main, bouton inutile. */
+@media (prefers-reduced-motion: reduce) {
+  .viewport {
+    overflow-x: auto;
+  }
+
+  .group[aria-hidden='true'],
+  .toggle {
+    display: none;
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

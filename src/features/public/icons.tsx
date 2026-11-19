@@ -10,6 +10,12 @@ const PATHS = {
     'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z',
   shield: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Zm-3.5 9 2.5 2.5 4.5-5',
   chat: 'M4 5h16v11H9l-5 4V5Z',
+  coins:
+    'M8 8c0-1.7 2.7-3 6-3s6 1.3 6 3-2.7 3-6 3-6-1.3-6-3Zm0 0v4c0 1.7 2.7 3 6 3s6-1.3 6-3V8M4 12c0-1.7 2.7-3 6-3M4 12v4c0 1.7 2.7 3 6 3 1.5 0 2.8-.3 3.9-.7',
+  chart: 'M4 20V4m0 16h16M8 16v-4m4 4V9m4 7v-6m4 6V6',
+  bag: 'M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2',
+  pause: 'M9 5v14M15 5v14',
+  play: 'M7 5v14l12-7L7 5Z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

@@ -21,15 +21,15 @@ export const LEGAL_NAV = [
 export const STEPS = [
   {
     title: 'Choisissez un produit',
-    text: 'Parcourez le catalogue de votre niveau, téléchargez photos et vidéos, publiez-les sur vos réseaux.',
+    text: 'Photos et vidéos prêtes à publier sur vos réseaux.',
   },
   {
     title: 'Transmettez la commande',
-    text: 'Un client est intéressé : appelez-le pour confirmer, puis saisissez sa commande sur VISEND.',
+    text: 'Appelez le client, puis saisissez sa commande.',
   },
   {
     title: 'Touchez votre commission',
-    text: 'VISEND livre, le client paie à la livraison, et votre commission vous est versée par Wave ou Orange Money.',
+    text: 'Nous livrons et encaissons. Vous êtes payé par Wave ou Orange Money.',
   },
 ];
 
@@ -59,30 +59,17 @@ export const ARGUMENTS = [
 /** Partage des rôles : ce que fait le vendeur, ce que fait VISEND. */
 export const ROLES = {
   seller: [
-    'Choisir les produits qui plaisent à votre audience',
-    'Publier photos et vidéos sur TikTok, Instagram, Facebook ou WhatsApp',
-    'Appeler le client pour confirmer sa commande',
-    'Saisir la commande sur VISEND',
+    'Choisir les produits',
+    'Les publier sur vos réseaux',
+    'Appeler le client et saisir la commande',
   ],
   visend: [
-    'Acheter et stocker les produits',
-    'Préparer et étiqueter le colis',
-    'Livrer le client et encaisser le paiement',
-    'Gérer les retours et les colis refusés',
+    'Stocker et préparer le colis',
+    'Livrer et encaisser',
+    'Gérer les retours',
     'Vous verser votre commission',
   ],
 };
-
-export const AUDIENCES = [
-  {
-    title: 'Particuliers',
-    text: 'Vous avez une audience sur les réseaux, un statut WhatsApp qui tourne ou simplement l’envie de vendre ? Lancez-vous sans acheter de stock.',
-  },
-  {
-    title: 'Entreprises et boutiques',
-    text: 'Vous avez déjà une boutique en ligne ou physique ? Élargissez votre offre avec nos produits, sans gérer la logistique.',
-  },
-];
 
 export const FAQ = [
   {

@@ -1,27 +1,25 @@
 import { Link } from 'react-router';
 
 import { formatXof } from '../../shared/lib/money';
-import { ARGUMENTS, AUDIENCES, FAQ, ROLES, STEPS } from './content';
-import { Faq, FinalBand, PlanCards, SectionHead, Unavailable } from './blocks';
-import { Icon } from './icons';
+import type { PublicHome } from './api';
+import { Faq, FinalBand, SectionHead, Unavailable } from './blocks';
+import { ARGUMENTS, FAQ, ROLES, STEPS } from './content';
 import { CtaLink } from './CtaLink';
+import { HeroScene } from './HeroScene';
+import { Icon } from './icons';
+import { Marquee } from './Marquee';
 import { usePublicHome } from './usePublicHome';
 import styles from './Public.module.css';
 import home from './PublicHome.module.css';
 
-/** Étapes affichées dans le téléphone d'illustration (libellés vus par le vendeur). */
-const TRACKER = [
-  { label: 'Confirmée', state: 'done' },
-  { label: 'En préparation', state: 'done' },
-  { label: 'En livraison', state: 'done' },
-  { label: 'Payée', state: 'current' },
-  { label: 'Commission versée', state: 'todo' },
-] as const;
+/** Nombre minimal de cartes dans le carrousel, pour qu'il remplisse l'écran. */
+const MIN_CARDS = 6;
 
 /** SC-01 : accueil public. Prix et produits viennent de l'API ; jamais de stock (DEC-81). */
 export function PublicHomePage() {
   const { data, failed } = usePublicHome();
   const commissions = data?.products.map((p) => p.commission_xof) ?? [];
+  const cheapest = data?.plans.length ? Math.min(...data.plans.map((p) => p.price_xof)) : null;
 
   return (
     <>
@@ -33,8 +31,7 @@ export function PublicHomePage() {
             Vendez sans stock, <span className={styles.titleAccent}>on s’occupe de tout.</span>
           </h1>
           <p className={styles.lead}>
-            Vous vendez nos produits sur vos réseaux. Nous stockons, livrons, encaissons, et vous
-            versons votre commission.
+            Vous vendez sur vos réseaux. Nous stockons, livrons, encaissons et vous payons.
           </p>
           <div className={styles.actions}>
             <CtaLink to="/inscription">Devenir vendeur</CtaLink>
@@ -42,68 +39,32 @@ export function PublicHomePage() {
               Voir comment ça marche
             </Link>
           </div>
-          <ul className={styles.reassure}>
-            <li>
-              <Icon name="check" size={18} /> Aucun frais par commande
-            </li>
-            <li>
-              <Icon name="check" size={18} /> Versement par Wave ou Orange Money
-            </li>
-          </ul>
         </div>
-
-        <figure
-          className={home.phone}
-          aria-label="Exemple de suivi d’une commande dans l’espace vendeur"
-        >
-          <div className={home.screen}>
-            <div className={home.screenTop}>
-              <strong>Ma commande</strong>
-              <span className={home.example}>Exemple</span>
-            </div>
-            <div className={home.moneyCard}>
-              <span>Votre commission</span>
-              <strong>À venir sous 24 h ouvrées</strong>
-            </div>
-            <ol className={home.tracker}>
-              {TRACKER.map((step) => (
-                <li key={step.label} className={home[step.state]}>
-                  <span className={home.dot} aria-hidden="true" />
-                  {step.label}
-                </li>
-              ))}
-            </ol>
-          </div>
-          <span className={home.floatCard} aria-hidden="true">
-            <Icon name="truck" size={18} /> Livré, client payé
-          </span>
-        </figure>
+        <HeroScene />
       </section>
 
-      <section aria-labelledby="args">
+      <section className={home.ticker} aria-labelledby="args">
         <h2 id="args" className={styles.visuallyHidden}>
           Pourquoi VISEND
         </h2>
-        <ul className={home.args}>
+        <Marquee label="Pourquoi VISEND" tone="dark" speed={30}>
           {ARGUMENTS.map((arg) => (
-            <li key={arg.title}>
-              <span className={styles.iconBadge}>
+            <div key={arg.title} className={home.chip}>
+              <span className={home.chipIcon}>
                 <Icon name={arg.icon} />
               </span>
-              <div>
-                <strong>{arg.title}</strong>
-                <span>{arg.text}</span>
-              </div>
-            </li>
+              <strong>{arg.title}</strong>
+              <span className={home.chipText}>{arg.text}</span>
+            </div>
           ))}
-        </ul>
+        </Marquee>
       </section>
 
       <section className={styles.section} aria-labelledby="how">
         <SectionHead id="how" eyebrow="3 étapes" title="Comment ça marche" />
         <ol className={styles.steps}>
           {STEPS.map((step, i) => (
-            <li key={step.title} className={styles.card}>
+            <li key={step.title} className={`${styles.card} ${styles.hoverable}`}>
               <span className={styles.stepNumber} aria-hidden="true">
                 {i + 1}
               </span>
@@ -118,13 +79,9 @@ export function PublicHomePage() {
       </section>
 
       <section className={styles.section} aria-labelledby="roles">
-        <SectionHead
-          id="roles"
-          title="Vous vendez. Nous faisons le reste."
-          text="Vous vous concentrez sur ce qui rapporte : trouver des clients."
-        />
+        <SectionHead id="roles" title="Vous vendez. Nous faisons le reste." />
         <div className={styles.roles}>
-          <div className={styles.card}>
+          <div className={`${styles.card} ${styles.hoverable}`}>
             <h3>Vous</h3>
             <ul className={styles.checkList}>
               {ROLES.seller.map((item) => (
@@ -135,7 +92,7 @@ export function PublicHomePage() {
               ))}
             </ul>
           </div>
-          <div className={`${styles.card} ${styles.roleCardDark}`}>
+          <div className={`${styles.card} ${styles.roleCardDark} ${styles.hoverable}`}>
             <h3>VISEND</h3>
             <ul className={styles.checkList}>
               {ROLES.visend.map((item) => (
@@ -158,66 +115,81 @@ export function PublicHomePage() {
             eyebrow="Aperçu du catalogue"
             title="Quelques produits à vendre"
             text={
-              <>
-                {commissions.length > 1
-                  ? `De ${formatXof(Math.min(...commissions))} à ${formatXof(Math.max(...commissions))} de commission par vente.`
-                  : `${formatXof(commissions[0] ?? 0)} de commission par vente.`}{' '}
-                Le catalogue complet est réservé aux vendeurs.
-              </>
+              commissions.length > 1
+                ? `De ${formatXof(Math.min(...commissions))} à ${formatXof(Math.max(...commissions))} de commission par vente.`
+                : `${formatXof(commissions[0] ?? 0)} de commission par vente.`
             }
           />
-          <ul className={styles.products}>
-            {data.products.map((p) => (
-              <li key={p.id} className={styles.product}>
-                {p.image_url ? (
-                  <img src={p.image_url} alt={p.name} loading="lazy" className={styles.photo} />
-                ) : (
-                  <div className={styles.photo} aria-hidden="true" />
-                )}
-                <strong>{p.name}</strong>
-                <span>
-                  Rapporte <b>{formatXof(p.commission_xof)}</b> par vente, dès le Niveau{' '}
-                  {p.required_level}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Marquee label="Produits à vendre" speed={40}>
+            <ProductCards products={data.products} />
+          </Marquee>
+          <div>
+            <CtaLink to="/inscription">Voir tout le catalogue</CtaLink>
+          </div>
         </section>
       )}
 
-      {data && data.plans.length > 0 && (
+      {cheapest !== null && data && (
         <section className={styles.section} aria-labelledby="plans">
-          <SectionHead
-            id="plans"
-            eyebrow="Tarifs"
-            title="Les niveaux"
-            text="Abonnement mensuel. Chaque niveau inclut les précédents."
-          />
-          <PlanCards plans={data.plans} />
-          <Link to="/tarifs" className={`${styles.textLink} ${styles.sectionLink}`}>
-            Tout savoir sur les tarifs
-          </Link>
+          <div className={home.pricing}>
+            <span className={styles.eyebrow}>Tarifs</span>
+            <h2 id="plans" className={styles.sectionTitle}>
+              {data.plans.length} niveaux d’abonnement
+            </h2>
+            <p className={home.pricingFrom}>
+              À partir de <strong>{formatXof(cheapest)}</strong> par mois
+            </p>
+            <Link to="/tarifs" className={home.pulse}>
+              Voir les tarifs
+              <Icon name="tag" size={18} />
+            </Link>
+          </div>
         </section>
       )}
-
-      <section className={styles.section} aria-labelledby="audiences">
-        <SectionHead id="audiences" title="Pour qui ?" />
-        <ul className={`${styles.grid} ${styles.grid2}`}>
-          {AUDIENCES.map((a) => (
-            <li key={a.title} className={styles.card}>
-              <h3>{a.title}</h3>
-              <p>{a.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section className={styles.section} aria-labelledby="faq">
         <SectionHead id="faq" title="Questions fréquentes" />
-        <Faq items={FAQ} />
+        <Faq items={FAQ.slice(0, 3)} />
       </section>
 
       <FinalBand />
+    </>
+  );
+}
+
+/**
+ * Cartes du carrousel. Si l'admin a coché peu de produits, on les répète pour remplir la
+ * bande ; les répétitions sont cachées aux lecteurs d'écran.
+ */
+function ProductCards({ products }: { products: PublicHome['products'] }) {
+  const rounds = Math.max(1, Math.ceil(MIN_CARDS / products.length));
+  return (
+    <>
+      {Array.from({ length: rounds }, (_, round) =>
+        products.map((p) => (
+          <Link
+            key={`${round}-${p.id}`}
+            to="/inscription"
+            className={home.product}
+            aria-hidden={round > 0 || undefined}
+            tabIndex={round > 0 ? -1 : undefined}
+          >
+            <span className={home.photoWrap}>
+              {p.image_url ? (
+                <img src={p.image_url} alt={p.name} loading="lazy" className={home.photo} />
+              ) : (
+                <span className={home.photo} />
+              )}
+              <span className={home.level}>Niveau {p.required_level}</span>
+            </span>
+            <strong>{p.name}</strong>
+            <span>
+              Rapporte <b>{formatXof(p.commission_xof)}</b> par vente, dès le Niveau{' '}
+              {p.required_level}
+            </span>
+          </Link>
+        )),
+      )}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -46,21 +46,25 @@ describe('Page publique', () => {
     expect(
       screen.getByRole('heading', { name: 'Vendez sans stock, on s’occupe de tout.' }),
     ).toBeVisible();
-    expect(await screen.findByText('Montre connectée')).toBeVisible();
+    expect(await screen.findByRole('img', { name: 'Montre connectée' })).toBeVisible();
     expect(text()).toMatch(/Rapporte 7\s?500 F.* par vente, dès le Niveau 1/);
     expect(text()).toMatch(/De 7\s?500 F.* à 15\s?000 F.* de commission par vente/);
     expect(screen.getByRole('img', { name: 'Montre connectée' })).toHaveAttribute(
       'src',
       '/api/v1/public/products/p1/image',
     );
-    expect(text()).toContain('Niveau 4');
-    expect(text()).toMatch(/24\s?900 F/);
+    expect(screen.getByRole('heading', { name: '4 niveaux d’abonnement' })).toBeVisible();
+    expect(text()).toMatch(/À partir de 9\s?900 F.* par mois/);
+    expect(screen.getByRole('link', { name: 'Voir les tarifs' })).toHaveAttribute(
+      'href',
+      '/tarifs',
+    );
     expect(calls.map((c) => c.key)).not.toContain('GET /auth/me');
   });
 
   it('met en avant l’inscription et la connexion', async () => {
     renderHome({ status: 200, body: HOME });
-    await screen.findByText('Montre connectée');
+    await screen.findByRole('img', { name: 'Montre connectée' });
     const signups = screen.getAllByRole('link', { name: /S’inscrire|Devenir vendeur/ });
     expect(signups.length).toBeGreaterThanOrEqual(3);
     for (const link of signups) expect(link).toHaveAttribute('href', '/inscription');
@@ -77,7 +81,30 @@ describe('Page publique', () => {
 
   it('n’affiche jamais de stock', async () => {
     renderHome({ status: 200, body: HOME });
-    await screen.findByText('Montre connectée');
+    await screen.findByRole('img', { name: 'Montre connectée' });
     expect(text().toLowerCase()).not.toMatch(/en stock|disponible\(s\)|\d+ restant/);
+  });
+
+  it('le carrousel ne présente chaque produit qu’une fois aux lecteurs d’écran', async () => {
+    renderHome({ status: 200, body: HOME });
+    await screen.findByRole('img', { name: 'Montre connectée' });
+    // Les copies qui rendent la boucle continue sont cachées.
+    expect(screen.getAllByRole('img', { name: 'Montre connectée' })).toHaveLength(1);
+    expect(screen.queryAllByRole('img', { name: 'Drone' })).toHaveLength(0); // pas de photo
+    const cards = screen.getAllByRole('link', { name: /Rapporte/ });
+    expect(cards).toHaveLength(2);
+    for (const card of cards) expect(card).toHaveAttribute('href', '/inscription');
+  });
+
+  it('les défilements peuvent être mis en pause', async () => {
+    renderHome({ status: 200, body: HOME });
+    await screen.findByRole('img', { name: 'Montre connectée' });
+    const pause = screen.getByRole('button', { name: 'Mettre en pause : Produits à vendre' });
+    expect(pause).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(pause);
+    expect(
+      screen.getByRole('button', { name: 'Relancer le défilement : Produits à vendre' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Mettre en pause : Pourquoi VISEND' })).toBeVisible();
   });
 });

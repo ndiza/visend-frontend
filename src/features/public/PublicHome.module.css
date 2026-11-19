@@ -1,202 +1,220 @@
 /* SC-01 : blocs propres à l'accueil public (le reste vient de Public.module.css). */
 
-/* Téléphone d'illustration : un aperçu de l'espace vendeur, marqué « Exemple ». */
-.phone {
-  justify-self: center;
-  position: relative;
-  width: min(300px, 84vw);
-  padding: 12px;
-  border-radius: 44px;
-  background: var(--color-text-primary);
-  box-shadow:
-    0 40px 80px -40px rgb(17 19 17 / 55%),
-    0 0 0 1px rgb(17 19 17 / 8%);
-}
-
-.phone::before {
-  content: '';
-  position: absolute;
-  top: 20px;
-  left: 50%;
-  width: 76px;
-  height: 20px;
-  border-radius: 999px;
-  background: #000;
-  transform: translateX(-50%);
-  z-index: 1;
-}
-
-.screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: 52px var(--space-4) var(--space-5);
-  border-radius: 34px;
-  background: var(--color-bg-page);
-  font-size: 0.85rem;
-}
-
-.screenTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.example {
-  padding: 2px var(--space-2);
-  border-radius: 999px;
-  background: var(--color-brand-primary-subtle);
-  color: var(--color-text-secondary);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.moneyCard {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
+/* ---------- Bande défilante des 4 arguments ---------- */
+.ticker {
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   background: var(--color-text-primary);
   color: #fff;
 }
 
-.moneyCard span {
-  color: #b9beb8;
-  font-size: 0.78rem;
-}
-
-.moneyCard strong {
-  font-size: 1.35rem;
-  letter-spacing: -0.02em;
-}
-
-.tracker {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
-}
-
-.tracker li {
-  display: grid;
-  grid-template-columns: 18px 1fr;
+.chip {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-secondary);
-}
-
-.dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid var(--color-border-input);
-  justify-self: center;
-}
-
-.done .dot {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-}
-
-.done {
-  color: var(--color-text-primary);
-}
-
-.current {
-  color: var(--color-text-primary);
-  font-weight: 700;
-}
-
-.current .dot {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 4px var(--color-accent-soft);
-}
-
-.floatCard {
-  position: absolute;
-  left: -18px;
-  bottom: -18px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: 999px;
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-card);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.floatCard svg {
-  color: var(--color-accent);
-}
-
-/* Bande des 4 arguments, juste sous l'en-tête. */
-.args {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-4);
-  display: grid;
-  gap: var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-card);
-}
-
-.args li {
-  display: grid;
-  grid-template-columns: 44px 1fr;
   gap: var(--space-3);
-  align-items: start;
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3);
+  border-radius: 999px;
+  background: #1e221f;
+  border: 1px solid #2f3430;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.args strong {
-  display: block;
+.chip:hover {
+  background: #262b27;
+  border-color: var(--color-accent);
 }
 
-.args span {
-  color: var(--color-text-secondary);
+.chip strong {
+  font-size: 1.05rem;
+}
+
+.chipIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(46 196 140 / 18%);
+  color: var(--color-accent-glow);
+}
+
+.chipText {
+  color: #b9beb8;
   font-size: 0.92rem;
 }
 
+/* ---------- Carrousel de produits ---------- */
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 220px;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-primary);
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.product b {
+  color: var(--color-accent-strong);
+}
+
+.product span:last-child {
+  color: var(--color-text-secondary);
+}
+
+.photoWrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--color-brand-primary-subtle);
+  transition: transform 0.4s ease;
+}
+
+.level {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: rgb(17 19 17 / 80%);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.product:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 28px 50px -26px rgb(17 19 17 / 45%);
+  }
+
+  .product:hover .photo {
+    transform: scale(1.07);
+  }
+}
+
+/* ---------- Encart Tarifs ---------- */
+.pricing {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 100% 0%, rgb(46 196 140 / 22%), transparent 55%),
+    var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.pricingFrom {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--color-text-secondary);
+}
+
+.pricingFrom strong {
+  color: var(--color-text-primary);
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+/* Bouton qui « se signale » : anneau vert qui pulse autour. */
+.pulse {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-5);
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pulse:hover {
+  background: var(--color-accent-strong);
+}
+
+.pulse:focus-visible {
+  outline: 3px solid var(--color-text-primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 rgb(11 138 92 / 55%);
+    animation: pulse-ring 2s ease-out infinite;
+  }
+
+  .pulse:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(11 138 92 / 55%);
+  }
+
+  100% {
+    box-shadow: 0 0 0 16px rgb(11 138 92 / 0%);
+  }
+}
+
 @media (width >= 720px) {
-  .args {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: var(--space-5);
+  .ticker {
+    margin: 0;
+    border-radius: var(--radius-xl);
+  }
+
+  .product {
+    width: 250px;
+  }
+
+  .pricing {
+    padding: var(--space-7);
   }
 }
 
 @media (width >= 900px) {
   .heroSplit {
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: 1fr 1fr;
     align-items: center;
-    padding-top: var(--space-7);
-  }
-}
-
-@media (width >= 1000px) {
-  .args {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .args li {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .phone {
-    animation: visend-rise 0.8s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-
-  .floatCard {
-    animation: visend-rise 0.6s 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    padding-top: var(--space-6);
   }
 }

@@ -569,3 +569,53 @@
     animation-delay: 0.15s;
   }
 }
+
+/* ---------- Effets de survol (souris uniquement, et sans mouvement si animations réduites) ---------- */
+.card,
+.plan,
+.faq details,
+.textLink {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    color 0.2s ease;
+}
+
+.textLink:hover {
+  color: var(--color-accent-strong);
+}
+
+.faq details:hover {
+  box-shadow: 0 0 0 1px var(--color-border-subtle);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hoverable:hover,
+  .grid > .card:hover,
+  .plan:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 28px 50px -26px rgb(17 19 17 / 40%);
+  }
+
+  .plan:hover {
+    border-color: var(--color-accent);
+  }
+
+  .hoverable:hover .stepNumber,
+  .grid > .card:hover .iconBadge {
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  .stepNumber,
+  .iconBadge {
+    transition:
+      background 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .timelineItem:hover .stepNumber {
+    background: var(--color-accent);
+  }
+}
