@@ -6,6 +6,8 @@ import type { Access } from './api';
 export interface SellerSession {
   me: Me;
   access: Access;
+  /** Met à jour le vendeur connecté après un changement (compte de versement…). */
+  updateMe?: (me: Me) => void;
 }
 
 export const SellerContext = createContext<SellerSession | null>(null);

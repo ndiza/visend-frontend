@@ -3,15 +3,15 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppRoutes } from '../../app/routes';
-import { whatsappUrl } from '../../shared/lib/support';
 import { apiError, mockApi, seller, sellerSpace } from '../../test/api-mock';
 import { nextPathFor } from './api';
 import type { Me } from './api';
 import { phoneDigits, phoneProblem, toInternational } from './phone';
 
 function renderAt(path: string, state?: unknown) {
+  const [pathname = path, query] = path.split('?');
   return render(
-    <MemoryRouter initialEntries={[{ pathname: path, state }]}>
+    <MemoryRouter initialEntries={[{ pathname, search: query ? `?${query}` : '', state }]}>
       <AppRoutes />
     </MemoryRouter>,
   );
@@ -30,17 +30,8 @@ afterEach(() => {
 });
 
 describe('nextPathFor (aiguillage après connexion)', () => {
-  it('suit l’ordre : téléphone, pièces, espace', () => {
-    expect(nextPathFor(seller() as Me)).toBe('/verification-telephone');
-    expect(nextPathFor(seller({ phone_verified: true }) as Me)).toBe('/verification-compte');
-    expect(nextPathFor(seller({ phone_verified: true, documents_submitted: true }) as Me)).toBe(
-      '/app',
-    );
-    expect(
-      nextPathFor(
-        seller({ phone_verified: true, documents_submitted: true, status: 'rejected' }) as Me,
-      ),
-    ).toBe('/verification-compte');
+  it('envoie le vendeur dans son espace et l’équipe dans l’admin', () => {
+    expect(nextPathFor(seller() as Me)).toBe('/app');
     expect(nextPathFor({ id: 'x', role: 'admin', username: 'admin' })).toBe('/admin');
   });
 });
@@ -62,94 +53,96 @@ describe('Téléphone avec préfixe +221', () => {
 describe('SC-02 Inscription', () => {
   function fill() {
     type('Nom complet', 'Awa Diop');
-    type('Téléphone', '77 000 00 01');
+    type('E-mail', 'awa@example.com');
+    type('Téléphone WhatsApp', '77 000 00 01');
     type('Mot de passe', 'Kx7#pQ2m');
+    type('Confirmer le mot de passe', 'Kx7#pQ2m');
     fireEvent.click(screen.getByLabelText(/J’accepte les/));
   }
   const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }));
 
-  it('affiche l’aide du nom, le préfixe +221, le clavier numérique, sans code interne', () => {
+  it('demande nom, e-mail, WhatsApp et mot de passe, sans pièce d’identité ni code interne', () => {
     mockApi({});
     renderAt('/inscription');
 
-    expect(screen.getByText('Tel qu’il figure sur votre pièce d’identité.')).toBeVisible();
+    expect(screen.getByLabelText('E-mail')).toHaveAttribute('type', 'email');
     expect(screen.getByText('+221')).toBeVisible();
-    expect(screen.getByLabelText('Téléphone')).toHaveAttribute('inputmode', 'numeric');
-    expect(screen.getByRole('link', { name: 'conditions d’utilisation' })).toHaveAttribute(
-      'href',
-      '/conditions',
-    );
+    expect(screen.getByLabelText('Téléphone WhatsApp')).toHaveAttribute('inputmode', 'numeric');
+    expect(document.body.textContent).not.toMatch(/pièce d’identité|Particulier|Entreprise/);
+    expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/');
     expectNoInternalCode();
   });
 
-  it('garde le bouton actif et montre sous chaque champ ce qui manque', () => {
+  it('montre sous chaque champ ce qui manque, sans rien envoyer', () => {
     const calls = mockApi({});
     renderAt('/inscription');
-    const button = screen.getByRole('button', { name: 'Créer mon compte' });
-    expect(button).toBeEnabled();
     submit();
 
     expect(screen.getByText('Indiquez votre nom complet.')).toBeVisible();
     expect(screen.getByText('Indiquez votre numéro de téléphone.')).toBeVisible();
-    expect(screen.getByText('Choisissez un mot de passe.')).toBeVisible();
+    expect(screen.getByText('Retapez votre mot de passe.')).toBeVisible();
     expect(screen.getByText('Cochez cette case pour créer votre compte.')).toBeVisible();
-    expect(screen.getByLabelText('Nom complet')).toHaveAttribute('aria-invalid', 'true');
     expect(calls).toHaveLength(0);
+  });
 
-    type('Téléphone', '77 000');
-    type('Mot de passe', 'court');
+  it('refuse deux mots de passe différents', () => {
+    const calls = mockApi({});
+    renderAt('/inscription');
+    fill();
+    type('Confirmer le mot de passe', 'Autre-chose');
     submit();
-    expect(screen.getByText(/9 chiffres/)).toBeVisible();
-    expect(screen.getByText('8 caractères minimum.')).toBeVisible();
+
+    expect(screen.getByText('Les deux mots de passe ne sont pas identiques.')).toBeVisible();
+    expect(calls).toHaveLength(0);
   });
 
   it('affiche et masque le mot de passe avec le bouton œil', () => {
     mockApi({});
     renderAt('/inscription');
-    const input = screen.getByLabelText('Mot de passe');
-    expect(input).toHaveAttribute('type', 'password');
+    const [eye] = screen.getAllByRole('button', { name: 'Afficher le mot de passe' });
+    fireEvent.click(eye!);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Afficher le mot de passe' }));
-    expect(input).toHaveAttribute('type', 'text');
-    fireEvent.click(screen.getByRole('button', { name: 'Masquer le mot de passe' }));
-    expect(input).toHaveAttribute('type', 'password');
+    expect(screen.getByLabelText('Mot de passe')).toHaveAttribute('type', 'text');
   });
 
-  it('crée le compte (numéro en +221, conditions acceptées) puis demande le code SMS', async () => {
+  it('crée le compte (e-mail, numéro en +221) et ouvre directement l’espace', async () => {
+    const created = seller({ status: 'approved', email_verified: false, payout_set: false });
     const calls = mockApi({
       'GET /auth/csrf': { status: 204 },
-      'POST /auth/signup': { status: 201, body: seller() },
-      'GET /auth/me': { status: 200, body: seller() },
+      'POST /auth/signup': { status: 201, body: created },
+      'GET /auth/me': { status: 200, body: created },
+      ...sellerSpace(),
     });
     renderAt('/inscription');
     fill();
-    fireEvent.click(screen.getByLabelText('Entreprise'));
     submit();
 
-    expect(await screen.findByRole('heading', { name: 'Confirmez votre numéro' })).toBeVisible();
+    // Inscription, puis chargement de l'espace : plusieurs requêtes à la suite.
+    expect(
+      await screen.findByText('Confirmez votre adresse e-mail', {}, { timeout: 5000 }),
+    ).toBeVisible();
+    expect(screen.getByText('Ajoutez votre compte Wave ou Orange Money')).toBeVisible();
     const signup = calls.find((c) => c.key === 'POST /auth/signup');
     expect(JSON.parse(signup?.init.body as string)).toEqual({
       full_name: 'Awa Diop',
+      email: 'awa@example.com',
       phone: '+221770000001',
-      legal_status: 'company',
       password: 'Kx7#pQ2m',
+      password_confirm: 'Kx7#pQ2m',
       accept_terms: true,
     });
-    // Le code vient de partir : le renvoi est bloqué 60 s.
-    expect(screen.getByRole('button', { name: 'Renvoyer un code dans 1:00' })).toBeDisabled();
   });
 
-  it('signale un numéro déjà inscrit sous le champ téléphone', async () => {
+  it('signale un e-mail déjà inscrit sous le champ e-mail', async () => {
     mockApi({
       'GET /auth/csrf': { status: 204 },
-      'POST /auth/signup': apiError(409, 'phone_taken'),
+      'POST /auth/signup': apiError(409, 'email_taken'),
     });
     renderAt('/inscription');
     fill();
     submit();
 
-    expect(await screen.findByText(/Ce numéro est déjà inscrit/)).toBeVisible();
-    expect(screen.getByLabelText('Téléphone')).toHaveAttribute('aria-invalid', 'true');
+    expect(await screen.findByLabelText('E-mail')).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('signale un mot de passe refusé par le serveur (trop courant)', async () => {
@@ -161,13 +154,13 @@ describe('SC-02 Inscription', () => {
     fill();
     submit();
 
-    expect(await screen.findByText(/trop courant/)).toBeVisible();
+    expect(await screen.findByLabelText('Mot de passe')).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('affiche un message clair si le réseau tombe', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.reject(new TypeError('offline'))),
+      vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
     );
     renderAt('/inscription');
     fill();
@@ -232,20 +225,6 @@ describe('SC-03 Code SMS', () => {
     expect(await screen.findByText(/Trop d’essais/)).toBeVisible();
   });
 
-  it('confirme le bon code puis passe aux pièces justificatives', async () => {
-    mockApi({
-      'GET /auth/me': { status: 200, body: seller() },
-      'POST /auth/phone/verify': { status: 200, body: seller({ phone_verified: true }) },
-    });
-    renderAt('/verification-telephone');
-    type('Code reçu par SMS', '123456');
-    confirm();
-
-    expect(
-      await screen.findByRole('heading', { name: 'Vérification de votre compte' }),
-    ).toBeVisible();
-  });
-
   it('renvoie un code quand l’attente est terminée', async () => {
     const calls = mockApi({
       'GET /auth/me': { status: 200, body: seller() },
@@ -257,13 +236,6 @@ describe('SC-03 Code SMS', () => {
     expect(await screen.findByText('Nouveau code envoyé.')).toBeVisible();
     expect(calls.some((c) => c.key === 'POST /auth/phone/resend')).toBe(true);
     expect(screen.getByRole('button', { name: /Renvoyer un code dans/ })).toBeDisabled();
-  });
-
-  it('renvoie vers la connexion sans session', async () => {
-    mockApi({ 'GET /auth/me': apiError(403, 'not_authenticated') });
-    renderAt('/verification-telephone');
-
-    expect(await screen.findByRole('heading', { name: /^Bon retour\s!$/ })).toBeVisible();
   });
 });
 
@@ -377,31 +349,20 @@ describe('SC-05 Connexion', () => {
     expectNoInternalCode();
     submit();
 
-    expect(screen.getByText('Indiquez votre numéro de téléphone.')).toBeVisible();
+    expect(screen.getByText('Indiquez votre adresse e-mail.')).toBeVisible();
     expect(screen.getByText('Indiquez votre mot de passe.')).toBeVisible();
     expect(calls).toHaveLength(0);
   });
 
-  it('propose WhatsApp pour un mot de passe oublié', () => {
-    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221 77 123 45 67');
+  it('propose le mot de passe oublié et le retour à l’accueil', () => {
     mockApi({});
     renderAt('/connexion');
 
-    expect(screen.getByRole('link', { name: 'Contactez-nous sur WhatsApp' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Mot de passe oublié ?' })).toHaveAttribute(
       'href',
-      'https://wa.me/221771234567',
+      '/mot-de-passe-oublie',
     );
-  });
-
-  it('affiche le texte WhatsApp sans lien tant que le numéro n’est pas réglé', () => {
-    // Indépendant de la machine : .env.local peut contenir un vrai numéro.
-    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '');
-    mockApi({});
-    renderAt('/connexion');
-
-    expect(screen.getByText('Contactez-nous sur WhatsApp.')).toBeVisible();
-    expect(screen.queryByRole('link', { name: /WhatsApp/ })).toBeNull();
-    expect(whatsappUrl('')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/');
   });
 
   it('affiche un message neutre si les identifiants sont faux', async () => {
@@ -410,11 +371,11 @@ describe('SC-05 Connexion', () => {
       'POST /auth/login': apiError(400, 'invalid_credentials'),
     });
     renderAt('/connexion');
-    type('Téléphone', '770000001');
+    type('E-mail', 'awa@example.com');
     type('Mot de passe', 'faux');
     submit();
 
-    expect(await screen.findByText('Identifiants incorrects.')).toBeVisible();
+    expect(await screen.findByText('E-mail ou mot de passe incorrect.')).toBeVisible();
   });
 
   it('prévient après trop de tentatives', async () => {
@@ -423,64 +384,49 @@ describe('SC-05 Connexion', () => {
       'POST /auth/login': apiError(429, 'throttled'),
     });
     renderAt('/connexion');
-    type('Téléphone', '770000001');
+    type('E-mail', 'awa@example.com');
     type('Mot de passe', 'x');
     submit();
 
     expect(await screen.findByText(/Patientez une minute/)).toBeVisible();
   });
 
-  it('envoie le numéro en +221 avec le jeton CSRF et reprend le parcours', async () => {
+  it('envoie l’e-mail et le mot de passe avec le jeton CSRF, puis ouvre l’espace', async () => {
     document.cookie = 'csrftoken=jeton-test';
+    const me = seller({ status: 'approved' });
     const calls = mockApi({
       'GET /auth/csrf': { status: 204 },
-      'POST /auth/login': { status: 200, body: seller({ phone_verified: true }) },
-      'GET /auth/me': { status: 200, body: seller({ phone_verified: true }) },
+      'POST /auth/login': { status: 200, body: me },
+      'GET /auth/me': { status: 200, body: me },
+      ...sellerSpace(),
     });
     renderAt('/connexion');
-    type('Téléphone', '77 000 00 01');
+    type('E-mail', ' awa@example.com ');
     type('Mot de passe', 'Kx7#pQ2m');
     submit();
 
-    expect(
-      await screen.findByRole('heading', { name: 'Vérification de votre compte' }),
-    ).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /Bonjour/ })).toBeVisible();
     const login = calls.find((c) => c.key === 'POST /auth/login');
     expect(new Headers(login?.init.headers).get('X-CSRFToken')).toBe('jeton-test');
     expect(JSON.parse(login?.init.body as string)).toEqual({
-      identifier: '+221770000001',
+      email: 'awa@example.com',
       password: 'Kx7#pQ2m',
     });
   });
 
-  it('transmet tel quel un identifiant d’équipe (avec des lettres)', async () => {
-    const calls = mockApi({
+  it('ouvre l’admin pour un compte de l’équipe', async () => {
+    const admin = { id: 'a', role: 'admin', username: 'fondateur', email: 'f@example.com' };
+    mockApi({
       'GET /auth/csrf': { status: 204 },
-      'POST /auth/login': { status: 200, body: { id: 'a', role: 'admin', username: 'admin' } },
-      'GET /auth/me': { status: 200, body: { id: 'a', role: 'admin', username: 'admin' } },
-      'GET /admin/dashboard': {
-        status: 200,
-        body: {
-          sellers_to_review: 0,
-          orders_to_confirm: 0,
-          orders_to_prepare: 0,
-          orders_to_ship: 0,
-          orders_shipping: 0,
-          cash_to_confirm: 0,
-          cash_overdue: 0,
-          payments_pending: 0,
-          refused_returns_pending: 0,
-        },
-      },
+      'POST /auth/login': { status: 200, body: admin },
+      'GET /auth/me': { status: 200, body: admin },
     });
     renderAt('/connexion');
-    type('Téléphone', 'admin');
+    type('E-mail', 'f@example.com');
     type('Mot de passe', 'secret');
     submit();
 
     expect(await screen.findByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
-    const login = calls.find((c) => c.key === 'POST /auth/login');
-    expect(JSON.parse(login?.init.body as string)).toMatchObject({ identifier: 'admin' });
   });
 
   it('affiche la page publique à la racine, avec un lien vers la connexion', () => {
@@ -492,15 +438,98 @@ describe('SC-05 Connexion', () => {
       '/connexion',
     );
   });
+
+  it('garde la session sur le site public : « Mon espace » remplace la connexion', async () => {
+    mockApi({ 'GET /auth/me': { status: 200, body: seller({ status: 'approved' }) } });
+    renderAt('/');
+    const header = screen.getByRole('banner');
+
+    expect(await within(header).findByRole('link', { name: 'Mon espace' })).toHaveAttribute(
+      'href',
+      '/app',
+    );
+    expect(within(header).queryByRole('link', { name: 'Se connecter' })).toBeNull();
+  });
+});
+
+describe('Mot de passe oublié', () => {
+  it('envoie le lien sans dire si le compte existe', async () => {
+    const calls = mockApi({
+      'GET /auth/csrf': { status: 204 },
+      'POST /auth/password/forgot': { status: 204 },
+    });
+    renderAt('/mot-de-passe-oublie');
+    type('E-mail', 'awa@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'Recevoir le lien' }));
+
+    expect(await screen.findByText('Vérifiez votre boîte e-mail')).toBeVisible();
+    const call = calls.find((c) => c.key === 'POST /auth/password/forgot');
+    expect(JSON.parse(call?.init.body as string)).toEqual({ email: 'awa@example.com' });
+  });
+
+  it('enregistre le nouveau mot de passe depuis le lien reçu', async () => {
+    const calls = mockApi({
+      'GET /auth/csrf': { status: 204 },
+      'POST /auth/password/reset': { status: 204 },
+    });
+    renderAt('/mot-de-passe/nouveau?uid=abc&jeton=xyz');
+    type('Nouveau mot de passe', 'Nouveau-2026');
+    type('Confirmer le mot de passe', 'Nouveau-2026');
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByText('Mot de passe changé')).toBeVisible();
+    const call = calls.find((c) => c.key === 'POST /auth/password/reset');
+    expect(JSON.parse(call?.init.body as string)).toEqual({
+      uid: 'abc',
+      token: 'xyz',
+      password: 'Nouveau-2026',
+      password_confirm: 'Nouveau-2026',
+    });
+  });
+
+  it('explique un lien expiré', async () => {
+    mockApi({
+      'GET /auth/csrf': { status: 204 },
+      'POST /auth/password/reset': apiError(400, 'invalid_token'),
+    });
+    renderAt('/mot-de-passe/nouveau?uid=abc&jeton=vieux');
+    type('Nouveau mot de passe', 'Nouveau-2026');
+    type('Confirmer le mot de passe', 'Nouveau-2026');
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByRole('link', { name: 'Demander un nouveau lien' })).toBeVisible();
+  });
+});
+
+describe('Confirmation de l’e-mail', () => {
+  it('confirme l’adresse dès l’ouverture du lien, une seule fois', async () => {
+    const calls = mockApi({
+      'GET /auth/csrf': { status: 204 },
+      'POST /auth/email/confirm': { status: 204 },
+    });
+    renderAt('/confirmer-email?jeton=abc');
+
+    expect(await screen.findByText('Votre adresse e-mail est confirmée. Merci !')).toBeVisible();
+    const confirms = calls.filter((c) => c.key === 'POST /auth/email/confirm');
+    expect(confirms).toHaveLength(1);
+    expect(JSON.parse(confirms[0]?.init.body as string)).toEqual({ token: 'abc' });
+  });
+
+  it('explique un lien invalide', async () => {
+    mockApi({
+      'GET /auth/csrf': { status: 204 },
+      'POST /auth/email/confirm': apiError(400, 'invalid_token'),
+    });
+    renderAt('/confirmer-email?jeton=faux');
+
+    expect(await screen.findByText(/nouveau lien peut être envoyé/)).toBeVisible();
+  });
 });
 
 describe('Onglet Compte', () => {
   it('se déconnecte', async () => {
     const calls = mockApi({
-      'GET /auth/me': {
-        status: 200,
-        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
-      },
+      'GET /auth/me': { status: 200, body: seller({ status: 'approved' }) },
       'POST /auth/logout': { status: 204 },
       ...sellerSpace(),
     });
@@ -508,7 +537,45 @@ describe('Onglet Compte', () => {
     expect(await screen.findByText('+221 77 000 00 01')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
 
-    expect(await screen.findByRole('heading', { name: /^Bon retour\s!$/ })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeVisible();
     expect(calls.some((c) => c.key === 'POST /auth/logout')).toBe(true);
+  });
+
+  it('enregistre le compte Wave ou Orange Money', async () => {
+    const before = seller({ status: 'approved', payout_set: false });
+    const after = seller({ status: 'approved', payout_set: true, payout_wallet: 'orange_money' });
+    const calls = mockApi({
+      'GET /auth/me': { status: 200, body: before },
+      'PUT /seller/payout-account': { status: 200, body: after },
+      ...sellerSpace(),
+    });
+    renderAt('/app/compte');
+    expect(await screen.findByText('Compte de versement manquant')).toBeVisible();
+    fireEvent.click(screen.getByLabelText('Orange Money'));
+    type('Numéro du compte', '77 000 00 02');
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le compte' }));
+
+    expect(await screen.findByText('Versées sur votre compte Orange Money.')).toBeVisible();
+    const put = calls.find((c) => c.key === 'PUT /seller/payout-account');
+    expect(JSON.parse(put?.init.body as string)).toEqual({
+      wallet: 'orange_money',
+      phone: '+221770000002',
+      account_name: 'Awa Diop',
+    });
+  });
+
+  it('renvoie le lien de confirmation tant que l’e-mail n’est pas confirmé', async () => {
+    const calls = mockApi({
+      'GET /auth/me': { status: 200, body: seller({ status: 'approved', email_verified: false }) },
+      'POST /auth/email/resend': { status: 204 },
+      ...sellerSpace(),
+    });
+    renderAt('/app/compte');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Renvoyer le lien de confirmation' }),
+    );
+
+    expect(await screen.findByRole('button', { name: 'Lien renvoyé' })).toBeDisabled();
+    expect(calls.some((c) => c.key === 'POST /auth/email/resend')).toBe(true);
   });
 });

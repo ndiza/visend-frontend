@@ -24,6 +24,11 @@ import { LegalPage } from '../features/public/LegalPage';
 import { PricingPage } from '../features/public/PricingPage';
 import { PublicHomePage } from '../features/public/PublicHomePage';
 import { PublicLayout } from '../features/public/PublicLayout';
+import {
+  ConfirmEmailPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
+} from '../features/auth/pages/EmailLinkPages';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { PhoneVerificationPage } from '../features/auth/pages/PhoneVerificationPage';
 import { SignupPage } from '../features/auth/pages/SignupPage';
@@ -65,6 +70,9 @@ export function AppRoutes() {
         <Route path="/verification-telephone" element={<PhoneVerificationPage />} />
         <Route path="/verification-compte" element={<VerificationDocumentsPage />} />
         <Route path="/conditions" element={<TermsPage />} />
+        <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
+        <Route path="/mot-de-passe/nouveau" element={<ResetPasswordPage />} />
+        <Route path="/confirmer-email" element={<ConfirmEmailPage />} />
         <Route path="/app" element={<SellerLayout />}>
           <Route index element={<HomePage />} />
           <Route path="catalogue" element={<CatalogPage />} />

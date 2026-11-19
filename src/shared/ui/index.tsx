@@ -96,8 +96,8 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'prefix
   hint?: string;
   error?: string | undefined;
   optional?: boolean;
-  /** Texte fixe affiché avant la saisie, par exemple « +221 ». */
-  prefix?: string;
+  /** Affiché avant la saisie : texte (« +221 ») ou icône. */
+  prefix?: ReactNode;
   /** Élément collé à droite de la saisie, par exemple le bouton œil. */
   trailing?: ReactNode;
 };
@@ -157,7 +157,7 @@ export function TextField({
   );
 }
 
-type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'trailing' | 'prefix'>;
+type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'trailing'>;
 
 /** Mot de passe avec bouton œil pour l'afficher ou le masquer. */
 export function PasswordField(props: PasswordFieldProps) {

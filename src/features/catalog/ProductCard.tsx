@@ -6,6 +6,7 @@ import type { Product } from './api';
 import styles from './CatalogPage.module.css';
 import { ShareIcon } from './ShareIcon';
 import { shareProduct } from './share';
+import { useSellerPhone } from './useSellerPhone';
 
 type Props = { product: Product; canOrder: boolean };
 
@@ -15,6 +16,7 @@ type Props = { product: Product; canOrder: boolean };
  */
 export function ProductCard({ product, canOrder }: Props) {
   const navigate = useNavigate();
+  const sellerPhone = useSellerPhone();
   const cover = coverUrl(product);
   const sellable = canOrder && product.is_available;
   return (
@@ -23,7 +25,7 @@ export function ProductCard({ product, canOrder }: Props) {
         type="button"
         className={styles.shareButton}
         aria-label={`Partager : ${product.name}`}
-        onClick={() => void shareProduct(product)}
+        onClick={() => void shareProduct(product, sellerPhone)}
       >
         <ShareIcon size={17} />
       </button>

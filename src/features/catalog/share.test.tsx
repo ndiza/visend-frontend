@@ -32,6 +32,13 @@ describe('Partager un produit', () => {
     expect(text).not.toMatch(/stock|commission/i);
   });
 
+  it('ajoute le lien vers le WhatsApp du vendeur pour commander', () => {
+    const text = shareText(PRODUCT, '+221770000001');
+    const link = text.split('\n').at(-1) ?? '';
+    expect(link).toMatch(/^Pour commander, écrivez-moi : https:\/\/wa\.me\/221770000001\?text=/);
+    expect(decodeURIComponent(link)).toContain('je veux commander : Montre connectée');
+  });
+
   it('sans partage natif, ouvre WhatsApp avec le texte', async () => {
     vi.stubGlobal('navigator', { ...navigator, share: undefined });
     const open = vi.spyOn(window, 'open').mockReturnValue(null);

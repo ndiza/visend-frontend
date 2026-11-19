@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppRoutes } from '../../app/routes';
 import { formatXof } from '../../shared/lib/money';
-import { apiError, mockApi, seller as sellerMe } from '../../test/api-mock';
+import { apiError, mockApi, seller as sellerMe, sellerSpace } from '../../test/api-mock';
 
 const ADMIN = { id: 'a', role: 'admin', username: 'fondateur' };
 
@@ -96,14 +96,15 @@ afterEach(() => {
 describe('Accès à l’espace admin', () => {
   it('renvoie un vendeur vers son propre espace', async () => {
     mockApi({
-      'GET /auth/me': { status: 200, body: sellerMe({ phone_verified: false }) },
+      'GET /auth/me': { status: 200, body: sellerMe({ status: 'approved' }) },
+      ...sellerSpace(),
     });
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('heading', { name: 'Confirmez votre numéro' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /Bonjour/ })).toBeVisible();
   });
 });
 

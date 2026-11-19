@@ -45,9 +45,8 @@ const PAGES = [
 
 describe('Pages publiques', () => {
   it.each(PAGES)('%s s’affiche sans connexion', async (path, title) => {
-    const calls = renderAt(path);
+    renderAt(path);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
-    expect(calls.map((c) => c.key)).not.toContain('GET /auth/me');
     // Aucun code interne à l'écran.
     expect(text()).not.toMatch(/\b(DEC|PD|SC|ADR)-\d+/);
   });

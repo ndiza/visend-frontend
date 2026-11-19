@@ -7,7 +7,10 @@ const MESSAGES: Record<string, string> = {
   weak_password:
     'Mot de passe trop faible ou trop courant : choisissez-en un autre (8 caractères minimum).',
   terms_required: 'Cochez cette case pour créer votre compte.',
-  invalid_credentials: 'Identifiants incorrects.',
+  invalid_credentials: 'E-mail ou mot de passe incorrect.',
+  invalid_email: 'Adresse e-mail invalide. Exemple : awa@gmail.com.',
+  email_taken: 'Cette adresse e-mail est déjà inscrite. Connectez-vous à la place.',
+  invalid_token: 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.',
   invalid_code: 'Code incorrect.',
   code_expired: 'Ce code a expiré. Demandez-en un nouveau.',
   too_many_attempts: 'Trop d’essais. Demandez un nouveau code.',
@@ -35,5 +38,13 @@ const PASSWORD_MIN_LENGTH = 8; // DEC-88 ; le serveur refuse aussi les mots de p
 export function passwordProblem(password: string): string | undefined {
   if (!password) return 'Choisissez un mot de passe.';
   if (password.length < PASSWORD_MIN_LENGTH) return '8 caractères minimum.';
+  return undefined;
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function emailProblem(email: string): string | undefined {
+  if (!email.trim()) return 'Indiquez votre adresse e-mail.';
+  if (!EMAIL.test(email.trim())) return 'Adresse e-mail invalide. Exemple : awa@gmail.com.';
   return undefined;
 }

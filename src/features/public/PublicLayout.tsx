@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { Logo } from '../../shared/ui';
+import { fetchMe, nextPathFor } from '../auth/api';
 import { LEGAL_NAV, NAV } from './content';
 import { CtaLink } from './CtaLink';
 import { supportLink } from './links';
@@ -10,6 +11,7 @@ import styles from './PublicLayout.module.css';
 /**
  * Gabarit des pages publiques : en-tête avec menu (replié sur téléphone), pied de page
  * avec les liens légaux, et bouton « S'inscrire » fixe en bas sur téléphone.
+ * Une personne déjà connectée garde sa session et voit « Mon espace » (DEC-116).
  */
 export function PublicLayout() {
   const { pathname } = useLocation();
@@ -18,6 +20,17 @@ export function PublicLayout() {
   const menuOpen = menuPath === pathname;
   const setMenuOpen = (open: boolean) => setMenuPath(open ? pathname : null);
   const support = supportLink();
+  const [space, setSpace] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetchMe()
+      .then((me) => alive && setSpace(nextPathFor(me)))
+      .catch(() => undefined); // visiteur non connecté : rien à faire
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Nouvelle page : on repart du haut.
   useEffect(() => {
@@ -56,12 +69,20 @@ export function PublicLayout() {
           </nav>
 
           <div className={styles.headerActions}>
-            <Link to="/connexion" className={styles.login}>
-              Se connecter
-            </Link>
-            <Link to="/inscription" className={styles.signup}>
-              S’inscrire
-            </Link>
+            {space ? (
+              <Link to={space} className={styles.signup}>
+                Mon espace
+              </Link>
+            ) : (
+              <>
+                <Link to="/connexion" className={styles.login}>
+                  Se connecter
+                </Link>
+                <Link to="/inscription" className={styles.signup}>
+                  S’inscrire
+                </Link>
+              </>
+            )}
             <button
               type="button"
               className={styles.menuButton}
@@ -100,8 +121,8 @@ export function PublicLayout() {
                 {item.label}
               </NavLink>
             ))}
-            <Link to="/connexion" className={styles.navLink}>
-              Se connecter
+            <Link to={space ?? '/connexion'} className={styles.navLink}>
+              {space ? 'Mon espace' : 'Se connecter'}
             </Link>
           </nav>
         )}
@@ -135,8 +156,14 @@ export function PublicLayout() {
           </nav>
           <nav className={styles.footerCol} aria-label="Espace vendeur">
             <h2>Espace vendeur</h2>
-            <Link to="/inscription">S’inscrire</Link>
-            <Link to="/connexion">Se connecter</Link>
+            {space ? (
+              <Link to={space}>Mon espace</Link>
+            ) : (
+              <>
+                <Link to="/inscription">S’inscrire</Link>
+                <Link to="/connexion">Se connecter</Link>
+              </>
+            )}
           </nav>
           <nav className={styles.footerCol} aria-label="Informations légales">
             <h2>Légal</h2>
@@ -151,7 +178,11 @@ export function PublicLayout() {
       </footer>
 
       <div className={styles.stickyBar}>
-        <CtaLink to="/inscription">S’inscrire</CtaLink>
+        {space ? (
+          <CtaLink to={space}>Mon espace</CtaLink>
+        ) : (
+          <CtaLink to="/inscription">S’inscrire</CtaLink>
+        )}
       </div>
     </div>
   );

@@ -7,9 +7,14 @@ export interface Me {
   id: string;
   role: 'seller' | 'admin';
   username: string;
+  email?: string;
   seller?: {
     full_name: string;
     phone: string;
+    /** DEC-116 : rappel tant que l'e-mail n'est pas confirmé (ne bloque rien). */
+    email_verified?: boolean;
+    /** DEC-116 : compte Wave / Orange Money renseigné (obligatoire avant un versement). */
+    payout_set?: boolean;
     legal_status: 'individual' | 'company';
     status: SellerStatus;
     review_note: string;
@@ -27,17 +32,41 @@ export const fetchMe = () => apiFetch<Me>('/auth/me');
 
 export interface SignupInput {
   full_name: string;
+  email: string;
   phone: string;
-  legal_status: 'individual' | 'company';
   password: string;
+  password_confirm: string;
   accept_terms: boolean;
 }
 
 export const signup = (input: SignupInput) =>
   apiFetch<Me>('/auth/signup', { method: 'POST', body: JSON.stringify(input) });
 
-export const login = (identifier: string, password: string) =>
-  apiFetch<Me>('/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password }) });
+/** DEC-116 : connexion par e-mail et mot de passe (vendeurs et admins). */
+export const login = (email: string, password: string) =>
+  apiFetch<Me>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+
+export const confirmEmail = (token: string) =>
+  apiFetch<void>('/auth/email/confirm', { method: 'POST', body: JSON.stringify({ token }) });
+
+export const resendEmailConfirmation = () =>
+  apiFetch<void>('/auth/email/resend', { method: 'POST' });
+
+export const forgotPassword = (email: string) =>
+  apiFetch<void>('/auth/password/forgot', { method: 'POST', body: JSON.stringify({ email }) });
+
+export const resetPassword = (input: {
+  uid: string;
+  token: string;
+  password: string;
+  password_confirm: string;
+}) => apiFetch<void>('/auth/password/reset', { method: 'POST', body: JSON.stringify(input) });
+
+export const savePayoutAccount = (input: {
+  wallet: 'wave' | 'orange_money';
+  phone: string;
+  account_name: string;
+}) => apiFetch<Me>('/seller/payout-account', { method: 'PUT', body: JSON.stringify(input) });
 
 export const logout = () => apiFetch<void>('/auth/logout', { method: 'POST' });
 
@@ -62,12 +91,10 @@ export function submitDocuments(input: DocumentsInput) {
   return apiFetch<Me>('/seller/profile/verification', { method: 'PUT', body: form });
 }
 
-/** Où envoyer l'utilisateur selon l'avancement de son compte (SC-03 → SC-04 → espace). */
+/**
+ * Où envoyer l'utilisateur connecté. DEC-116 : plus d'étape SMS ni de pièces, le compte est
+ * actif tout de suite ; e-mail et compte de versement sont rappelés dans l'espace vendeur.
+ */
 export function nextPathFor(me: Me): string {
-  if (me.role === 'admin') return '/admin';
-  if (!me.seller?.phone_verified) return '/verification-telephone';
-  if (!me.seller.documents_submitted || me.seller.status === 'rejected') {
-    return '/verification-compte';
-  }
-  return '/app';
+  return me.role === 'admin' ? '/admin' : '/app';
 }

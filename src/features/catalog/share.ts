@@ -1,19 +1,25 @@
 import { formatXof } from '../../shared/lib/money';
+import { whatsappUrl } from '../../shared/lib/support';
 import type { Product } from './api';
 
 /** Nombre maximal de photos jointes au partage (au-delà, le partage devient lent sur mobile). */
 const MAX_IMAGES = 4;
 
 /**
- * Texte envoyé au client du vendeur : nom, prix de vente, description. Jamais la commission
- * ni le stock, qui ne regardent que le vendeur.
+ * Texte envoyé au client du vendeur : nom, prix de vente, description, puis un lien vers le
+ * WhatsApp du vendeur pour commander (DEC-116). Jamais la commission ni le stock, qui ne
+ * regardent que le vendeur.
  */
-export function shareText(product: Product): string {
+export function shareText(product: Product, sellerPhone?: string): string {
+  const order = sellerPhone
+    ? whatsappUrl(sellerPhone, `Bonjour, je veux commander : ${product.name}`)
+    : null;
   return [
     product.name,
     `Prix : ${formatXof(product.price_xof)}`,
     product.description.trim(),
     'Paiement à la livraison.',
+    order && `Pour commander, écrivez-moi : ${order}`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -39,8 +45,11 @@ async function imageFiles(product: Product): Promise<File[]> {
  * partager de fichiers, WhatsApp s'ouvre avec le texte seul.
  * Renvoie « partagé », « annulé » ou « texte » (repli WhatsApp).
  */
-export async function shareProduct(product: Product): Promise<'shared' | 'cancelled' | 'text'> {
-  const text = shareText(product);
+export async function shareProduct(
+  product: Product,
+  sellerPhone?: string,
+): Promise<'shared' | 'cancelled' | 'text'> {
+  const text = shareText(product, sellerPhone);
   if (typeof navigator.share === 'function') {
     try {
       const files = await imageFiles(product).catch(() => []);

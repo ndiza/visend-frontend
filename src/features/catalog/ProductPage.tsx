@@ -11,6 +11,7 @@ import type { Product, ProductMedia } from './api';
 import styles from './ProductPage.module.css';
 import { ShareIcon } from './ShareIcon';
 import { shareProduct } from './share';
+import { useSellerPhone } from './useSellerPhone';
 
 type State =
   | { kind: 'loading' }
@@ -25,6 +26,7 @@ type State =
 export function ProductPage() {
   const { productId = '' } = useParams();
   const { access } = useSeller();
+  const sellerPhone = useSellerPhone();
   const navigate = useNavigate();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -190,7 +192,11 @@ export function ProductPage() {
       <div className={styles.ctaBar}>
         {blocked && <p className={styles.blocked}>{blocked}</p>}
         <div className={styles.ctaRow}>
-          <button type="button" className={styles.share} onClick={() => void shareProduct(product)}>
+          <button
+            type="button"
+            className={styles.share}
+            onClick={() => void shareProduct(product, sellerPhone)}
+          >
             <ShareIcon />
             Partager
           </button>

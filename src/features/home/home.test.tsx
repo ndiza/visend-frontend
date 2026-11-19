@@ -137,12 +137,22 @@ describe('Bannières du compte', () => {
     expect(screen.queryByRole('button', { name: 'Nouvelle commande' })).toBeNull();
   });
 
-  it('demande refusée : motif et lien pour corriger', async () => {
-    // Un vendeur refusé est renvoyé vers ses pièces ; la bannière sert si l'accès est direct.
-    renderHome({}, ready({ status: 'rejected', review_note: 'CNI floue' }));
-    expect(
-      await screen.findByRole('heading', { name: 'Vérification de votre compte' }),
-    ).toBeVisible();
+  it('compte non validé (ancien compte) : motif affiché', async () => {
+    renderHome({}, ready({ status: 'rejected', review_note: 'Numéro injoignable' }));
+    expect(await screen.findByText('Votre compte n’a pas été validé')).toBeVisible();
+    expect(screen.getByText(/Motif : Numéro injoignable/)).toBeVisible();
+  });
+
+  it('nouveau compte : confirmer l’e-mail et ajouter le compte de versement', async () => {
+    const calls = renderHome({}, ready({ email_verified: false, payout_set: false }));
+    expect(await screen.findByText('Confirmez votre adresse e-mail')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Ajouter mon compte' })).toHaveAttribute(
+      'href',
+      '/app/compte',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Renvoyer le lien' }));
+    expect(await screen.findByText('Nouveau lien envoyé.')).toBeVisible();
+    expect(calls.some((c) => c.key === 'POST /auth/email/resend')).toBe(true);
   });
 
   it('compte suspendu : motif et contact WhatsApp', async () => {
@@ -206,11 +216,6 @@ describe('Bannières d’abonnement', () => {
 });
 
 describe('Chargement de l’espace vendeur', () => {
-  it('renvoie un compte incomplet vers l’étape à finir', async () => {
-    renderHome({}, seller());
-    expect(await screen.findByRole('heading', { name: 'Confirmez votre numéro' })).toBeVisible();
-  });
-
   it('renvoie vers la connexion sans session', async () => {
     mockApi({ 'GET /auth/me': apiError(403, 'not_authenticated') });
     render(
@@ -218,7 +223,7 @@ describe('Chargement de l’espace vendeur', () => {
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('heading', { name: /^Bon retour\s!$/ })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeVisible();
   });
 
   it('propose de réessayer si le catalogue ne se charge pas', async () => {

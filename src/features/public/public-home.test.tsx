@@ -42,7 +42,7 @@ afterEach(() => {
 
 describe('Page publique', () => {
   it('présente l’offre, les niveaux et quelques produits sans connexion', async () => {
-    const calls = renderHome({ status: 200, body: HOME });
+    renderHome({ status: 200, body: HOME });
     expect(
       screen.getByRole('heading', { name: 'Vendez sans stock, on s’occupe de tout.' }),
     ).toBeVisible();
@@ -59,7 +59,6 @@ describe('Page publique', () => {
       'href',
       '/tarifs',
     );
-    expect(calls.map((c) => c.key)).not.toContain('GET /auth/me');
   });
 
   it('met en avant l’inscription et la connexion', async () => {

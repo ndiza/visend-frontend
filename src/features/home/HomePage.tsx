@@ -12,7 +12,9 @@ import { ProductCard } from '../catalog/ProductCard';
 import { fetchCommissionSummary, fetchOrderCounts } from '../seller/api';
 import type { Access, CommissionSummary } from '../seller/api';
 import { renewUrl, subscribeUrl, upgradeUrl } from '../seller/contact';
+import { resendEmailConfirmation } from '../auth/api';
 import { useSeller } from '../seller/SellerContext';
+import { notify } from '../../shared/ui/notify';
 import { HomeBanner } from './HomeBanner';
 import type { Slide } from './HomeBanner';
 import styles from './HomePage.module.css';
@@ -297,19 +299,30 @@ function Rail({ label, children }: { label: string; children: ReactNode }) {
 function TodoSection({ awaiting }: { awaiting: number }) {
   const { me, access } = useSeller();
   const hasAccount = ['pending_review', 'rejected', 'suspended'].includes(me.seller?.status ?? '');
+  const needsEmail = me.seller?.email_verified === false;
+  const needsPayout = me.seller?.payout_set === false;
   const hasSubscription =
     access.subscription_state === 'expired' ||
     access.subscription_state === 'grace' ||
     access.subscription_state === 'none' ||
     access.renewal_reminder === 'today' ||
     access.renewal_reminder === 'soon';
-  if (!hasAccount && !hasSubscription && awaiting === 0) return null;
+  if (!hasAccount && !hasSubscription && !needsEmail && !needsPayout && awaiting === 0) {
+    return null;
+  }
   return (
     <section className={styles.todo} aria-labelledby="todo-title">
       <h2 id="todo-title" className={styles.todoTitle}>
         À faire
       </h2>
       <AccountBanner />
+      {needsEmail && <EmailBanner />}
+      {needsPayout && (
+        <Notice tone="warning" title="Ajoutez votre compte Wave ou Orange Money">
+          Il faut l’ajouter avant votre premier versement de commissions.{' '}
+          <Link to="/app/compte">Ajouter mon compte</Link>
+        </Notice>
+      )}
       <SubscriptionBanner />
       {awaiting > 0 && (
         <Notice tone="danger" title="Un produit manque : votre choix est attendu">
@@ -321,7 +334,30 @@ function TodoSection({ awaiting }: { awaiting: number }) {
   );
 }
 
-/** Validation du compte par l'équipe (DEC-75) et suspension (DEC-80). */
+/** E-mail pas encore confirmé (DEC-116) : le lien reçu à l'inscription, ou un nouveau. */
+function EmailBanner() {
+  const { me } = useSeller();
+  const [sent, setSent] = useState(false);
+  async function resend() {
+    await resendEmailConfirmation().catch(() => undefined);
+    setSent(true);
+    notify('Lien de confirmation renvoyé.');
+  }
+  return (
+    <Notice title="Confirmez votre adresse e-mail">
+      Ouvrez le lien envoyé à {me.email || 'votre adresse'}.{' '}
+      {sent ? (
+        <span>Nouveau lien envoyé.</span>
+      ) : (
+        <button type="button" className={styles.linkButton} onClick={() => void resend()}>
+          Renvoyer le lien
+        </button>
+      )}
+    </Notice>
+  );
+}
+
+/** Compte en attente (anciens comptes) et suspension (DEC-80). */
 function AccountBanner() {
   const { me } = useSeller();
   const status = me.seller?.status;
@@ -329,15 +365,19 @@ function AccountBanner() {
   if (status === 'pending_review') {
     return (
       <Notice title="Compte en cours de vérification">
-        L’équipe VISEND vérifie votre pièce d’identité. Vous pourrez commander dès la validation.
+        L’équipe VISEND vérifie votre compte. Vous pourrez commander dès la validation.
       </Notice>
     );
   }
   if (status === 'rejected') {
     return (
-      <Notice tone="danger" title="Votre demande a été refusée">
+      <Notice tone="danger" title="Votre compte n’a pas été validé">
         {note && <span>Motif : {note}.</span>}
-        <Link to="/verification-compte">Corriger mes informations</Link>
+        {whatsappUrl() && (
+          <a href={whatsappUrl() ?? ''} target="_blank" rel="noopener noreferrer">
+            Contactez-nous sur WhatsApp
+          </a>
+        )}
       </Notice>
     );
   }

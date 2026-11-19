@@ -38,6 +38,7 @@ export function seller(overrides: Record<string, unknown> = {}) {
     id: '00000000-0000-0000-0000-000000000001',
     role: 'seller',
     username: '+221770000001',
+    email: 'awa@example.com',
     seller: {
       full_name: 'Awa Diop',
       phone: '+221770000001',
@@ -47,6 +48,8 @@ export function seller(overrides: Record<string, unknown> = {}) {
       phone_verified: false,
       documents_submitted: false,
       payout_wallet: '',
+      email_verified: true,
+      payout_set: true,
       ...overrides,
     },
   };

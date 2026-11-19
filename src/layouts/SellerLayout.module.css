@@ -97,6 +97,33 @@
   text-decoration: none;
 }
 
+.site {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--color-text-secondary);
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Sur téléphone, la barre est pleine : le lien vers le site est dans « Mon compte ». */
+@media (max-width: 559px) {
+  .site {
+    display: none;
+  }
+}
+
+.site:hover {
+  color: var(--color-accent-strong);
+  transform: translateY(-1px);
+}
+
+.site:focus-visible,
 .back:focus-visible,
 .newOrder:focus-visible,
 .avatar:focus-visible,
