@@ -6,6 +6,7 @@ import { fetchAdminProducts, fetchCategories } from '../api';
 import type { AdminCategory, AdminProduct } from '../api';
 import styles from '../Admin.module.css';
 import { CategoriesPanel } from './CategoriesPanel';
+import list from './ProductList.module.css';
 
 const PRODUCT_STATUS: Record<AdminProduct['status'], [string, string | undefined]> = {
   draft: ['Brouillon', undefined],
@@ -90,28 +91,54 @@ export function ProductsPage() {
       ) : products.length === 0 ? (
         <p className={styles.state}>Aucun produit.</p>
       ) : (
-        <ul className={styles.rows}>
+        <ul className={list.list} aria-label="Produits">
+          <li className={list.header} aria-hidden="true">
+            <span />
+            <span>Produit</span>
+            <span>Prix · commission</span>
+            <span>Stock</span>
+            <span>Statut</span>
+          </li>
           {products.map((p) => {
             const [label, tone] = PRODUCT_STATUS[p.status];
+            const cover = p.media.find((m) => m.kind === 'image');
+            const videos = p.media.filter((m) => m.kind === 'video').length;
             return (
               <li key={p.id}>
-                <Link to={`/admin/produits/${p.id}`} className={styles.row}>
-                  <span className={styles.rowTop}>
+                <Link to={`/admin/produits/${p.id}`} className={list.row}>
+                  <span className={list.thumb}>
+                    {cover ? (
+                      <img src={cover.url} alt="" loading="lazy" />
+                    ) : (
+                      <span className={list.noPhoto}>Sans photo</span>
+                    )}
+                    {videos > 0 && <span className={list.videoBadge}>▶ {videos}</span>}
+                  </span>
+                  <span className={list.main}>
                     <strong>{p.name}</strong>
-                    <span className={`${styles.pill} ${tone ?? ''}`}>{label}</span>
+                    <span className={list.category}>{categoryName(p.category)}</span>
+                    <small>
+                      {p.visible_from_level !== null
+                        ? `Visible dès le niveau ${p.visible_from_level}`
+                        : 'Visible par aucun niveau'}
+                    </small>
                   </span>
-                  <span className={styles.rowMeta}>
-                    {categoryName(p.category)} · {formatXof(p.price_xof)} · commission{' '}
-                    {formatXof(p.commission_xof)}
+                  <span className={list.money}>
+                    <strong>{formatXof(p.price_xof)}</strong>
+                    <small>commission {formatXof(p.commission_xof)}</small>
                   </span>
-                  <span className={p.stock_available === 0 ? styles.late : styles.rowMeta}>
-                    {p.stock_available} en stock
+                  <span
+                    className={
+                      p.stock_available === 0
+                        ? `${list.stock} ${list.stockOut}`
+                        : p.stock_available <= 5
+                          ? `${list.stock} ${list.stockLow}`
+                          : list.stock
+                    }
+                  >
+                    {p.stock_available === 0 ? 'Rupture' : `${p.stock_available} en stock`}
                   </span>
-                  <span className={styles.rowMeta}>
-                    {p.visible_from_level !== null
-                      ? `Visible dès le niveau ${p.visible_from_level}`
-                      : 'Visible par aucun niveau'}
-                  </span>
+                  <span className={`${styles.pill} ${tone ?? ''} ${list.status}`}>{label}</span>
                 </Link>
               </li>
             );

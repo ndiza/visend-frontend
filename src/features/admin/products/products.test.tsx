@@ -82,7 +82,10 @@ describe('Produits (admin)', () => {
     });
     expect(await screen.findByText('Visible dès le niveau 1')).toBeVisible();
     expect(screen.getByText('Visible par aucun niveau')).toBeVisible();
-    expect(screen.getByText('0 en stock')).toBeVisible();
+    expect(screen.getByText('Rupture')).toBeVisible(); // 0 en stock
+    expect(screen.getByText('12 en stock')).toBeVisible();
+    // Sans photo : la vignette le dit (le produit de test n'a pas de média).
+    expect(screen.getAllByText('Sans photo')).toHaveLength(2);
   });
 
   it('crée un produit en montrant ce qui manque, montants en entiers', async () => {

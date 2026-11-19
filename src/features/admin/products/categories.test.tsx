@@ -56,7 +56,8 @@ afterEach(() => {
 describe('Catégories (admin)', () => {
   it('liste les catégories et montre la catégorie de chaque produit', async () => {
     renderAt('/admin/produits');
-    expect(await screen.findByText(/High-Tech & Audio · /)).toBeVisible();
+    const row = await screen.findByRole('link', { name: /Enceinte/ });
+    expect(within(row).getByText('High-Tech & Audio')).toBeVisible();
     fireEvent.click(screen.getByText('Catégories'));
     expect(screen.getByText('3 produits')).toBeVisible();
   });
@@ -68,7 +69,7 @@ describe('Catégories (admin)', () => {
         body: { id: 'c3', name: 'Gadgets', position: 30, product_count: 0 },
       },
     });
-    await screen.findByText(/High-Tech & Audio · /);
+    await screen.findByRole('link', { name: /Enceinte/ });
     fireEvent.click(screen.getByText('Catégories'));
     fireEvent.change(screen.getByLabelText('Nouvelle catégorie'), { target: { value: 'Gadgets' } });
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
@@ -79,7 +80,7 @@ describe('Catégories (admin)', () => {
 
   it('supprimer demande confirmation et rappelle qu’aucun produit n’est supprimé', async () => {
     const calls = renderAt('/admin/produits', { 'DELETE /admin/categories/c1': { status: 204 } });
-    await screen.findByText(/High-Tech & Audio · /);
+    await screen.findByRole('link', { name: /Enceinte/ });
     fireEvent.click(screen.getByText('Catégories'));
     const row = screen.getByText('High-Tech & Audio', { selector: 'strong' }).closest('li')!;
     fireEvent.click(within(row).getByRole('button', { name: 'Supprimer' }));
@@ -106,5 +107,39 @@ describe('Catégories (admin)', () => {
     await vi.waitFor(() =>
       expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ category: 'c2' }),
     );
+  });
+});
+
+describe('Liste des produits (admin)', () => {
+  it('montre la photo principale de chaque produit', async () => {
+    mockApi({
+      'GET /auth/me': { status: 200, body: ADMIN },
+      'GET /admin/categories': { status: 200, body: CATEGORIES },
+      'GET /admin/products?page_size=100': {
+        status: 200,
+        body: {
+          ...EMPTY_PAGE,
+          count: 1,
+          results: [
+            {
+              ...PRODUCT,
+              media: [
+                { id: 'v', kind: 'video', url: '/api/v1/v', size_bytes: 1, sort_order: 0 },
+                { id: 'i', kind: 'image', url: '/api/v1/i', size_bytes: 1, sort_order: 1 },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    render(
+      <MemoryRouter initialEntries={['/admin/produits']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    const row = await screen.findByRole('link', { name: /Enceinte/ });
+    // La première photo (pas la vidéo) sert de vignette ; le nombre de vidéos est signalé.
+    expect(row.querySelector('img')).toHaveAttribute('src', '/api/v1/i');
+    expect(within(row).getByText('▶ 1')).toBeVisible();
   });
 });
