@@ -1,17 +1,148 @@
+/*
+ * Espace vendeur. Téléphone : barre du haut + 5 onglets en bas (DEC-82).
+ * Ordinateur (≥ 900 px) : les mêmes onglets deviennent un menu à gauche. Effet verre (DEC-112).
+ */
 .shell {
   min-height: 100vh;
   background: transparent;
 }
 
+.side {
+  display: none;
+}
+
+/* ---------- Barre du haut ---------- */
 .top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgb(246 247 244 / 62%);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgb(255 255 255 / 75%);
+}
+
+.topInner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 640px;
+  gap: var(--space-3);
+  max-width: 1120px;
+  min-height: 60px;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-4) 0;
+  padding: 0 var(--space-4);
 }
 
+.topLogo {
+  display: inline-flex;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* « Nouvelle commande » : bouton vert qui pulse pour inviter à vendre. */
+.newOrder {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: var(--accent-gradient);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 50%),
+    0 10px 24px -12px rgb(11 138 92 / 70%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.newOrder span:first-child {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
+  color: var(--color-accent-strong);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.back:focus-visible,
+.newOrder:focus-visible,
+.avatar:focus-visible,
+.tab:focus-visible,
+.sideBrand:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .newOrder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    animation: new-order-pulse 2.2s ease-out infinite;
+  }
+}
+
+@keyframes new-order-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(11 138 92 / 55%);
+  }
+
+  100% {
+    box-shadow: 0 0 0 14px rgb(11 138 92 / 0%);
+  }
+}
+
+/* Petit téléphone : seulement le « + », le texte reste lu par les lecteurs d'écran. */
+@media (width < 400px) {
+  .newOrder {
+    padding: 0 var(--space-3);
+  }
+
+  .newOrder span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Contenu ---------- */
 .main {
   max-width: 640px;
   margin: 0 auto;
@@ -28,6 +159,7 @@
   color: var(--color-text-secondary);
 }
 
+/* ---------- Onglets (bas sur téléphone, gauche sur ordinateur) ---------- */
 .tabs {
   position: fixed;
   left: 0;
@@ -56,6 +188,9 @@
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .active {
@@ -66,4 +201,70 @@
 
 .active svg {
   color: var(--color-accent);
+}
+
+@media (width >= 900px) {
+  .side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 11;
+    display: flex;
+    width: 232px;
+    padding: var(--space-5) var(--space-5) 0;
+  }
+
+  .sideBrand {
+    display: inline-flex;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+  }
+
+  .tabs {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    width: 232px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 84px var(--space-4) var(--space-5);
+    border-top: 0;
+    border-right: 1px solid rgb(255 255 255 / 80%);
+    background: rgb(250 251 249 / 55%);
+    box-shadow: 10px 0 40px -30px rgb(17 19 17 / 25%);
+  }
+
+  .tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: 0 var(--space-3);
+    font-size: 15px;
+  }
+
+  .tab:not(.active):hover {
+    background: rgb(255 255 255 / 55%);
+    color: var(--color-text-primary);
+  }
+
+  .top,
+  .main {
+    margin-left: 232px;
+  }
+
+  .topLogo {
+    visibility: hidden;
+  }
+
+  /* Écrans de travail (formulaires, listes) : largeur de lecture ; l'Accueil prend la place. */
+  .main {
+    max-width: 820px;
+    padding: var(--space-5) var(--space-6) var(--space-7);
+  }
+
+  .wide {
+    max-width: 1120px;
+  }
 }

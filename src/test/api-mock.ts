@@ -89,6 +89,20 @@ export function sellerSpace(
       },
     },
     'GET /seller/orders/summary': { status: 200, body: overrides.orders ?? [] },
+    'GET /seller/commissions/timeline?scale=month': {
+      status: 200,
+      body: {
+        scale: 'month',
+        points: [
+          { start: '2026-10-01', amount_xof: 4_000, orders: 1 },
+          { start: '2026-11-01', amount_xof: 9_500, orders: 2 },
+        ],
+      },
+    },
+    'GET /seller/products?available=true': {
+      status: 200,
+      body: { count: 0, next: null, previous: null, results: [] },
+    },
     'GET /seller/indicators': {
       status: 200,
       body: {

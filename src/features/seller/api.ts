@@ -43,3 +43,14 @@ export interface SellerIndicators {
 }
 
 export const fetchSellerIndicators = () => apiFetch<SellerIndicators>('/seller/indicators');
+
+export type TimelineScale = 'day' | 'week' | 'month' | 'year';
+
+export interface CommissionTimeline {
+  scale: TimelineScale;
+  points: { start: string; amount_xof: number; orders: number }[];
+}
+
+/** Commissions gagnées par période, pour le graphique de l'accueil. */
+export const fetchCommissionTimeline = (scale: TimelineScale) =>
+  apiFetch<CommissionTimeline>(`/seller/commissions/timeline?scale=${scale}`);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
 import { formatXof } from '../../shared/lib/money';
@@ -45,25 +45,9 @@ export function ProductPage() {
     };
   }, [productId, attempt]);
 
-  const back = (
-    <Link to="/app/catalogue" className={styles.back} aria-label="Retour au catalogue">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M19 12H6M11 6l-6 6 6 6"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      Catalogue
-    </Link>
-  );
-
   if (state.kind === 'loading') {
     return (
       <div className={styles.page}>
-        {back}
         <div className={styles.skeleton} aria-busy="true" aria-label="Chargement du produit" />
       </div>
     );
@@ -71,7 +55,6 @@ export function ProductPage() {
   if (state.kind === 'missing') {
     return (
       <div className={styles.page}>
-        {back}
         <div className={styles.state}>
           <p className={styles.stateTitle}>Ce produit n’est pas disponible.</p>
           <p>Il a peut-être été retiré du catalogue.</p>
@@ -82,7 +65,6 @@ export function ProductPage() {
   if (state.kind === 'failed') {
     return (
       <div className={styles.page}>
-        {back}
         <div className={styles.state}>
           <p className={styles.stateTitle}>Impossible de charger ce produit.</p>
           <Button
@@ -116,8 +98,6 @@ export function ProductPage() {
 
   return (
     <div className={styles.page}>
-      {back}
-
       <div className={styles.gallery}>
         <div className={styles.main}>
           {shown ? (

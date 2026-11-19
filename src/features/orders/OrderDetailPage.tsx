@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
 import { formatDayTime } from '../../shared/lib/date';
@@ -87,25 +87,9 @@ export function OrderDetailPage() {
     }
   }
 
-  const back = (
-    <Link to="/app/commandes" className={styles.back} aria-label="Retour à mes commandes">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M19 12H6M11 6l-6 6 6 6"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      Mes commandes
-    </Link>
-  );
-
   if (state.kind !== 'ready') {
     return (
       <div className={styles.page}>
-        {back}
         {state.kind === 'loading' ? (
           <p className={styles.muted} role="status">
             Chargement…
@@ -139,8 +123,6 @@ export function OrderDetailPage() {
 
   return (
     <div className={styles.page}>
-      {back}
-
       <header className={styles.detailHead}>
         <StatusBadge status={order.status} label={order.status_label} />
         <h1 className={styles.title}>{order.customer.name}</h1>

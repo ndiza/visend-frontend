@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 
 import { fetchMe, logout, nextPathFor } from '../features/auth/api';
 import { ApiError } from '../shared/api/client';
@@ -41,11 +41,22 @@ const NAV = [
 ] as const;
 
 /**
+ * Écrans principaux et de gestion : un bouton retour vers l'Accueil admin. Les écrans de
+ * détail (commande, vendeur, produit…) ont déjà leur propre lien vers leur liste.
+ */
+const WITH_HOME_BACK = new Set<string>([
+  ...NAV.filter((item) => item.to !== '/admin').map((item) => item.to),
+  ...MANAGE.map((item) => item.to),
+]);
+
+/**
  * Espace admin (DEC-95) : barre en bas sur téléphone, colonne à gauche sur ordinateur.
  * Réservé au rôle admin : l'API refuse de toute façon tout le reste.
  */
 export function AdminLayout() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const showBack = WITH_HOME_BACK.has(pathname.replace(/\/+$/, ''));
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -116,6 +127,20 @@ export function AdminLayout() {
         </div>
       </aside>
       <main className={styles.main}>
+        {ready && showBack && (
+          <Link to="/admin" className={styles.back} aria-label="Retour à l’accueil">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M19 12H6m5-6-6 6 6 6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Accueil
+          </Link>
+        )}
         {ready ? (
           <Outlet />
         ) : failed ? (

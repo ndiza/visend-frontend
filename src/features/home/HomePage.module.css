@@ -101,10 +101,6 @@
   position: relative;
   overflow: hidden;
   gap: var(--space-2);
-  background: var(--glass-green);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-glow);
-  color: var(--color-text-primary);
 }
 
 .money::before {
@@ -232,4 +228,130 @@
   margin: 0;
   color: var(--color-text-secondary);
   text-align: center;
+}
+
+/* ---------- Tableau de bord ---------- */
+.kpis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.kpi span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kpi strong {
+  font-size: 1.45rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiStrong {
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .kpi:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.more {
+  align-self: flex-start;
+  color: var(--color-accent-strong);
+  font-weight: 700;
+}
+
+.slideLink {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Catalogue de son niveau : bande qui se fait glisser au doigt. */
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.strip {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-1) var(--space-4) var(--space-4);
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.stripItem {
+  flex: 0 0 172px;
+  scroll-snap-align: start;
+}
+
+@media (width >= 720px) {
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stripItem {
+    flex-basis: 200px;
+  }
+}
+
+@media (width >= 1000px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: start;
+  }
 }
