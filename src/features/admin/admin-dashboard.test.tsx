@@ -52,6 +52,10 @@ const TOP = {
   sellers: [
     { id: 's1', name: 'Démo Vendeur', orders: 3, sales_xof: 118_000, commissions_xof: 24_000 },
   ],
+  categories: [
+    { name: 'Téléphones & Accessoires', sales_xof: 100_000 },
+    { name: 'Autres', sales_xof: 18_000 },
+  ],
 };
 
 function renderDashboard() {
@@ -77,8 +81,8 @@ describe('Tableau de bord admin', () => {
   it('« À faire » ne montre que les files qui ont du travail, avec un lien', async () => {
     renderDashboard();
     const todo = await screen.findByRole('region', { name: 'À faire' });
-    expect(within(todo).getByText('3 tâches en attente')).toBeVisible();
-    expect(within(todo).getByRole('link', { name: /3\s*Commandes à confirmer/ })).toHaveAttribute(
+    expect(within(todo).getByText('3 tâches')).toBeVisible();
+    expect(within(todo).getByRole('link', { name: /Commandes à confirmer\s*3/ })).toHaveAttribute(
       'href',
       '/admin/commandes?etape=new',
     );
@@ -102,14 +106,14 @@ describe('Tableau de bord admin', () => {
     const pipeline = await screen.findByRole('region', { name: 'Commandes en cours' });
     expect(within(pipeline).getByRole('link', { name: /En livraison\s*4/ })).toBeVisible();
     const products = await screen.findByRole('region', {
-      name: 'Produits les plus vendus ce mois-ci',
+      name: 'Produits les plus vendus',
     });
     expect(await within(products).findByRole('link', { name: 'Montre connectée' })).toHaveAttribute(
       'href',
       '/admin/produits/p1',
     );
-    const sellers = screen.getByRole('region', { name: 'Meilleurs vendeurs ce mois-ci' });
-    expect(within(sellers).getByRole('link', { name: 'Démo Vendeur' })).toHaveAttribute(
+    const sellers = screen.getByRole('region', { name: 'Meilleurs vendeurs' });
+    expect(within(sellers).getByRole('link', { name: /^Démo Vendeur/ })).toHaveAttribute(
       'href',
       '/admin/vendeurs/s1',
     );
@@ -122,5 +126,12 @@ describe('Tableau de bord admin', () => {
       'aria-pressed',
       'false',
     );
+  });
+
+  it('montre les ventes par catégorie avec leur part', async () => {
+    renderDashboard();
+    const donut = await screen.findByRole('region', { name: 'Ventes par catégorie' });
+    expect(await within(donut).findByText('Téléphones & Accessoires')).toBeVisible();
+    expect(within(donut).getByText('85 %')).toBeVisible();
   });
 });

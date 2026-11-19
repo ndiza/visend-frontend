@@ -122,12 +122,17 @@ describe('A1 Accueil admin', () => {
           cash_overdue: 1,
           payments_pending: 1,
           refused_returns_pending: 1,
+          commissions_due: 0,
+          commissions_due_xof: 0,
+          awaiting_seller_overdue: 0,
         },
       },
     });
 
-    expect(await screen.findByText('Remise d’espèces en retard de plus de 24 h')).toBeVisible();
-    expect(screen.getByRole('link', { name: /3\s*Commandes à confirmer/ })).toHaveAttribute(
+    expect(
+      await screen.findByRole('link', { name: /remise d’espèces en retard de plus de 24 h/ }),
+    ).toHaveAttribute('href', '/admin/livraisons');
+    expect(screen.getByRole('link', { name: /Commandes à confirmer\s*3/ })).toHaveAttribute(
       'href',
       '/admin/commandes?etape=new',
     );
@@ -194,14 +199,12 @@ describe('A1 Accueil admin', () => {
       },
     });
 
-    expect(await screen.findByText(/Vendeur à relancer/)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'VS-ABCDEF · Moussa Ba' })).toHaveAttribute(
-      'href',
-      '/admin/commandes/o9',
-    );
+    expect(
+      await screen.findByRole('link', { name: /Relancer Démo Vendeur : VS-ABCDEF/ }),
+    ).toHaveAttribute('href', '/admin/commandes/o9');
     expect(screen.getByText('Rupture')).toBeVisible();
-    expect(text()).toContain('25 % (1 sur 4)');
-    expect(text()).toContain('Awa Diop · niveau 2');
+    expect(text()).toContain('25 %1 sur 4');
+    expect(text()).toContain('Awa DiopNiveau 2');
     expect(text()).toContain(xof(13_000));
     // 3 montants séparés, sans total ; jamais de marge fausse.
     expect(text()).toContain(`Ventes de produits payées${xof(120_000)}`);
@@ -211,7 +214,7 @@ describe('A1 Accueil admin', () => {
     expect(screen.getAllByText('Prix d’achat manquant').length).toBeGreaterThan(0);
     expect(text()).toContain('Prix d’achat à saisir : Montre.');
     expect(text()).not.toContain(xof(120_000 + 29_800 + 5_000));
-    expect(text()).toContain('Stock bas (au plus 5)');
+    expect(text()).toContain('Seuil : 5');
     expect(text()).toContain(`Frais de retour payés par VISEND${xof(5_000)}`);
     expect(text()).toContain(`Retenues récupérées sur les vendeurs${xof(3_000)}`);
   });

@@ -1,6 +1,17 @@
-/* Tableau de bord admin (DEC-115) : modèle des consoles e-commerce, en verre (DEC-112). */
+/*
+ * Tableau de bord admin (DEC-115), organisé comme les consoles de gestion : cartes de
+ * chiffres colorées, grille sur toute la largeur, tableaux et barres. Effet verre (DEC-112).
+ */
 .page {
-  gap: var(--space-5);
+  gap: var(--space-4);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
 .phoneOnly {
@@ -24,99 +35,58 @@
   white-space: nowrap;
 }
 
-.sectionHead {
+/* ---------- Alertes ---------- */
+.alerts {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--space-2);
 }
 
-.sectionHead h2,
-.cardTitle {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-}
-
-/* ---------- À faire ---------- */
-.todo {
+.alert {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.todoList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: var(--space-3);
-}
-
-.todoItem {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: var(--space-3);
-  min-height: 64px;
-  padding: var(--space-3) var(--space-6) var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-green);
-  box-shadow: var(--glass-glow);
-  color: var(--color-text-primary);
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-status-danger-bg);
+  color: var(--color-status-danger-fg);
+  font-weight: 600;
   text-decoration: none;
-  transition: transform 0.2s ease;
 }
 
-.todoItem strong {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  min-width: 40px;
-  height: 40px;
-  padding: 0 8px;
-  border-radius: 12px;
-  background: var(--accent-gradient);
-  color: #fff;
-  font-size: 18px;
+/* ---------- Couleurs des cartes ---------- */
+.green {
+  --tone: #0b8a5c;
+  --tone-soft: rgb(11 138 92 / 12%);
 }
 
-.todoItem span {
-  font-weight: 700;
+.blue {
+  --tone: #2563eb;
+  --tone-soft: rgb(37 99 235 / 12%);
 }
 
-.todoItem small {
-  color: var(--color-text-secondary);
+.violet {
+  --tone: #7c3aed;
+  --tone-soft: rgb(124 58 237 / 12%);
 }
 
-.go {
-  position: absolute;
-  right: var(--space-4);
-  top: 50%;
-  translate: 0 -50%;
-  color: var(--color-accent-strong);
+.amber {
+  --tone: #b45309;
+  --tone-soft: rgb(245 158 11 / 16%);
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .todoItem:hover {
-    transform: translateY(-2px);
-  }
+.teal {
+  --tone: #0f766e;
+  --tone-soft: rgb(20 184 166 / 14%);
 }
 
-.todoItem:focus-visible,
-.manageLink:focus-visible,
-.bars a:focus-visible,
-.rankName:focus-visible,
-.metric button:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
+.rose {
+  --tone: #be123c;
+  --tone-soft: rgb(225 29 72 / 10%);
 }
 
-/* ---------- Chiffres du mois ---------- */
+/* ---------- Chiffres clés ---------- */
 .kpis {
   list-style: none;
   margin: 0;
@@ -127,51 +97,91 @@
 }
 
 .kpi {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-height: 132px;
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
+  background: linear-gradient(135deg, var(--tone-soft), transparent 70%), var(--glass-bg);
   box-shadow: var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
+  /* Bandeau de couleur à gauche, comme les cartes des consoles de gestion. */
+  border-left: 4px solid var(--tone);
 }
 
-.kpi span {
+.kpiLink {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.kpiHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
   color: var(--color-text-secondary);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.kpiIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--tone);
+  color: #fff;
 }
 
 .kpi strong {
-  font-size: 1.4rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .kpi small {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 12px;
+  font-weight: 600;
 }
 
-.kpiStrong {
-  background: var(--glass-green);
-  box-shadow: var(--glass-glow);
+.spark {
+  width: 100%;
+  height: 30px;
+  margin-top: auto;
 }
 
-/* ---------- Graphique + commandes en cours ---------- */
-.grid,
-.duo {
+.spark polyline {
+  stroke: var(--tone);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+
+/* ---------- Panneaux ---------- */
+.rowWide,
+.row3 {
   display: grid;
   gap: var(--space-4);
+  align-items: stretch;
 }
 
-.card {
+.panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  min-width: 0;
   padding: var(--space-5) var(--space-4);
   border-radius: var(--radius-xl);
   border: 1px solid var(--glass-border);
@@ -180,6 +190,91 @@
   backdrop-filter: var(--glass-blur);
 }
 
+.panel.rose {
+  background: linear-gradient(180deg, var(--tone-soft), transparent 60%), var(--glass-bg);
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.panelHead h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.panelHead span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.allGood {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+/* ---------- À faire ---------- */
+.todoList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.todoItem {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 55%);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.todoItem:hover {
+  background: var(--glass-green);
+}
+
+.todoIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.todoLabel {
+  font-weight: 600;
+}
+
+.todoItem strong {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent-gradient);
+  color: #fff;
+}
+
+/* ---------- Barres ---------- */
 .metric {
   display: inline-flex;
   padding: 4px;
@@ -207,8 +302,7 @@
   color: #fff;
 }
 
-.bars,
-.ranking {
+.bars {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -229,14 +323,20 @@
 .barLabel {
   display: flex;
   justify-content: space-between;
+  gap: var(--space-2);
   font-size: 14px;
   font-weight: 600;
+}
+
+.barNote {
+  color: var(--color-text-muted);
+  font-size: 12px;
 }
 
 .bar {
   display: block;
   width: 100%;
-  height: 8px;
+  height: 10px;
 }
 
 .barTrack {
@@ -247,37 +347,141 @@
   fill: var(--color-accent);
 }
 
-.ranking li {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+/* ---------- Tableaux ---------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
 }
 
-.rankName {
+.table th {
+  padding: 0 0 var(--space-2);
+  border-bottom: 1px solid rgb(17 19 17 / 10%);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.table td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid rgb(17 19 17 / 6%);
+  vertical-align: middle;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table th:last-child,
+.table td:last-child {
+  text-align: right;
+}
+
+.table a {
   color: var(--color-text-primary);
   font-weight: 700;
 }
 
-.rankValue {
-  color: var(--color-text-secondary);
-  font-size: 13px;
+.statusLow,
+.statusCritical {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.statusLow {
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning-fg);
+}
+
+.statusCritical {
+  background: var(--color-status-danger-bg);
+  color: var(--color-status-danger-fg);
+}
+
+.pills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pills li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 60%);
+  font-size: 14px;
+}
+
+/* ---------- Anneau par catégorie ---------- */
+.donut {
+  display: grid;
+  grid-template-columns: minmax(120px, 170px) 1fr;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.donut > svg {
+  width: 100%;
+  height: auto;
+  transform: rotate(0deg);
+}
+
+.donutTrack {
+  stroke: rgb(17 19 17 / 6%);
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  font-size: 14px;
+}
+
+.legend small {
+  grid-column: 2 / -1;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.todoItem:focus-visible,
+.manageLink:focus-visible,
+.bars a:focus-visible,
+.kpiLink:focus-visible,
+.table a:focus-visible,
+.alert:focus-visible,
+.metric button:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 @media (width >= 720px) {
   .kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .duo {
+  .row3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-}
-
-@media (width >= 1100px) {
-  .grid {
-    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
-    align-items: start;
   }
 }
 
@@ -285,5 +489,19 @@
 @media (width >= 900px) {
   .phoneOnly {
     display: none;
+  }
+}
+
+@media (width >= 1200px) {
+  .kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .rowWide {
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  }
+
+  .row3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

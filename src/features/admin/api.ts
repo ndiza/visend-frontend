@@ -428,5 +428,7 @@ export interface AdminTop {
     sales_xof: number;
     commissions_xof: number;
   }[];
+  /** Ventes de produits payées du mois par catégorie (« Autres » sans catégorie). */
+  categories: { name: string; sales_xof: number }[];
 }
 export const fetchAdminTop = () => apiFetch<AdminTop>('/admin/stats/top');

@@ -227,28 +227,31 @@ export function TimelineChart({
         </div>
       )}
 
-      <table className={styles.visuallyHidden}>
-        <caption>
-          {title} {range}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Période</th>
-            <th scope="col">{valueLabel}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((p) => (
-            <tr key={p.start}>
-              <th scope="row">{periodLabel(p.start, scale)}</th>
-              <td>
-                {format(p.value)}
-                {p.detail ? ` (${p.detail})` : ''}
-              </td>
+      {/* Le tableau est enveloppé : un <caption> peut sortir du masquage d'un <table>. */}
+      <div className={styles.visuallyHidden}>
+        <table>
+          <caption>
+            {title} {range}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Période</th>
+              <th scope="col">{valueLabel}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((p) => (
+              <tr key={p.start}>
+                <th scope="row">{periodLabel(p.start, scale)}</th>
+                <td>
+                  {format(p.value)}
+                  {p.detail ? ` (${p.detail})` : ''}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

@@ -54,6 +54,11 @@
   padding: var(--space-4) var(--space-4) calc(88px + env(safe-area-inset-bottom, 0px));
 }
 
+/* Tableau de bord : toute la largeur disponible (jusqu'à un très grand écran). */
+.wide {
+  max-width: 1640px;
+}
+
 .state {
   display: flex;
   flex-direction: column;

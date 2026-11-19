@@ -126,7 +126,11 @@ export function AdminLayout() {
           </button>
         </div>
       </aside>
-      <main className={styles.main}>
+      <main
+        className={
+          pathname.replace(/\/+$/, '') === '/admin' ? `${styles.main} ${styles.wide}` : styles.main
+        }
+      >
         {ready && showBack && (
           <Link to="/admin" className={styles.back} aria-label="Retour à l’accueil">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
