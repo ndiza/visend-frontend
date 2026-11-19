@@ -74,6 +74,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   });
 
   if (response.status === 204) {
+    announceSuccess(method, path);
     return undefined as T;
   }
 
@@ -88,5 +89,15 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       error?.request_id ?? response.headers.get('X-Request-ID'),
     );
   }
+  announceSuccess(method, path);
   return body as T;
+}
+
+/**
+ * Une écriture réussie (POST, PATCH, PUT, DELETE) est annoncée à l'écran : la notification
+ * « c'est enregistré » (shared/ui/Toaster) traduit la route en message.
+ */
+function announceSuccess(method: string, path: string) {
+  if (SAFE_METHODS.has(method) || typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('visend:saved', { detail: { method, path } }));
 }

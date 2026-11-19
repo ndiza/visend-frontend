@@ -292,6 +292,13 @@ export function uploadMedia(id: string, kind: 'image' | 'video', file: File) {
 export const removeMedia = (url: string) =>
   apiFetch<AdminProduct>(url.replace('/api/v1', ''), { method: 'DELETE' });
 
+/** Déplace une photo ou vidéo : position 0 = photo principale (catalogue, page publique). */
+export const moveMedia = (url: string, position: number) =>
+  apiFetch<AdminProduct>(url.replace('/api/v1', ''), {
+    method: 'PATCH',
+    body: JSON.stringify({ position }),
+  });
+
 // --- Abonnements (SC-39, DEC-71)
 
 export interface Plan {

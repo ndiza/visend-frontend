@@ -580,3 +580,143 @@
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
+
+/* ---------- Galerie des photos et vidéos d'un produit ---------- */
+.gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-3);
+}
+
+.media {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: rgb(255 255 255 / 55%);
+  box-shadow: var(--glass-shadow);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.mediaMain {
+  border: 2px solid var(--color-accent);
+}
+
+.mediaFrame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: var(--color-brand-primary-subtle);
+}
+
+.mediaFrame img,
+.mediaFrame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mainBadge {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mediaInfo {
+  padding: 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mediaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mediaActions .textButton {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+/* Zone d'ajout : un grand bouton, l'envoi part dès le choix. */
+.addMedia {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4);
+  border: 2px dashed rgb(11 138 92 / 45%);
+  border-radius: var(--radius-lg);
+  background: rgb(227 244 236 / 45%);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.addMedia:hover {
+  background: var(--glass-green);
+}
+
+.addMedia:focus-within {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.addMedia span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.addMedia small {
+  color: var(--color-text-secondary);
+}
+
+.addMediaIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.textButton:focus-within {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .media:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px -22px rgb(17 19 17 / 40%);
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

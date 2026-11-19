@@ -4,15 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../../../shared/api/client';
 import { formatDayTime } from '../../../shared/lib/date';
 import { formatSize } from '../../../shared/lib/size';
-import {
-  Button,
-  Card,
-  Checkbox,
-  ChoiceGroup,
-  FileField,
-  Notice,
-  TextField,
-} from '../../../shared/ui';
+import { Button, Card, Checkbox, ChoiceGroup, Notice, TextField } from '../../../shared/ui';
 import {
   adjustStock,
   createProduct,
@@ -20,6 +12,7 @@ import {
   fetchCategories,
   fetchProductJournal,
   fetchStockMovements,
+  moveMedia,
   removeMedia,
   updateProduct,
   uploadMedia,
@@ -34,6 +27,7 @@ import type {
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
 import { Journal } from '../Journal';
+import { notify } from '../../../shared/ui/notify';
 
 type Form = {
   name: string;
@@ -131,10 +125,7 @@ export function ProductEditPage() {
         void navigate(`/admin/produits/${created.id}`, { replace: true });
       } else if (productId) {
         setProduct(await updateProduct(productId, body));
-        setNotice({
-          tone: 'success',
-          text: 'Produit enregistré. Les changements sont inscrits dans l’historique.',
-        });
+        setNotice(undefined); // la confirmation s'affiche en notification
         reloadSide();
       }
     } catch (err) {
@@ -369,67 +360,156 @@ function MediaCard({
   product: AdminProduct;
   onChange: (p: AdminProduct) => void;
 }) {
-  const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const firstImage = product.media.find((m) => m.kind === 'image');
 
-  async function upload() {
-    if (!file) {
-      setError('Choisissez une photo ou une vidéo.');
-      return;
-    }
-    setBusy(true);
+  const kindOf = (file: File) => (file.type.startsWith('video/') ? 'video' : 'image');
+  const fail = (err: unknown) =>
+    setError(err instanceof ApiError ? err.message : 'L’envoi n’a pas abouti.');
+
+  // Ajout : l'envoi part dès le choix des fichiers (plusieurs possibles).
+  async function add(files: FileList | null) {
+    if (!files?.length) return;
+    setBusy('add');
     setError(undefined);
     try {
-      onChange(
-        await uploadMedia(product.id, file.type.startsWith('video/') ? 'video' : 'image', file),
-      );
-      setFile(null);
+      let latest = product;
+      for (const file of Array.from(files)) {
+        latest = await uploadMedia(product.id, kindOf(file), file);
+      }
+      onChange(latest);
+      if (files.length > 1) notify(`${files.length} photos ou vidéos ajoutées.`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'L’envoi n’a pas abouti.');
+      fail(err);
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  }
+
+  // Remplacer : le nouveau fichier prend la place de l'ancien, puis l'ancien est retiré.
+  async function replace(index: number, oldUrl: string, file: File | undefined) {
+    if (!file) return;
+    setBusy(oldUrl);
+    setError(undefined);
+    try {
+      const before = new Set(product.media.map((m) => m.id));
+      const added = await uploadMedia(product.id, kindOf(file), file);
+      const fresh = added.media.find((m) => !before.has(m.id));
+      if (fresh) await moveMedia(fresh.url, index);
+      onChange(await removeMedia(oldUrl));
+      notify(file.type.startsWith('video/') ? 'Vidéo remplacée.' : 'Photo remplacée.');
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function makeMain(url: string) {
+    setBusy(url);
+    setError(undefined);
+    try {
+      onChange(await moveMedia(url, 0));
+      notify('Photo principale changée : elle s’affiche sur la carte et la page publique.');
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(null);
     }
   }
 
   return (
     <Card>
       <h2 className={styles.cardTitle}>Photos et vidéos</h2>
-      <ul className={styles.rows}>
-        {product.media.map((m, i) => (
-          <li key={m.id} className={styles.row}>
-            <span className={styles.rowTop}>
-              {m.kind === 'image' ? (
-                <img src={m.url} alt="" width={56} height={56} />
-              ) : (
-                <strong>Vidéo</strong>
-              )}
-              <span className={styles.rowMeta}>
-                {m.kind === 'image' ? 'Photo' : 'Vidéo'} {i + 1}
-                {m.size_bytes !== null && ` · ${formatSize(m.size_bytes)}`}
-              </span>
-            </span>
-            <ConfirmAction
-              label="Retirer"
-              variant="secondary"
-              question={<p>Retirer ce média du produit ?</p>}
-              confirmLabel="Oui, retirer"
-              onConfirm={async () => onChange(await removeMedia(m.url))}
-            />
-          </li>
-        ))}
-      </ul>
-      <FileField
-        label="Ajouter un média"
-        hint="Photo JPG, PNG ou WebP (10 Mo max.) ou vidéo MP4 (100 Mo max.)"
-        accept="image/jpeg,image/png,image/webp,video/mp4"
-        file={file}
-        error={error}
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-      />
-      <Button variant="secondary" aria-busy={busy} onClick={() => void upload()}>
-        {busy ? 'Envoi…' : 'Envoyer'}
-      </Button>
+      <p className={styles.muted}>
+        La <strong>photo principale</strong> s’affiche sur la carte du catalogue et sur la page
+        publique.
+      </p>
+      {error && <Notice tone="danger" title={error} />}
+      {product.media.length === 0 ? (
+        <p className={styles.muted}>Aucune photo ni vidéo pour l’instant.</p>
+      ) : (
+        <ul className={styles.gallery}>
+          {product.media.map((m, i) => {
+            const isMain = m.id === firstImage?.id;
+            return (
+              <li
+                key={m.id}
+                className={isMain ? `${styles.media} ${styles.mediaMain}` : styles.media}
+              >
+                <span className={styles.mediaFrame}>
+                  {m.kind === 'image' ? (
+                    <img src={m.url} alt={`Photo ${i + 1} de ${product.name}`} loading="lazy" />
+                  ) : (
+                    <video src={m.url} controls muted preload="metadata">
+                      <track kind="captions" />
+                    </video>
+                  )}
+                  {isMain && <span className={styles.mainBadge}>Photo principale</span>}
+                </span>
+                <span className={styles.mediaInfo}>
+                  {m.kind === 'image' ? 'Photo' : 'Vidéo'} {i + 1}
+                  {m.size_bytes !== null && ` · ${formatSize(m.size_bytes)}`}
+                </span>
+                <span className={styles.mediaActions}>
+                  {m.kind === 'image' && !isMain && (
+                    <button
+                      type="button"
+                      className={styles.textButton}
+                      disabled={busy !== null}
+                      onClick={() => void makeMain(m.url)}
+                    >
+                      Mettre en principale
+                    </button>
+                  )}
+                  <label className={styles.textButton}>
+                    {busy === m.url ? 'Envoi…' : 'Remplacer'}
+                    <input
+                      type="file"
+                      className={styles.visuallyHidden}
+                      accept={m.kind === 'image' ? 'image/jpeg,image/png,image/webp' : 'video/mp4'}
+                      disabled={busy !== null}
+                      aria-label={`Remplacer ${m.kind === 'image' ? 'la photo' : 'la vidéo'} ${i + 1}`}
+                      onChange={(e) => {
+                        void replace(i, m.url, e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  <ConfirmAction
+                    label="Retirer"
+                    variant="secondary"
+                    question={<p>Retirer ce média du produit ?</p>}
+                    confirmLabel="Oui, retirer"
+                    onConfirm={async () => onChange(await removeMedia(m.url))}
+                  />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <label className={styles.addMedia}>
+        <span className={styles.addMediaIcon} aria-hidden="true">
+          +
+        </span>
+        <span>
+          <strong>{busy === 'add' ? 'Envoi en cours…' : 'Ajouter des photos ou vidéos'}</strong>
+          <small>Photo JPG, PNG ou WebP (10 Mo max.) · vidéo MP4 (100 Mo max.)</small>
+        </span>
+        <input
+          type="file"
+          multiple
+          className={styles.visuallyHidden}
+          accept="image/jpeg,image/png,image/webp,video/mp4"
+          disabled={busy !== null}
+          onChange={(e) => {
+            void add(e.target.files);
+            e.target.value = '';
+          }}
+        />
+      </label>
     </Card>
   );
 }

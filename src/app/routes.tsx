@@ -38,6 +38,7 @@ import { OrderDetailPage } from '../features/orders/OrderDetailPage';
 import { OrdersPage } from '../features/orders/OrdersPage';
 import { AccountPage } from '../features/seller/AccountPage';
 import { AdminLayout } from '../layouts/AdminLayout';
+import { Toaster } from '../shared/ui/Toaster';
 import { SellerLayout } from '../layouts/SellerLayout';
 
 /**
@@ -47,52 +48,55 @@ import { SellerLayout } from '../layouts/SellerLayout';
  */
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<PublicHomePage />} />
-        <Route path="/comment-ca-marche" element={<HowItWorksPage />} />
-        <Route path="/tarifs" element={<PricingPage />} />
-        <Route path="/a-propos" element={<AboutPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/mentions-legales" element={<LegalPage kind="mentions" />} />
-        <Route path="/confidentialite" element={<LegalPage kind="confidentialite" />} />
-      </Route>
-      <Route path="/inscription" element={<SignupPage />} />
-      <Route path="/connexion" element={<LoginPage />} />
-      <Route path="/verification-telephone" element={<PhoneVerificationPage />} />
-      <Route path="/verification-compte" element={<VerificationDocumentsPage />} />
-      <Route path="/conditions" element={<TermsPage />} />
-      <Route path="/app" element={<SellerLayout />}>
-        <Route index element={<HomePage />} />
-        <Route path="catalogue" element={<CatalogPage />} />
-        <Route path="catalogue/:productId" element={<ProductPage />} />
-        <Route path="commandes/nouvelle" element={<NewOrderPage />} />
-        <Route path="commandes" element={<OrdersPage />} />
-        <Route path="commandes/:orderId" element={<OrderDetailPage />} />
-        <Route path="commissions" element={<MyCommissionsPage />} />
-        <Route path="compte" element={<AccountPage />} />
-      </Route>
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<AdminHomePage />} />
-        <Route path="vendeurs" element={<SellersPage />} />
-        <Route path="vendeurs/:sellerId" element={<SellerDetailPage />} />
-        <Route path="commandes" element={<AdminOrdersPage />} />
-        <Route path="commandes/:orderId" element={<AdminOrderPage />} />
-        <Route path="commandes/:orderId/etiquette" element={<LabelPage />} />
-        <Route path="livraisons" element={<DeliveriesPage />} />
-        <Route path="livraisons/hors-dakar" element={<OutsideListPage />} />
-        <Route path="livraisons/hors-dakar/:orderId" element={<OutsideDeliveryPage />} />
-        <Route path="livraisons/:orderId" element={<DakarDeliveryPage />} />
-        <Route path="commissions" element={<AdminCommissionsPage />} />
-        <Route path="produits" element={<ProductsPage />} />
-        <Route path="produits/nouveau" element={<ProductEditPage />} />
-        <Route path="produits/:productId" element={<ProductEditPage />} />
-        <Route path="abonnements" element={<SubscriptionsPage />} />
-        <Route path="villes" element={<CitiesPage />} />
-        <Route path="journal" element={<JournalPage />} />
-        <Route path="reglages" element={<SettingsPage />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/connexion" replace />} />
-    </Routes>
+    <>
+      <Toaster />
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<PublicHomePage />} />
+          <Route path="/comment-ca-marche" element={<HowItWorksPage />} />
+          <Route path="/tarifs" element={<PricingPage />} />
+          <Route path="/a-propos" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/mentions-legales" element={<LegalPage kind="mentions" />} />
+          <Route path="/confidentialite" element={<LegalPage kind="confidentialite" />} />
+        </Route>
+        <Route path="/inscription" element={<SignupPage />} />
+        <Route path="/connexion" element={<LoginPage />} />
+        <Route path="/verification-telephone" element={<PhoneVerificationPage />} />
+        <Route path="/verification-compte" element={<VerificationDocumentsPage />} />
+        <Route path="/conditions" element={<TermsPage />} />
+        <Route path="/app" element={<SellerLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="catalogue" element={<CatalogPage />} />
+          <Route path="catalogue/:productId" element={<ProductPage />} />
+          <Route path="commandes/nouvelle" element={<NewOrderPage />} />
+          <Route path="commandes" element={<OrdersPage />} />
+          <Route path="commandes/:orderId" element={<OrderDetailPage />} />
+          <Route path="commissions" element={<MyCommissionsPage />} />
+          <Route path="compte" element={<AccountPage />} />
+        </Route>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminHomePage />} />
+          <Route path="vendeurs" element={<SellersPage />} />
+          <Route path="vendeurs/:sellerId" element={<SellerDetailPage />} />
+          <Route path="commandes" element={<AdminOrdersPage />} />
+          <Route path="commandes/:orderId" element={<AdminOrderPage />} />
+          <Route path="commandes/:orderId/etiquette" element={<LabelPage />} />
+          <Route path="livraisons" element={<DeliveriesPage />} />
+          <Route path="livraisons/hors-dakar" element={<OutsideListPage />} />
+          <Route path="livraisons/hors-dakar/:orderId" element={<OutsideDeliveryPage />} />
+          <Route path="livraisons/:orderId" element={<DakarDeliveryPage />} />
+          <Route path="commissions" element={<AdminCommissionsPage />} />
+          <Route path="produits" element={<ProductsPage />} />
+          <Route path="produits/nouveau" element={<ProductEditPage />} />
+          <Route path="produits/:productId" element={<ProductEditPage />} />
+          <Route path="abonnements" element={<SubscriptionsPage />} />
+          <Route path="villes" element={<CitiesPage />} />
+          <Route path="journal" element={<JournalPage />} />
+          <Route path="reglages" element={<SettingsPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/connexion" replace />} />
+      </Routes>
+    </>
   );
 }
