@@ -38,6 +38,14 @@ export function ProductCard({ product, canOrder }: Props) {
             </span>
           )}
           {!product.is_available && <span className={styles.soldOut}>Indisponible</span>}
+          {product.media.some((m) => m.kind === 'video') && (
+            <span className={styles.videoBadge}>
+              <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5v14l12-7z" fill="currentColor" />
+              </svg>
+              Vidéo
+            </span>
+          )}
         </div>
         <h2 className={styles.name}>{product.name}</h2>
         <p className={styles.price}>{formatXof(product.price_xof)}</p>
@@ -53,17 +61,10 @@ export function ProductCard({ product, canOrder }: Props) {
           type="button"
           className={styles.sell}
           disabled={!sellable}
-          aria-label={`Vendre ce produit : ${product.name}`}
+          aria-label={`Commander : ${product.name}`}
           onClick={() => void navigate(`/app/commandes/nouvelle?produit=${product.id}`)}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 5v14M5 12h14"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-          </svg>
+          Commander
         </button>
       </div>
     </article>

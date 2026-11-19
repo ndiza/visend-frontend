@@ -99,7 +99,12 @@ export function sellerSpace(
         ],
       },
     },
-    'GET /seller/products?available=true': {
+    'GET /seller/catalog/sections': { status: 200, body: [] },
+    'GET /seller/commissions': {
+      status: 200,
+      body: { count: 0, next: null, previous: null, results: [] },
+    },
+    'GET /seller/payouts': {
       status: 200,
       body: { count: 0, next: null, previous: null, results: [] },
     },

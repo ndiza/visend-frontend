@@ -160,8 +160,12 @@
     margin-top: auto;
   }
 
+  /* Le contenu se centre dans l'espace à droite du menu, quelle que soit la largeur. */
+  .shell {
+    padding-left: 232px;
+  }
+
   .main {
-    margin-left: 232px;
     padding: var(--space-6) var(--space-6) var(--space-7);
   }
 }
@@ -173,6 +177,7 @@
   }
 
   .shell {
+    padding-left: 0;
     background: #fff;
   }
 

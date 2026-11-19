@@ -80,17 +80,13 @@ describe('SC-12 Catalogue', () => {
 
     expect(screen.getByText('Indisponible')).toBeVisible();
     expect(screen.getByText('Rupture de stock')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Vendre ce produit : Sac en cuir' })).toBeDisabled();
-    expect(
-      screen.getByRole('button', { name: 'Vendre ce produit : Montre connectée' }),
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Commander : Sac en cuir' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Commander : Montre connectée' })).toBeEnabled();
   });
 
   it('« Vendre ce produit » ouvre une nouvelle commande avec ce produit', async () => {
     renderCatalog();
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Vendre ce produit : Montre connectée' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Commander : Montre connectée' }));
 
     expect(await screen.findByRole('heading', { name: 'Nouvelle commande' })).toBeVisible();
   });
@@ -170,7 +166,7 @@ describe('Quand le vendeur ne peut pas commander', () => {
 
     expect(await screen.findByText('Abonnement expiré : commandes bloquées')).toBeVisible();
     await screen.findByText('Montre connectée');
-    for (const button of screen.getAllByRole('button', { name: /^Vendre ce produit/ })) {
+    for (const button of screen.getAllByRole('button', { name: /^Commander/ })) {
       expect(button).toBeDisabled();
     }
     expect(screen.getByRole('link', { name: 'Renouveler' })).toBeVisible();
@@ -181,9 +177,7 @@ describe('Quand le vendeur ne peut pas commander', () => {
 
     expect(await screen.findByText('Compte en cours de vérification')).toBeVisible();
     await screen.findByText('Montre connectée');
-    expect(
-      screen.getByRole('button', { name: 'Vendre ce produit : Montre connectée' }),
-    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Commander : Montre connectée' })).toBeDisabled();
   });
 
   it('sans abonnement : pas de catalogue, invitation à choisir un niveau', async () => {

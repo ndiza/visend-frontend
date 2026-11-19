@@ -15,9 +15,12 @@ const TABS = [
   { to: '/app', label: 'Accueil', icon: 'home', end: true },
   { to: '/app/catalogue', label: 'Catalogue', icon: 'grid', end: false },
   { to: '/app/commandes', label: 'Commandes', icon: 'box', end: false },
-  { to: '/app/commissions', label: 'Commissions', icon: 'coins', end: false },
+  { to: '/app/commissions', label: 'Activité', icon: 'chart', end: false },
   { to: '/app/compte', label: 'Compte', icon: 'user', end: false },
 ] as const;
+
+/** Écrans en pleine largeur sur ordinateur (listes et tableaux) ; les formulaires restent étroits. */
+const WIDE = new Set(['/app', '/app/catalogue', '/app/commissions', '/app/commandes']);
 
 /** Où mène le bouton retour de la barre du haut, selon l'écran. Aucun retour sur l'Accueil. */
 function backFor(pathname: string): { to: string; label: string } | null {
@@ -132,7 +135,7 @@ export function SellerLayout() {
       </header>
       <main
         className={
-          pathname.replace(/\/+$/, '') === '/app' ? `${styles.main} ${styles.wide}` : styles.main
+          WIDE.has(pathname.replace(/\/+$/, '')) ? `${styles.main} ${styles.wide}` : styles.main
         }
       >
         {session ? (
@@ -164,8 +167,7 @@ function TabIcon({ name }: { name: (typeof TABS)[number]['icon'] }) {
     home: 'M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z',
     grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     box: 'M4 7.5 12 4l8 3.5v9L12 20l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v9',
-    coins:
-      'M12 4c4.4 0 8 1.6 8 3.5S16.4 11 12 11 4 9.4 4 7.5 7.6 4 12 4ZM4 7.5v4.5c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5V7.5M4 12v4.5C4 18.4 7.6 20 12 20s8-1.6 8-3.5V12',
+    chart: 'M4 20V5m0 15h16M8 16v-5m4 5V8m4 8v-3m4 3v-9',
     user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20a7.5 7.5 0 0 1 15 0',
   };
   return (

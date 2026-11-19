@@ -9,9 +9,16 @@ export interface ProductMedia {
   size_bytes: number | null;
 }
 
+export interface Category {
+  id: string;
+  name: string;
+}
+
 export interface Product {
   id: string;
   name: string;
+  /** null : rangé dans « Autres ». */
+  category?: Category | null;
   description: string;
   price_xof: number;
   commission_xof: number;
@@ -27,10 +34,17 @@ export interface Page<T> {
   results: T[];
 }
 
-export function fetchProducts(params: { search?: string; available?: boolean; page?: number }) {
+export function fetchProducts(params: {
+  search?: string;
+  available?: boolean;
+  page?: number;
+  /** Identifiant de catégorie, ou « none » pour « Autres ». */
+  category?: string | undefined;
+}) {
   const query = new URLSearchParams();
   if (params.search) query.set('search', params.search);
   if (params.available) query.set('available', 'true');
+  if (params.category) query.set('category', params.category);
   if (params.page && params.page > 1) query.set('page', String(params.page));
   const qs = query.toString();
   return apiFetch<Page<Product>>(`/seller/products${qs ? `?${qs}` : ''}`);
@@ -44,3 +58,16 @@ export function coverUrl(product: Product): string | null {
 
 /** 404 si le produit n'est pas visible pour ce vendeur (autre niveau) : même réponse qu'inexistant. */
 export const fetchProduct = (id: string) => apiFetch<Product>(`/seller/products/${id}`);
+
+/** Rayon de l'accueil vendeur : une catégorie (ou « Autres ») et ses premiers produits. */
+export interface CatalogSection {
+  category: Category | null;
+  count: number;
+  products: Product[];
+}
+
+/** Produits du niveau du vendeur rangés par catégorie (filtrés par le serveur, DEC-21). */
+export const fetchCatalogSections = () => apiFetch<CatalogSection[]>('/seller/catalog/sections');
+
+/** Nom affiché d'un rayon. */
+export const sectionName = (category: Category | null | undefined) => category?.name ?? 'Autres';

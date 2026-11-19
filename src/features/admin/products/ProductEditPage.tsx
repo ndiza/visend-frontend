@@ -17,13 +17,20 @@ import {
   adjustStock,
   createProduct,
   fetchAdminProduct,
+  fetchCategories,
   fetchProductJournal,
   fetchStockMovements,
   removeMedia,
   updateProduct,
   uploadMedia,
 } from '../api';
-import type { AdminProduct, JournalEntry, ProductInput, StockMovementRow } from '../api';
+import type {
+  AdminCategory,
+  AdminProduct,
+  JournalEntry,
+  ProductInput,
+  StockMovementRow,
+} from '../api';
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
 import { Journal } from '../Journal';
@@ -36,6 +43,8 @@ type Form = {
   purchase: string;
   status: AdminProduct['status'];
   preview: boolean;
+  /** Identifiant de catégorie ; chaîne vide = « Autres ». */
+  category: string;
 };
 const toInt = (v: string) => Number(v.replace(/\D/g, ''));
 
@@ -53,7 +62,9 @@ export function ProductEditPage() {
     purchase: '',
     status: 'draft',
     preview: false,
+    category: '',
   });
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string }>();
   const [movements, setMovements] = useState<StockMovementRow[] | null>(null);
@@ -70,6 +81,12 @@ export function ProductEditPage() {
   }, [productId]);
 
   useEffect(() => {
+    fetchCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
+  }, []);
+
+  useEffect(() => {
     if (!productId) return;
     fetchAdminProduct(productId)
       .then((p) => {
@@ -82,6 +99,7 @@ export function ProductEditPage() {
           purchase: p.purchase_price_xof === null ? '' : String(p.purchase_price_xof),
           status: p.status,
           preview: p.in_public_preview,
+          category: p.category ?? '',
         });
       })
       .catch(() => setNotice({ tone: 'danger', text: 'Produit introuvable.' }));
@@ -105,6 +123,7 @@ export function ProductEditPage() {
       purchase_price_xof: toInt(form.purchase), // obligatoire (vérifié aussi par le serveur)
       status: form.status,
       in_public_preview: form.preview,
+      category: form.category || null,
     };
     try {
       if (isNew) {
@@ -126,7 +145,7 @@ export function ProductEditPage() {
     }
   }
 
-  const field = (key: Exclude<keyof Form, 'status' | 'preview'>) => ({
+  const field = (key: Exclude<keyof Form, 'status' | 'preview' | 'category'>) => ({
     value: form[key],
     error: errors[key],
     onChange: (e: { target: { value: string } }) =>
@@ -175,6 +194,20 @@ export function ProductEditPage() {
               hint="Obligatoire. Visible par l’admin seulement, sert au calcul de la marge."
               {...field('purchase')}
             />
+            <label className={styles.selectField}>
+              <span>Catégorie</span>
+              <select
+                value={form.category}
+                onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+              >
+                <option value="">Autres (sans catégorie)</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
             <ChoiceGroup
               legend="Statut"
               name="status"

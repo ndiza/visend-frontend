@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { formatXof } from '../../../shared/lib/money';
-import { fetchAdminProducts } from '../api';
-import type { AdminProduct } from '../api';
+import { fetchAdminProducts, fetchCategories } from '../api';
+import type { AdminCategory, AdminProduct } from '../api';
 import styles from '../Admin.module.css';
+import { CategoriesPanel } from './CategoriesPanel';
 
 const PRODUCT_STATUS: Record<AdminProduct['status'], [string, string | undefined]> = {
   draft: ['Brouillon', undefined],
@@ -19,6 +20,18 @@ export function ProductsPage() {
   const [search, setSearch] = useState('');
   const [products, setProducts] = useState<AdminProduct[] | null>(null);
   const request = useRef(0);
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
+  const [reload, setReload] = useState(0);
+
+  const loadCategories = useCallback(() => {
+    fetchCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
+  }, []);
+
+  useEffect(loadCategories, [loadCategories]);
+  const categoryName = (id: string | null | undefined) =>
+    categories.find((c) => c.id === id)?.name ?? 'Autres';
 
   useEffect(() => {
     const t = setTimeout(() => setSearch(query.trim()), 300);
@@ -34,7 +47,7 @@ export function ProductsPage() {
       .catch(() => {
         if (id === request.current) setProducts([]);
       });
-  }, [status, search]);
+  }, [status, search, reload]);
 
   return (
     <div className={styles.page}>
@@ -65,6 +78,13 @@ export function ProductsPage() {
           <option value="archived">Archivés</option>
         </select>
       </div>
+      <CategoriesPanel
+        categories={categories}
+        onChange={() => {
+          loadCategories();
+          setReload((n) => n + 1);
+        }}
+      />
       {products === null ? (
         <p className={styles.muted}>Chargement…</p>
       ) : products.length === 0 ? (
@@ -81,7 +101,8 @@ export function ProductsPage() {
                     <span className={`${styles.pill} ${tone ?? ''}`}>{label}</span>
                   </span>
                   <span className={styles.rowMeta}>
-                    {formatXof(p.price_xof)} · commission {formatXof(p.commission_xof)}
+                    {categoryName(p.category)} · {formatXof(p.price_xof)} · commission{' '}
+                    {formatXof(p.commission_xof)}
                   </span>
                   <span className={p.stock_available === 0 ? styles.late : styles.rowMeta}>
                     {p.stock_available} en stock

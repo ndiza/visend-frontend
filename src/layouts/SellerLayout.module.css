@@ -249,9 +249,14 @@
     color: var(--color-text-primary);
   }
 
-  .top,
-  .main {
-    margin-left: 232px;
+  /* Le contenu occupe l'espace à droite du menu et s'y centre, quelle que soit la largeur. */
+  .shell {
+    padding-left: 232px;
+  }
+
+  .topInner {
+    max-width: none;
+    padding: 0 var(--space-6);
   }
 
   .topLogo {
@@ -260,11 +265,12 @@
 
   /* Écrans de travail (formulaires, listes) : largeur de lecture ; l'Accueil prend la place. */
   .main {
-    max-width: 820px;
+    max-width: 880px;
+    margin: 0 auto;
     padding: var(--space-5) var(--space-6) var(--space-7);
   }
 
   .wide {
-    max-width: 1120px;
+    max-width: 1320px;
   }
 }

@@ -64,7 +64,8 @@
 }
 
 .signup {
-  display: inline-flex;
+  /* Téléphone : « S'inscrire » est déjà dans la barre fixe du bas, pas de doublon en haut. */
+  display: none;
   align-items: center;
   min-height: 44px;
   padding: 0 var(--space-4);
@@ -331,6 +332,10 @@
   .desktopNav {
     display: flex;
     gap: var(--space-1);
+  }
+
+  .signup {
+    display: inline-flex;
   }
 
   .login {

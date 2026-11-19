@@ -355,3 +355,126 @@
     align-items: start;
   }
 }
+
+/* ---------- Accueil par catégories (DEC-114) ---------- */
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Résumé toujours visible (DEC-82) : statut, niveau, échéance, argent à recevoir. */
+.summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-3);
+  min-height: 44px;
+  padding: 6px var(--space-4) 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.summary strong {
+  color: var(--color-text-primary);
+}
+
+.summary:focus-visible,
+.rayons a:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Raccourcis vers les rayons, défilables au doigt. */
+.rayons {
+  position: sticky;
+  top: 60px;
+  z-index: 5;
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4);
+  background: linear-gradient(to bottom, rgb(243 244 241 / 92%), rgb(243 244 241 / 60%));
+  backdrop-filter: var(--glass-blur);
+}
+
+.rayons::-webkit-scrollbar {
+  display: none;
+}
+
+.rayons a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rayons a:hover {
+  background: var(--glass-green);
+}
+
+.rayons a span {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgb(17 19 17 / 8%);
+  font-size: 12px;
+}
+
+/* Arrivée sous la barre collante quand on touche un raccourci. */
+.catalog {
+  scroll-margin-top: 120px;
+}
+
+@media (width >= 900px) {
+  .rayons {
+    margin: 0;
+    padding: var(--space-2) 0;
+    flex-wrap: wrap;
+    position: static;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .strip {
+    margin: 0;
+    padding: var(--space-1) 0 var(--space-4);
+  }
+}
+
+/* « Mon activité » : graphique à gauche, livraisons et commandes à droite sur grand écran. */
+.activityGrid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (width >= 1100px) {
+  .activityGrid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+    align-items: start;
+  }
+}

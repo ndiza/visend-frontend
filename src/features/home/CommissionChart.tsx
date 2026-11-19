@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { formatXof } from '../../shared/lib/money';
 import { fetchCommissionTimeline } from '../seller/api';
@@ -12,7 +12,6 @@ const SCALES: { value: TimelineScale; label: string; range: string }[] = [
   { value: 'year', label: 'Année', range: 'sur 5 ans' },
 ];
 
-const W = 640;
 const H = 220;
 const PAD = { top: 16, right: 12, bottom: 28, left: 12 };
 
@@ -52,6 +51,20 @@ export function CommissionChart() {
   // Identifiant sûr pour url(#…) : on retire les caractères spéciaux de useId.
   const gradient = `grad-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const titleId = useId();
+  // Le dessin suit la largeur réelle : les textes gardent leur taille sur tous les écrans.
+  const plotRef = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(640);
+
+  useEffect(() => {
+    const el = plotRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry?.contentRect.width ?? 640);
+      if (width > 0) setW(Math.max(280, width));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -128,7 +141,7 @@ export function CommissionChart() {
       {failed ? (
         <p className={styles.muted}>Le graphique n’est pas disponible pour le moment.</p>
       ) : (
-        <div className={styles.plot} onMouseLeave={() => setActive(null)}>
+        <div ref={plotRef} className={styles.plot} onMouseLeave={() => setActive(null)}>
           <svg viewBox={`0 0 ${W} ${H}`} className={styles.svg} aria-hidden="true">
             <defs>
               <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">

@@ -115,6 +115,7 @@ describe('Produits (admin)', () => {
       purchase_price_xof: 14_000,
       status: 'draft',
       in_public_preview: false,
+      category: null, // « Autres » par défaut
     });
   });
 

@@ -15,10 +15,12 @@ import {
   WALLETS,
 } from './api';
 import type { Commission, Payout } from './api';
+import { ActivityOverview } from './ActivityOverview';
 import styles from './Commissions.module.css';
 
 /**
- * SC-17 : mes commissions. Résumé (à recevoir, versé, prochain versement, restant dû),
+ * SC-17 devenu « Mon activité » (DEC-114) : chiffres clés et graphique en haut, puis
+ * mes commissions. Résumé (à recevoir, versé, prochain versement, restant dû),
  * détail par commande (par exemplaire gardé, DEC-45) et historique des versements.
  */
 export function MyCommissionsPage() {
@@ -44,7 +46,7 @@ export function MyCommissionsPage() {
   if (failed && !summary) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.title}>Mes commissions</h1>
+        <h1 className={styles.title}>Mon activité</h1>
         <div className={styles.state}>
           <p>Impossible de charger vos commissions.</p>
           <Button variant="secondary" onClick={load}>
@@ -57,7 +59,8 @@ export function MyCommissionsPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Mes commissions</h1>
+      <h1 className={styles.title}>Mon activité</h1>
+      <ActivityOverview />
       {!summary ? (
         <p className={styles.muted} role="status">
           Chargement…
@@ -85,6 +88,11 @@ export function MyCommissionsPage() {
                 </div>
               )}
             </dl>
+            {summary.outstanding_charges_xof > 0 && (
+              <p className={styles.note}>
+                Retenu sur vos prochaines commissions (colis refusés hors de Dakar).
+              </p>
+            )}
           </Card>
 
           <section className={styles.section} aria-labelledby="per-order">

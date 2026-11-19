@@ -230,6 +230,8 @@ export interface AdminProduct {
   commission_xof: number;
   purchase_price_xof: number | null;
   in_public_preview: boolean;
+  /** Identifiant de la catégorie, null = « Autres ». */
+  category: string | null;
   stock_available: number;
   status: 'draft' | 'published' | 'archived';
   created_at: string;
@@ -263,7 +265,7 @@ export type ProductInput = Pick<
   | 'purchase_price_xof'
   | 'in_public_preview'
   | 'status'
->;
+> & { category?: string | null };
 
 export const fetchAdminProducts = (params: { search?: string; status?: string }) =>
   apiFetch<Page<AdminProduct>>(`/admin/products${qs({ ...params, page_size: 100 })}`);
@@ -388,3 +390,22 @@ export interface SubscriptionRow {
 
 export const fetchSubscriptions = (state = '') =>
   apiFetch<SubscriptionRow[]>(`/admin/subscriptions${qs({ state })}`);
+
+/** Catégories du catalogue (DEC-114), gérées par l'admin. */
+export interface AdminCategory {
+  id: string;
+  name: string;
+  position: number;
+  product_count: number;
+}
+
+export const fetchCategories = () => apiFetch<AdminCategory[]>('/admin/categories');
+export const createCategory = (body: { name: string; position?: number }) =>
+  post<AdminCategory>('/admin/categories', body);
+export const updateCategory = (id: string, body: { name?: string; position?: number }) =>
+  apiFetch<AdminCategory>(`/admin/categories/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+export const deleteCategory = (id: string) =>
+  apiFetch<null>(`/admin/categories/${id}`, { method: 'DELETE' });

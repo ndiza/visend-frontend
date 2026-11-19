@@ -9,10 +9,10 @@ import { apiError, mockApi, seller, sellerSpace } from '../../test/api-mock';
 const ready = (overrides: Record<string, unknown> = {}) =>
   seller({ phone_verified: true, documents_submitted: true, status: 'approved', ...overrides });
 
-function renderHome(options: Parameters<typeof sellerSpace>[0] = {}, me = ready()) {
+function renderHome(options: Parameters<typeof sellerSpace>[0] = {}, me = ready(), path = '/app') {
   const calls = mockApi({ 'GET /auth/me': { status: 200, body: me }, ...sellerSpace(options) });
   render(
-    <MemoryRouter initialEntries={['/app']}>
+    <MemoryRouter initialEntries={[path]}>
       <AppRoutes />
     </MemoryRouter>,
   );
@@ -27,40 +27,52 @@ afterEach(() => {
 });
 
 describe('SC-11 Accueil vendeur', () => {
-  it('montre le niveau, l’échéance et l’argent, sans code interne', async () => {
+  it('montre le niveau, l’échéance et l’argent à recevoir, sans code interne', async () => {
     renderHome();
 
     expect(await screen.findByRole('heading', { name: 'Bonjour Awa' })).toBeVisible();
     expect(screen.getByText('Niveau 2')).toBeVisible();
     expect(screen.getByText('Actif')).toBeVisible();
     expect(await screen.findByText(/Échéance : 12 décembre 2026/)).toBeVisible();
-    expect(await screen.findByText('18 novembre')).toBeVisible();
-    expect(text()).toContain(formatXof(12_000).replace(/\s+/g, ' '));
-    expect(text()).toContain(formatXof(45_500).replace(/\s+/g, ' '));
-    expect(screen.queryByText('Montant restant dû')).toBeNull();
+    // Résumé cliquable vers « Mon activité » (la bannière peut aussi citer ce montant).
+    expect(
+      await screen.findByRole('link', { name: /Niveau 2.*À recevoir\s*12\s?000\sF/ }),
+    ).toHaveAttribute('href', '/app/commissions');
     expect(text()).not.toMatch(/\b(DEC|PD|SC|ADR)-\d+/);
   });
 
+  it('« Mon activité » montre l’argent : versé, prochain versement', async () => {
+    renderHome({}, ready(), '/app/commissions');
+    expect(await screen.findByRole('heading', { name: 'Mon activité' })).toBeVisible();
+    expect(await screen.findByText('18 novembre')).toBeVisible();
+    expect(text()).toContain(formatXof(45_500).replace(/\s+/g, ' '));
+    expect(screen.queryByText('Montant restant dû')).toBeNull();
+  });
+
   it('montre le montant restant dû après un refus hors de Dakar', async () => {
-    renderHome({ money: { outstanding_charges_xof: 5_000 } });
+    renderHome({ money: { outstanding_charges_xof: 5_000 } }, ready(), '/app/commissions');
 
     expect(await screen.findByText('Montant restant dû')).toBeVisible();
     expect(screen.getByText(/Retenu sur vos prochaines commissions/)).toBeVisible();
   });
 
   it('montre son activité : commandes du mois, livraisons réussies, jours restants', async () => {
-    renderHome({
-      indicators: {
-        orders_this_month: 7,
-        orders_attempted: 6,
-        orders_delivered: 5,
-        delivery_success_percent: 83,
-        last_30_days_attempted: 2,
-        last_30_days_delivered: 2,
-        last_30_days_success_percent: 100,
-        subscription_days_left: 12,
+    renderHome(
+      {
+        indicators: {
+          orders_this_month: 7,
+          orders_attempted: 6,
+          orders_delivered: 5,
+          delivery_success_percent: 83,
+          last_30_days_attempted: 2,
+          last_30_days_delivered: 2,
+          last_30_days_success_percent: 100,
+          subscription_days_left: 12,
+        },
       },
-    });
+      ready(),
+      '/app/commissions',
+    );
     expect(await screen.findByText('83 % (5 sur 6)')).toBeVisible();
     expect(screen.getByText('100 % (2 sur 2)')).toBeVisible();
     expect(text()).toContain('Commandes ce mois-ci7');
@@ -76,19 +88,23 @@ describe('SC-11 Accueil vendeur', () => {
       'Accueil',
       'Catalogue',
       'Commandes',
-      'Commissions',
+      'Activité',
       'Compte',
     ]);
     expect(links[0]).toHaveAttribute('aria-current', 'page');
   });
 
   it('liste les commandes par étape avec un lien vers chaque étape', async () => {
-    renderHome({
-      orders: [
-        { status: 'new', label: 'Nouvelle', count: 2 },
-        { status: 'shipping', label: 'En livraison', count: 1 },
-      ],
-    });
+    renderHome(
+      {
+        orders: [
+          { status: 'new', label: 'Nouvelle', count: 2 },
+          { status: 'shipping', label: 'En livraison', count: 1 },
+        ],
+      },
+      ready(),
+      '/app/commissions',
+    );
 
     const link = await screen.findByRole('link', { name: /Nouvelle\s*2/ });
     expect(link).toHaveAttribute('href', '/app/commandes?etape=new');
@@ -96,14 +112,17 @@ describe('SC-11 Accueil vendeur', () => {
   });
 
   it('indique qu’il n’y a encore aucune commande', async () => {
-    renderHome();
+    renderHome({}, ready(), '/app/commissions');
     expect(await screen.findByText('Aucune commande pour le moment.')).toBeVisible();
   });
 
-  it('propose « Nouvelle commande » seulement si le vendeur peut commander', async () => {
+  it('propose « Nouvelle commande » une seule fois, dans la barre du haut', async () => {
     renderHome();
-    fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle commande' }));
-    expect(await screen.findByRole('heading', { name: 'Catalogue' })).toBeVisible();
+    const links = await screen.findAllByRole('link', { name: 'Nouvelle commande' });
+    expect(links).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Nouvelle commande' })).toBeNull();
+    fireEvent.click(links[0]!);
+    expect(await screen.findByRole('heading', { name: 'Nouvelle commande' })).toBeVisible();
   });
 });
 
@@ -202,12 +221,12 @@ describe('Chargement de l’espace vendeur', () => {
     expect(await screen.findByRole('heading', { name: /^Bon retour\s!$/ })).toBeVisible();
   });
 
-  it('propose de réessayer si les chiffres ne se chargent pas', async () => {
+  it('propose de réessayer si le catalogue ne se charge pas', async () => {
     let fail = true;
     mockApi({
       'GET /auth/me': { status: 200, body: ready() },
       ...sellerSpace(),
-      'GET /seller/orders/summary': () =>
+      'GET /seller/catalog/sections': () =>
         fail ? { status: 500, body: {} } : { status: 200, body: [] },
     });
     render(
@@ -216,10 +235,12 @@ describe('Chargement de l’espace vendeur', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('Impossible de charger vos chiffres.')).toBeVisible();
+    expect(await screen.findByText('Impossible de charger le catalogue.')).toBeVisible();
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
-    expect(await screen.findByText('Aucune commande pour le moment.')).toBeVisible();
+    expect(
+      await screen.findByText('Aucun produit pour votre niveau pour le moment.'),
+    ).toBeVisible();
   });
 
   it('propose de réessayer si l’espace ne se charge pas', async () => {

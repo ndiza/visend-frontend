@@ -22,9 +22,18 @@ function renderAt(path: string, extra: Record<string, unknown> = {}) {
   const calls = mockApi({
     'GET /auth/me': { status: 200, body: me },
     ...sellerSpace(),
-    'GET /seller/products?available=true': {
+    'GET /seller/catalog/sections': {
       status: 200,
-      body: { count: 6, next: null, previous: null, results: [PRODUCT] },
+      body: [
+        {
+          category: { id: 'c1', name: 'High-Tech & Audio' },
+          count: 14,
+          products: [
+            { ...PRODUCT, media: [{ id: 'm1', kind: 'video', download_url: '/v', size_bytes: 1 }] },
+          ],
+        },
+        { category: null, count: 1, products: [{ ...PRODUCT, id: 'p2', name: 'Lampe LED' }] },
+      ],
     },
     'GET /seller/commissions/timeline?scale=week': {
       status: 200,
@@ -44,44 +53,39 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Accueil vendeur en tableau de bord', () => {
-  it('montre le graphique des commissions et change d’échelle', async () => {
-    const calls = renderAt('/app');
-    const chart = await screen.findByRole('region', { name: 'Mes commissions' });
-    expect(await within(chart).findByText('gagnées sur 12 mois')).toBeVisible();
-    // Total des points renvoyés par l'API, une fois chargés.
-    expect(await within(chart).findByText(/^13\s?500 F/)).toBeVisible();
-
-    fireEvent.click(within(chart).getByRole('button', { name: 'Semaine' }));
-    expect(await within(chart).findByText('gagnées sur 12 semaines')).toBeVisible();
-    expect(within(chart).getByRole('button', { name: 'Semaine' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+describe('Accueil vendeur par catégories', () => {
+  it('range les produits de son niveau par catégorie, « Autres » en dernier', async () => {
+    renderAt('/app');
+    const audio = await screen.findByRole('region', { name: 'High-Tech & Audio' });
+    expect(within(audio).getByText('Montre connectée')).toBeVisible();
+    expect(within(audio).getByText('Vidéo')).toBeVisible();
+    expect(within(audio).getByRole('link', { name: 'Tout voir (14)' })).toHaveAttribute(
+      'href',
+      '/app/catalogue?categorie=c1',
     );
-    expect(calls.map((c) => c.key)).toContain('GET /seller/commissions/timeline?scale=week');
+    const others = screen.getByRole('region', { name: 'Autres' });
+    expect(within(others).getByText('Lampe LED')).toBeVisible();
+    // Raccourcis vers chaque rayon.
+    const nav = screen.getByRole('navigation', { name: 'Catégories' });
+    expect(within(nav).getByRole('link', { name: /High-Tech & Audio/ })).toHaveAttribute(
+      'href',
+      '#rayon-c1',
+    );
   });
 
-  it('montre le catalogue de son niveau avec un bouton pour vendre', async () => {
+  it('chaque produit a son bouton « Commander »', async () => {
     renderAt('/app');
-    const section = await screen.findByRole('region', { name: 'Le catalogue pour vous' });
-    expect(within(section).getByText('Montre connectée')).toBeVisible();
-    expect(within(section).getByRole('link', { name: 'Tout voir (6)' })).toHaveAttribute(
-      'href',
-      '/app/catalogue',
-    );
-    expect(
-      within(section).getByRole('button', { name: 'Vendre ce produit : Montre connectée' }),
-    ).toBeEnabled();
+    fireEvent.click(await screen.findByRole('button', { name: 'Commander : Montre connectée' }));
+    expect(await screen.findByRole('heading', { name: 'Nouvelle commande' })).toBeVisible();
   });
 
   it('la bannière annonce les produits disponibles et se met en pause', async () => {
     renderAt('/app');
     const banner = await screen.findByRole('region', { name: 'À la une' });
     expect(
-      await within(banner).findByText('6 produits disponibles à vendre aujourd’hui'),
+      await within(banner).findByText('15 produits disponibles à vendre aujourd’hui'),
     ).toBeVisible();
-    const pause = within(banner).getByRole('button', { name: 'Pause' });
-    fireEvent.click(pause);
+    fireEvent.click(within(banner).getByRole('button', { name: 'Pause' }));
     expect(within(banner).getByRole('button', { name: 'Lecture' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -100,6 +104,30 @@ describe('Accueil vendeur en tableau de bord', () => {
       '/app/compte',
     );
     expect(within(header).queryByRole('link', { name: /Retour/ })).toBeNull();
+  });
+});
+
+describe('Mon activité', () => {
+  it('montre le graphique des commissions et change d’échelle', async () => {
+    const calls = renderAt('/app/commissions');
+    const chart = await screen.findByRole('region', { name: 'Mes commissions' });
+    expect(await within(chart).findByText(/^13\s?500 F/)).toBeVisible();
+    expect(within(chart).getByText('gagnées sur 12 mois')).toBeVisible();
+
+    fireEvent.click(within(chart).getByRole('button', { name: 'Semaine' }));
+    expect(await within(chart).findByText('gagnées sur 12 semaines')).toBeVisible();
+    expect(within(chart).getByRole('button', { name: 'Semaine' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(calls.map((c) => c.key)).toContain('GET /seller/commissions/timeline?scale=week');
+  });
+
+  it('montre les chiffres clés du vendeur', async () => {
+    renderAt('/app/commissions');
+    const kpis = await screen.findByRole('list', { name: 'Chiffres clés' });
+    expect(within(kpis).getByText('Commandes ce mois-ci')).toBeVisible();
+    expect(within(kpis).getByText('Livraisons réussies (30 j)')).toBeVisible();
   });
 });
 

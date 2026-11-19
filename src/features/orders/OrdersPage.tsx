@@ -75,11 +75,6 @@ export function OrdersPage() {
     <div className={styles.page}>
       <header className={styles.head}>
         <h1 className={styles.title}>Mes commandes</h1>
-        {access.can_order && (
-          <Link to="/app/catalogue" className={styles.newLink}>
-            + Nouvelle
-          </Link>
-        )}
       </header>
 
       <label className={styles.search}>

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 
 import { Button, Notice } from '../../shared/ui';
 import { renewUrl, upgradeUrl } from '../seller/contact';
 import { useSeller } from '../seller/SellerContext';
 import type { Access } from '../seller/api';
-import { fetchProducts } from './api';
-import type { Product } from './api';
+import { fetchCatalogSections, fetchProducts, sectionName } from './api';
+import type { Category, Product } from './api';
 import styles from './CatalogPage.module.css';
 import { ProductCard } from './ProductCard';
 
@@ -20,6 +21,10 @@ export function CatalogPage() {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
+  // Catégorie choisie, gardée dans l'adresse (?categorie=…) : « Tout voir » d'un rayon y mène.
+  const [params, setParams] = useSearchParams();
+  const category = params.get('categorie') ?? '';
+  const [rayons, setRayons] = useState<(Category | null)[]>([]);
   const [products, setProducts] = useState<Product[] | null>(null);
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(1);
@@ -35,12 +40,32 @@ export function CatalogPage() {
     return () => clearTimeout(timer);
   }, [query]);
 
+  // Rayons qui ont des produits pour ce vendeur (mêmes règles de visibilité que la liste).
+  useEffect(() => {
+    if (access.level === null) return;
+    fetchCatalogSections()
+      .then((sections) => setRayons(sections.map((s) => s.category)))
+      .catch(() => setRayons([]));
+  }, [access.level]);
+
+  function chooseCategory(id: string) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (id) next.set('categorie', id);
+        else next.delete('categorie');
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
   // Première page, à chaque changement de recherche ou de filtre. Une réponse arrivée trop
   // tard (ancienne recherche) est ignorée.
   useEffect(() => {
     if (access.level === null) return; // sans abonnement, rien à charger
     const id = ++request.current;
-    fetchProducts({ search, available: onlyAvailable })
+    fetchProducts({ search, available: onlyAvailable, category: category || undefined })
       .then((data) => {
         if (id !== request.current) return;
         setProducts(data.results);
@@ -52,12 +77,17 @@ export function CatalogPage() {
       .catch(() => {
         if (id === request.current) setFailed(true);
       });
-  }, [search, onlyAvailable, attempt, access.level]);
+  }, [search, onlyAvailable, category, attempt, access.level]);
 
   function loadMore() {
     const id = request.current;
     setLoadingMore(true);
-    fetchProducts({ search, available: onlyAvailable, page: page + 1 })
+    fetchProducts({
+      search,
+      available: onlyAvailable,
+      category: category || undefined,
+      page: page + 1,
+    })
       .then((data) => {
         if (id !== request.current) return;
         setProducts((current) => [...(current ?? []), ...data.results]);
@@ -119,6 +149,33 @@ export function CatalogPage() {
               En stock
             </button>
           </div>
+
+          {rayons.length > 1 && (
+            <div className={styles.rayons} role="group" aria-label="Catégories">
+              <button
+                type="button"
+                className={styles.chip}
+                aria-pressed={category === ''}
+                onClick={() => chooseCategory('')}
+              >
+                Toutes
+              </button>
+              {rayons.map((r) => {
+                const id = r?.id ?? 'none';
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={styles.chip}
+                    aria-pressed={category === id}
+                    onClick={() => chooseCategory(id)}
+                  >
+                    {sectionName(r)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {failed && products === null ? (
             <div className={styles.state}>
