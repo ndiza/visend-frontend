@@ -101,22 +101,23 @@ describe('Tableau de bord admin', () => {
     expect(kpis.textContent).not.toMatch(/166\s?800/); // ventes + abonnements jamais additionnés
   });
 
-  it('montre les commandes en cours, les produits et les vendeurs du mois', async () => {
+  it('tableau de bord allégé : blocs retirés, détail financier replié', async () => {
     renderDashboard();
-    const pipeline = await screen.findByRole('region', { name: 'Commandes en cours' });
-    expect(within(pipeline).getByRole('link', { name: /En livraison\s*4/ })).toBeVisible();
-    const products = await screen.findByRole('region', {
-      name: 'Produits les plus vendus',
-    });
-    expect(await within(products).findByRole('link', { name: 'Montre connectée' })).toHaveAttribute(
-      'href',
-      '/admin/produits/p1',
-    );
-    const sellers = screen.getByRole('region', { name: 'Meilleurs vendeurs' });
-    expect(within(sellers).getByRole('link', { name: /^Démo Vendeur/ })).toHaveAttribute(
-      'href',
-      '/admin/vendeurs/s1',
-    );
+    await screen.findByRole('region', { name: 'À faire' });
+    for (const name of [
+      'Commandes en cours',
+      'Produits les plus vendus',
+      'Meilleurs vendeurs',
+      'Commandes du jour',
+    ]) {
+      expect(screen.queryByRole('region', { name })).toBeNull();
+    }
+    const details = screen.getByText('Détail financier du mois').closest('details');
+    expect(details).not.toHaveAttribute('open');
+    // Les montants exigés (transport, retours, retenues) restent disponibles une fois ouvert.
+    expect(details?.textContent).toMatch(/Transport encaissé/);
+    expect(screen.getByRole('region', { name: 'Stock bas' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Taux de refus' })).toBeVisible();
   });
 
   it('le graphique propose les ventes et les commandes', async () => {

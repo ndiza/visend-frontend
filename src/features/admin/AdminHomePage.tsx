@@ -53,21 +53,14 @@ const TODO: { key: QueueKey; label: string; to: string; icon: IconName }[] = [
   },
 ];
 
-/** Commandes en cours, étape par étape. */
-const PIPELINE: { key: QueueKey; label: string; to: string }[] = [
-  { key: 'orders_to_confirm', label: 'À confirmer', to: '/admin/commandes?etape=new' },
-  { key: 'orders_to_prepare', label: 'À préparer', to: '/admin/commandes?etape=confirmed' },
-  { key: 'orders_to_ship', label: 'À expédier', to: '/admin/commandes?etape=preparing' },
-  { key: 'orders_shipping', label: 'En livraison', to: '/admin/livraisons' },
-];
-
 /** Couleurs des rayons dans l'anneau (même ordre que la liste). */
 const DONUT = ['#0b8a5c', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
 
 /**
- * A1 : tableau de bord admin (DEC-115), organisé comme les consoles de gestion : chiffres
- * clés en couleur avec tendance, graphique et ventes par catégorie, puis le travail du jour,
- * puis les classements en tableaux. Tous les montants viennent de l'API.
+ * A1 : tableau de bord admin (DEC-115, allégé à la demande du fondateur) : chiffres clés en
+ * couleur avec tendance, graphique et ventes par catégorie, puis À faire, stock bas,
+ * abonnements qui expirent et taux de refus ; le détail financier du mois est replié.
+ * Tous les montants viennent de l'API.
  */
 export function AdminHomePage() {
   const navigate = useNavigate();
@@ -102,8 +95,6 @@ export function AdminHomePage() {
   const thisMonth = months?.at(-1);
   const lastMonth = months?.at(-2);
   const todo = queues ? TODO.filter((t) => queues[t.key] > 0) : [];
-  const pipelineMax = queues ? Math.max(1, ...PIPELINE.map((p) => queues[p.key])) : 1;
-  const sellerMax = Math.max(1, ...(top?.sellers.map((s) => s.sales_xof) ?? []));
   const today = new Intl.DateTimeFormat('fr-FR', {
     weekday: 'long',
     day: 'numeric',
@@ -263,8 +254,8 @@ export function AdminHomePage() {
             </Panel>
           </div>
 
-          {/* 3. Travail du jour */}
-          <div className={home.row3}>
+          {/* 3. Travail et suivi */}
+          <div className={home.row4}>
             <Panel
               title="À faire"
               hint={
@@ -291,56 +282,6 @@ export function AdminHomePage() {
                     </li>
                   ))}
                 </ul>
-              )}
-            </Panel>
-
-            <Panel title="Commandes en cours" hint="Toutes les commandes ouvertes">
-              <ul className={home.bars}>
-                {PIPELINE.map((p) => (
-                  <li key={p.key}>
-                    <Link to={p.to}>
-                      <span className={home.barLabel}>
-                        <span>{p.label}</span>
-                        <strong>{queues[p.key]}</strong>
-                      </span>
-                      <Bar percent={Math.round((queues[p.key] / pipelineMax) * 100)} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-
-            {indicators && <MonthCard month={indicators.month} />}
-          </div>
-
-          {/* 4. Classements et stock */}
-          <div className={home.row3}>
-            <Panel title="Produits les plus vendus" hint="Ce mois-ci">
-              {!top || top.products.length === 0 ? (
-                <p className={styles.muted}>Aucune vente payée ce mois-ci.</p>
-              ) : (
-                <table className={home.table}>
-                  <thead>
-                    <tr>
-                      <th scope="col">#</th>
-                      <th scope="col">Produit</th>
-                      <th scope="col">Vendus</th>
-                      <th scope="col">Ventes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {top.products.map((p, i) => (
-                      <tr key={p.id}>
-                        <td>{i + 1}</td>
-                        <td>
-                          <Link to={`/admin/produits/${p.id}`}>{p.name}</Link>
-                        </td>
-                        <td>{p.units}</td>
-                        <td>{formatXof(p.sales_xof)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
               )}
             </Panel>
 
@@ -385,47 +326,7 @@ export function AdminHomePage() {
               )}
             </Panel>
 
-            <Panel title="Meilleurs vendeurs" hint="Ce mois-ci">
-              {!top || top.sellers.length === 0 ? (
-                <p className={styles.muted}>Aucune vente payée ce mois-ci.</p>
-              ) : (
-                <ul className={home.bars}>
-                  {top.sellers.map((s) => (
-                    <li key={s.id}>
-                      <Link to={`/admin/vendeurs/${s.id}`}>
-                        <span className={home.barLabel}>
-                          <span>{s.name}</span>
-                          <strong>{formatXof(s.sales_xof)}</strong>
-                        </span>
-                        <Bar percent={Math.round((s.sales_xof / sellerMax) * 100)} />
-                        <small className={home.barNote}>
-                          {s.orders} commande{s.orders > 1 ? 's' : ''} · commission{' '}
-                          {formatXof(s.commissions_xof)}
-                        </small>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-          </div>
-
-          {/* 5. Suivi */}
-          {indicators && (
-            <div className={home.row3}>
-              <Panel title="Commandes du jour" hint="Par étape">
-                {indicators.today_by_status.length === 0 ? (
-                  <p className={styles.muted}>Aucune commande aujourd’hui.</p>
-                ) : (
-                  <ul className={home.pills}>
-                    {indicators.today_by_status.map((r) => (
-                      <li key={r.label}>
-                        {r.label} <strong>{r.count}</strong>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Panel>
+            {indicators && (
               <Panel title="Abonnements qui expirent" hint="Dans 3 jours">
                 {indicators.subscriptions_expiring.length === 0 ? (
                   <p className={home.allGood}>
@@ -447,7 +348,10 @@ export function AdminHomePage() {
                   </table>
                 )}
               </Panel>
-              <Panel title="Taux de refus par vendeur" hint="Colis refusés">
+            )}
+
+            {indicators && (
+              <Panel title="Taux de refus" hint="Par vendeur">
                 {indicators.refusal_rates.length === 0 ? (
                   <p className={styles.muted}>Aucune livraison tentée pour l’instant.</p>
                 ) : (
@@ -470,7 +374,18 @@ export function AdminHomePage() {
                   </table>
                 )}
               </Panel>
-            </div>
+            )}
+          </div>
+
+          {/* 4. Détail financier : obligatoire (DEC-105, DEC-109), replié pour alléger. */}
+          {indicators && (
+            <details className={home.details}>
+              <summary>
+                <span>Détail financier du mois</span>
+                <small>Ventes, abonnements, transport, retours, retenues, marge</small>
+              </summary>
+              <MonthCard month={indicators.month} />
+            </details>
           )}
         </>
       )}
@@ -605,17 +520,6 @@ function Donut({ items }: { items: AdminTop['categories'] }) {
         ))}
       </ul>
     </div>
-  );
-}
-
-/** Barre de proportion en SVG (la politique de sécurité interdit les styles en ligne). */
-function Bar({ percent }: { percent: number }) {
-  const width = Math.max(percent, percent > 0 ? 3 : 0);
-  return (
-    <svg className={home.bar} viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
-      <rect className={home.barTrack} x="0" y="0" width="100" height="8" rx="4" />
-      <rect className={home.barFill} x="0" y="0" width={width} height="8" rx="4" />
-    </svg>
   );
 }
 

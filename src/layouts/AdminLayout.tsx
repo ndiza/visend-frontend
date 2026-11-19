@@ -115,16 +115,41 @@ export function AdminLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className={styles.sideFoot}>
+        <nav className={styles.sideFoot} aria-label="Menu de gestion">
+          <p className={styles.sideLabel}>Gestion</p>
           {MANAGE.map((item) => (
-            <Link key={item.to} to={item.to} className={styles.small}>
-              {item.label}
-            </Link>
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                isActive ? `${styles.link} ${styles.active}` : styles.link
+              }
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d={item.d}
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span>{item.label}</span>
+            </NavLink>
           ))}
-          <button type="button" className={styles.small} onClick={() => void onLogout()}>
-            Se déconnecter
+          <button type="button" className={styles.logout} onClick={() => void onLogout()}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>Se déconnecter</span>
           </button>
-        </div>
+        </nav>
       </aside>
       <main
         className={

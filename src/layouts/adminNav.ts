@@ -1,8 +1,28 @@
 /** Gestion : colonne de gauche sur ordinateur, section « Gestion » de l'accueil sur téléphone. */
 export const MANAGE = [
-  { to: '/admin/produits', label: 'Produits et stock' },
-  { to: '/admin/abonnements', label: 'Abonnements' },
-  { to: '/admin/villes', label: 'Villes et transport' },
-  { to: '/admin/journal', label: 'Journal' },
-  { to: '/admin/reglages', label: 'Réglages' },
+  {
+    to: '/admin/produits',
+    label: 'Produits et stock',
+    d: 'M4 7.5 12 4l8 3.5v9L12 20l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v9',
+  },
+  {
+    to: '/admin/abonnements',
+    label: 'Abonnements',
+    d: 'm12 4 2.4 5 5.6.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.6-.8z',
+  },
+  {
+    to: '/admin/villes',
+    label: 'Villes et transport',
+    d: 'M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+  },
+  {
+    to: '/admin/journal',
+    label: 'Journal',
+    d: 'M6 4h10l3 3v13H6zM9 10h7M9 14h7M9 18h4',
+  },
+  {
+    to: '/admin/reglages',
+    label: 'Réglages',
+    d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.1-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2.1 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.1 1.2L10 21h4l.5-2.6a7 7 0 0 0 2.1-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',
+  },
 ] as const;
