@@ -64,10 +64,9 @@ describe('Page publique', () => {
     const signups = screen.getAllByRole('link', { name: /S’inscrire|Devenir vendeur/ });
     expect(signups.length).toBeGreaterThanOrEqual(3);
     for (const link of signups) expect(link).toHaveAttribute('href', '/inscription');
-    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
-      'href',
-      '/connexion',
-    );
+    const logins = screen.getAllByRole('link', { name: 'Se connecter' });
+    expect(logins.length).toBeGreaterThanOrEqual(1);
+    for (const link of logins) expect(link).toHaveAttribute('href', '/connexion');
   });
 
   it('reste lisible si l’API ne répond pas', async () => {

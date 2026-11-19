@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -486,7 +486,8 @@ describe('SC-05 Connexion', () => {
   it('affiche la page publique à la racine, avec un lien vers la connexion', () => {
     mockApi({});
     renderAt('/');
-    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
+    const header = screen.getByRole('banner');
+    expect(within(header).getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
       'href',
       '/connexion',
     );

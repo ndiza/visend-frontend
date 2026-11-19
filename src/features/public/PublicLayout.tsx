@@ -1,0 +1,158 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+
+import { Logo } from '../../shared/ui';
+import { LEGAL_NAV, NAV } from './content';
+import { CtaLink } from './CtaLink';
+import { supportLink } from './links';
+import styles from './PublicLayout.module.css';
+
+/**
+ * Gabarit des pages publiques : en-tête avec menu (replié sur téléphone), pied de page
+ * avec les liens légaux, et bouton « S'inscrire » fixe en bas sur téléphone.
+ */
+export function PublicLayout() {
+  const { pathname } = useLocation();
+  // Le menu est lié à la page où il a été ouvert : changer de page le referme.
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath === pathname;
+  const setMenuOpen = (open: boolean) => setMenuPath(open ? pathname : null);
+  const support = supportLink();
+
+  // Nouvelle page : on repart du haut.
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuPath(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  const navClass = ({ isActive }: { isActive: boolean }) =>
+    isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink;
+
+  return (
+    <div className={styles.shell}>
+      <a href="#contenu" className={styles.skip}>
+        Aller au contenu
+      </a>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <Link to="/" className={styles.brand} aria-label="VISEND, accueil">
+            <Logo size={32} />
+          </Link>
+
+          <nav className={styles.desktopNav} aria-label="Pages">
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} className={navClass}>
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className={styles.headerActions}>
+            <Link to="/connexion" className={styles.login}>
+              Se connecter
+            </Link>
+            <Link to="/inscription" className={styles.signup}>
+              S’inscrire
+            </Link>
+            <button
+              type="button"
+              className={styles.menuButton}
+              aria-expanded={menuOpen}
+              aria-controls="menu-public"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              <span className={styles.visuallyHidden}>
+                {menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              </span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                {menuOpen ? (
+                  <path
+                    d="M6 6l12 12M18 6 6 18"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                ) : (
+                  <path
+                    d="M4 7h16M4 12h16M4 17h16"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                )}
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {menuOpen && (
+          <nav id="menu-public" className={styles.mobileNav} aria-label="Menu">
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} className={navClass}>
+                {item.label}
+              </NavLink>
+            ))}
+            <Link to="/connexion" className={styles.navLink}>
+              Se connecter
+            </Link>
+          </nav>
+        )}
+      </header>
+
+      <main id="contenu" className={styles.main}>
+        <Outlet />
+      </main>
+
+      <footer className={styles.footer}>
+        <div className={styles.footerInner}>
+          <div className={styles.footerBrand}>
+            <Logo size={32} />
+            <p>
+              Vendez sans stock. Nous stockons, livrons, encaissons et vous versons votre
+              commission.
+            </p>
+            {support && (
+              <a href={support} className={styles.footerWhatsapp} target="_blank" rel="noreferrer">
+                Écrire sur WhatsApp
+              </a>
+            )}
+          </div>
+          <nav className={styles.footerCol} aria-label="VISEND">
+            <h2>VISEND</h2>
+            {NAV.map((item) => (
+              <Link key={item.to} to={item.to}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <nav className={styles.footerCol} aria-label="Espace vendeur">
+            <h2>Espace vendeur</h2>
+            <Link to="/inscription">S’inscrire</Link>
+            <Link to="/connexion">Se connecter</Link>
+          </nav>
+          <nav className={styles.footerCol} aria-label="Informations légales">
+            <h2>Légal</h2>
+            {LEGAL_NAV.map((item) => (
+              <Link key={item.to} to={item.to}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <p className={styles.copyright}>© {new Date().getFullYear()} VISEND · Sénégal</p>
+      </footer>
+
+      <div className={styles.stickyBar}>
+        <CtaLink to="/inscription">S’inscrire</CtaLink>
+      </div>
+    </div>
+  );
+}

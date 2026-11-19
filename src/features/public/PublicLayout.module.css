@@ -1,0 +1,354 @@
+/* Gabarit des pages publiques, direction « Halo » (DEC-93). Mobile d'abord. */
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-page);
+}
+
+.skip {
+  position: absolute;
+  left: var(--space-4);
+  top: -60px;
+  z-index: 30;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: var(--color-brand-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.skip:focus {
+  top: var(--space-2);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgb(243 244 241 / 92%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+}
+
+.headerInner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: 0 var(--space-4);
+}
+
+.brand {
+  display: inline-flex;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.desktopNav {
+  display: none;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.login {
+  display: none;
+}
+
+.signup {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  background: var(--color-brand-primary);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signup:hover {
+  background: var(--color-brand-primary-hover);
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 50%;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.mobileNav {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-page);
+}
+
+.mobileNav .navLink {
+  min-height: 48px;
+  font-size: 1.05rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  border-radius: 0;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.navLink:hover {
+  color: var(--color-text-primary);
+}
+
+.navLinkActive {
+  color: var(--color-text-primary);
+}
+
+.desktopNav .navLinkActive {
+  background: var(--color-bg-surface);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-7);
+}
+
+/* Bouton principal : pilule noire + flèche dans un cercle blanc. */
+.cta,
+.ctaLight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: 5px 5px 5px var(--space-5);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+
+.cta {
+  background: var(--color-brand-primary);
+  color: #fff;
+}
+
+.ctaLight {
+  background: #fff;
+  color: var(--color-text-primary);
+}
+
+.ctaArrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-brand-primary);
+  transition: transform 0.2s ease;
+}
+
+.ctaLight .ctaArrow {
+  background: var(--color-brand-primary);
+  color: #fff;
+}
+
+.cta:hover {
+  background: var(--color-brand-primary-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta:hover .ctaArrow,
+  .ctaLight:hover .ctaArrow {
+    transform: translateX(3px);
+  }
+}
+
+.cta:focus-visible,
+.ctaLight:focus-visible,
+.signup:focus-visible,
+.navLink:focus-visible,
+.menuButton:focus-visible,
+.brand:focus-visible,
+.footer a:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.footer {
+  background: var(--color-text-primary);
+  color: #d9ddd8;
+  padding: var(--space-7) var(--space-4) calc(var(--space-7) + 72px);
+}
+
+.footerInner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.footerBrand {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Le logo est dessiné en encre : on l'éclaircit sur le fond sombre. */
+.footerBrand > span {
+  color: #fff;
+}
+
+.footerBrand p {
+  margin: 0;
+  max-width: 36ch;
+  color: #b9beb8;
+}
+
+.footerWhatsapp {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  border: 1px solid #3b403c;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footerCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.footerCol h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f958f;
+}
+
+.footerCol a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: #e7eae6;
+  text-decoration: none;
+}
+
+.footerCol a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.copyright {
+  max-width: 1080px;
+  margin: var(--space-6) auto 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid #2a2e2b;
+  font-size: 0.875rem;
+  color: #8f958f;
+}
+
+.stickyBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  display: flex;
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: rgb(243 244 241 / 94%);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.stickyBar .cta {
+  flex: 1;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width >= 900px) {
+  .desktopNav {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .login {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    color: var(--color-text-primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .login:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .menuButton,
+  .mobileNav,
+  .stickyBar {
+    display: none;
+  }
+
+  .footer {
+    padding-bottom: var(--space-7);
+  }
+
+  .footerInner {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+
+  .footerBrand {
+    grid-column: auto;
+  }
+}
+
+.footerBrand svg {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px #3b403c;
+}

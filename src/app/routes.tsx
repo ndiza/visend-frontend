@@ -17,7 +17,13 @@ import { SellerDetailPage } from '../features/admin/sellers/SellerDetailPage';
 import { SellersPage } from '../features/admin/sellers/SellersPage';
 import { SettingsPage } from '../features/admin/SettingsPage';
 import { SubscriptionsPage } from '../features/admin/subscriptions/SubscriptionsPage';
+import { AboutPage } from '../features/public/AboutPage';
+import { ContactPage } from '../features/public/ContactPage';
+import { HowItWorksPage } from '../features/public/HowItWorksPage';
+import { LegalPage } from '../features/public/LegalPage';
+import { PricingPage } from '../features/public/PricingPage';
 import { PublicHomePage } from '../features/public/PublicHomePage';
+import { PublicLayout } from '../features/public/PublicLayout';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { PhoneVerificationPage } from '../features/auth/pages/PhoneVerificationPage';
 import { SignupPage } from '../features/auth/pages/SignupPage';
@@ -42,7 +48,15 @@ import { SellerLayout } from '../layouts/SellerLayout';
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<PublicHomePage />} />
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<PublicHomePage />} />
+        <Route path="/comment-ca-marche" element={<HowItWorksPage />} />
+        <Route path="/tarifs" element={<PricingPage />} />
+        <Route path="/a-propos" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/mentions-legales" element={<LegalPage kind="mentions" />} />
+        <Route path="/confidentialite" element={<LegalPage kind="confidentialite" />} />
+      </Route>
       <Route path="/inscription" element={<SignupPage />} />
       <Route path="/connexion" element={<LoginPage />} />
       <Route path="/verification-telephone" element={<PhoneVerificationPage />} />
