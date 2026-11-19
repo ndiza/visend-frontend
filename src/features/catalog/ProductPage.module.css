@@ -63,8 +63,10 @@
   top: 14px;
   padding: 4px 12px;
   border-radius: 9999px;
-  background: var(--color-text-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
   font-size: 13px;
   font-weight: 700;
 }
@@ -231,8 +233,10 @@
   min-height: 40px;
   padding: 0 var(--space-4);
   border-radius: 9999px;
-  background: var(--color-brand-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;

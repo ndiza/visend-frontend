@@ -101,8 +101,10 @@
   position: relative;
   overflow: hidden;
   gap: var(--space-2);
-  background: var(--color-text-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
 }
 
 .money::before {
@@ -122,7 +124,7 @@
 }
 
 .eyebrowLight {
-  color: rgb(255 255 255 / 70%);
+  color: var(--color-text-secondary);
 }
 
 .big {
@@ -140,7 +142,7 @@
   gap: var(--space-2);
   margin: var(--space-2) 0 0;
   padding-top: var(--space-3);
-  border-top: 1px solid rgb(255 255 255 / 15%);
+  border-top: 1px solid rgb(17 19 17 / 10%);
 }
 
 .moneyRows div {
@@ -151,7 +153,7 @@
 }
 
 .moneyRows dt {
-  color: rgb(255 255 255 / 70%);
+  color: var(--color-text-secondary);
 }
 
 .moneyRows dd {
@@ -164,7 +166,7 @@
 .moneyNote {
   margin: 0;
   font-size: 13px;
-  color: rgb(255 255 255 / 70%);
+  color: var(--color-text-secondary);
 }
 
 .orders {

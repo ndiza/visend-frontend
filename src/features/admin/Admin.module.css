@@ -106,9 +106,11 @@
 }
 
 .chips button[aria-pressed='true'] {
-  background: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  border-color: var(--glass-border);
+  color: var(--color-text-primary);
 }
 
 /* Liste : cartes sur téléphone, lignes de tableau sur ordinateur. */
@@ -362,13 +364,15 @@
   gap: 4px;
   padding: var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--color-text-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
 }
 
 .amount span {
   font-size: 13px;
-  color: rgb(255 255 255 / 75%);
+  color: var(--color-text-secondary);
 }
 
 .amount strong {
@@ -404,9 +408,11 @@
 }
 
 .outcomes button[aria-pressed='true'] {
-  background: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  border-color: var(--glass-border);
+  color: var(--color-text-primary);
 }
 
 .group {

@@ -26,8 +26,10 @@
   min-height: 44px;
   padding: 0 var(--space-4);
   border-radius: 9999px;
-  background: var(--color-brand-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;
@@ -109,13 +111,15 @@
 }
 
 .chips button[aria-pressed='true'] {
-  background: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  border-color: var(--glass-border);
+  color: var(--color-text-primary);
 }
 
 .chips button[aria-pressed='true'] span {
-  color: rgb(255 255 255 / 70%);
+  color: var(--color-text-secondary);
 }
 
 .list {
@@ -264,8 +268,10 @@
   position: relative;
   overflow: hidden;
   gap: var(--space-2);
-  background: var(--color-text-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
 }
 
 .moneyCard::before {
@@ -288,7 +294,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 70%);
+  color: var(--color-text-secondary);
 }
 
 .big {
@@ -302,7 +308,7 @@
 .moneyNote {
   margin: 0;
   font-size: 14px;
-  color: rgb(255 255 255 / 80%);
+  color: var(--color-text-secondary);
 }
 
 .detailItems {

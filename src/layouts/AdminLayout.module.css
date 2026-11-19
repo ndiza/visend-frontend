@@ -1,7 +1,7 @@
 /* Téléphone d'abord : barre en bas (sans effets coûteux pour un Android d'entrée de gamme). */
 .shell {
   min-height: 100vh;
-  background: var(--color-bg-page);
+  background: transparent;
 }
 
 .side {
@@ -10,8 +10,10 @@
   right: 0;
   bottom: 0;
   z-index: 10;
-  background: var(--color-bg-surface);
-  border-top: 1px solid var(--color-border-subtle);
+  /* Verre presque opaque, sans flou sur téléphone (coût sur Android d'entrée de gamme). */
+  background: rgb(248 249 246 / 94%);
+  border-top: 1px solid rgb(255 255 255 / 85%);
+  box-shadow: 0 -10px 30px -20px rgb(17 19 17 / 25%);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -94,7 +96,10 @@
     gap: var(--space-5);
     padding: var(--space-5) var(--space-4);
     border-top: 0;
-    border-right: 1px solid var(--color-border-subtle);
+    border-right: 1px solid rgb(255 255 255 / 85%);
+    background: rgb(250 251 249 / 55%);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 10px 0 40px -30px rgb(17 19 17 / 25%);
   }
 
   .brand {
@@ -120,7 +125,12 @@
   }
 
   .active {
-    background: var(--color-bg-page);
+    background: var(--glass-green);
+    box-shadow: var(--glass-glow);
+  }
+
+  .link:hover:not(.active) {
+    background: rgb(255 255 255 / 55%);
   }
 
   .sideFoot {

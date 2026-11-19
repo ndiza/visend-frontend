@@ -75,9 +75,11 @@
 }
 
 .chip[aria-pressed='true'] {
-  background: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  border-color: var(--glass-border);
+  color: var(--color-text-primary);
 }
 
 .visuallyHidden {
@@ -167,8 +169,10 @@
   top: 8px;
   padding: 3px 9px;
   border-radius: 9999px;
-  background: var(--color-text-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -230,8 +234,10 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--color-brand-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
   cursor: pointer;
 }
 
@@ -283,8 +289,10 @@
   gap: var(--space-3);
   padding: 22px var(--space-4);
   border-radius: var(--radius-xl);
-  background: var(--color-text-primary);
-  color: #fff;
+  background: var(--glass-green);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
 }
 
 .upgrade::before {
@@ -316,7 +324,9 @@
   min-height: 48px;
   padding: 0 var(--space-5);
   border-radius: 9999px;
-  background: #fff;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
   color: var(--color-text-primary);
   font-weight: 700;
   text-decoration: none;

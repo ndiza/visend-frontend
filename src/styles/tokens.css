@@ -5,8 +5,10 @@
  */
 :root {
   --color-bg-page: #f3f4f1;
-  --color-bg-surface: #ffffff;
-  --color-bg-input: #fbfbfa;
+  /* Surfaces en verre (décision du 19/11/2026) : blanc translucide sur fond coloré doux. */
+  --color-bg-surface: rgb(255 255 255 / 70%);
+  --color-bg-solid: #ffffff;
+  --color-bg-input: rgb(255 255 255 / 62%);
   --color-border-subtle: #dfe3dd;
   --color-border-input: #c9cec7;
   --color-text-primary: #111311;
@@ -43,7 +45,25 @@
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-xl: 28px;
-  --shadow-card: 0 1px 0 rgb(17 19 17 / 4%), 0 18px 40px -24px rgb(17 19 17 / 25%);
+  --shadow-card:
+    inset 0 0 0 1px rgb(255 255 255 / 85%), inset 0 1px 0 #fff,
+    0 18px 40px -26px rgb(17 19 17 / 30%);
+
+  /* Effet « verre » : fond translucide, reflet en haut, bordure lumineuse, flou modéré. */
+  --glass-bg: linear-gradient(180deg, rgb(255 255 255 / 80%), rgb(255 255 255 / 50%));
+  --glass-green: linear-gradient(180deg, rgb(240 251 246 / 92%), rgb(190 234 212 / 66%));
+  --glass-border: rgb(255 255 255 / 90%);
+  --glass-blur: blur(14px) saturate(1.4);
+  --glass-shadow:
+    inset 0 1px 0 #fff, inset 0 -12px 24px -14px rgb(255 255 255 / 70%),
+    0 18px 40px -26px rgb(17 19 17 / 30%);
+  --glass-glow:
+    inset 0 1px 0 #fff, inset 0 -10px 22px -12px rgb(255 255 255 / 80%),
+    0 14px 32px -14px rgb(11 138 92 / 50%);
+  --glass-glow-hover:
+    inset 0 1px 0 #fff, inset 0 -10px 22px -12px rgb(255 255 255 / 80%),
+    0 20px 40px -14px rgb(11 138 92 / 65%);
+  --accent-gradient: linear-gradient(180deg, #14a16c, #08704b);
 }
 
 *,
@@ -52,13 +72,24 @@
   box-sizing: border-box;
 }
 
+html {
+  background: var(--color-bg-page);
+}
+
 body {
   margin: 0;
+  min-height: 100vh;
   font-family: var(--font-family-base);
   font-size: 16px;
   line-height: 1.5;
   color: var(--color-text-primary);
-  background: var(--color-bg-page);
+  /* Taches de couleur douces derrière le verre, sinon il ne se voit pas. */
+  background:
+    radial-gradient(70vw 70vw at -10% -5%, rgb(46 196 140 / 16%), transparent 60%),
+    radial-gradient(55vw 55vw at 110% 25%, rgb(255 214 150 / 20%), transparent 60%),
+    radial-gradient(65vw 65vw at 15% 105%, rgb(170 190 255 / 16%), transparent 60%),
+    var(--color-bg-page);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   /* L'espace de la police variable est étroite : on l'élargit un peu pour la lisibilité. */
   word-spacing: 0.08em;

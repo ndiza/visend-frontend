@@ -1,6 +1,6 @@
 .shell {
   min-height: 100vh;
-  background: var(--color-bg-page);
+  background: transparent;
 }
 
 .top {
@@ -38,9 +38,10 @@
   grid-template-columns: repeat(5, 1fr);
   padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px))
     max(8px, env(safe-area-inset-right, 0px));
-  background: rgb(255 255 255 / 92%);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--color-border-subtle);
+  background: rgb(246 247 244 / 62%);
+  backdrop-filter: var(--glass-blur);
+  border-top: 1px solid rgb(255 255 255 / 80%);
+  box-shadow: 0 -10px 30px -20px rgb(17 19 17 / 25%);
 }
 
 .tab {
@@ -59,6 +60,8 @@
 
 .active {
   color: var(--color-text-primary);
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
 }
 
 .active svg {
