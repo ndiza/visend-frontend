@@ -38,6 +38,10 @@ export interface AdminSeller {
   review_note: string;
   phone_verified: boolean;
   documents_submitted: boolean;
+  /** DEC-116 : e-mail de connexion, sa confirmation, compte de versement renseigné. */
+  email: string;
+  email_verified: boolean;
+  payout_set: boolean;
   created_at: string;
 }
 

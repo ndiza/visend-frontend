@@ -3,7 +3,7 @@ import styles from '../Admin.module.css';
 
 const LABELS: Record<SellerStatus, [string, string | undefined]> = {
   pending_review: ['À valider', styles.wait],
-  approved: ['Validé', styles.good],
+  approved: ['Actif', styles.good],
   rejected: ['Refusé', styles.bad],
   suspended: ['Suspendu', styles.bad],
 };

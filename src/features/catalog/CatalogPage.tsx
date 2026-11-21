@@ -136,7 +136,7 @@ export function CatalogPage() {
               </svg>
               <input
                 type="search"
-                placeholder="Rechercher un produit"
+                placeholder="Nom du produit"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />

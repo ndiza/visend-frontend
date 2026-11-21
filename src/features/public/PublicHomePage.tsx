@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { formatXof } from '../../shared/lib/money';
+import { AccessPillars, BrandArc, BrandTag, FactsBand, HeroGrid } from './AccessSection';
 import type { PublicHome } from './api';
 import { Faq, FinalBand, SectionHead, Unavailable } from './blocks';
 import { ARGUMENTS, FAQ, ROLES, STEPS } from './content';
@@ -25,10 +26,13 @@ export function PublicHomePage() {
   return (
     <>
       <section className={`${styles.hero} ${home.heroSplit}`}>
+        <HeroGrid />
         <div className={styles.heroText}>
           <div className={styles.halo} aria-hidden="true" />
+          <BrandTag />
           <h1 className={styles.title}>
             Vendez sans stock, <span className={styles.titleAccent}>on s’occupe de tout.</span>
+            <BrandArc />
           </h1>
           <div className={styles.actions}>
             <CtaLink to="/inscription">Devenir vendeur</CtaLink>
@@ -52,6 +56,8 @@ export function PublicHomePage() {
           ))}
         </Marquee>
       </section>
+
+      <AccessPillars />
 
       <section className={styles.section} aria-labelledby="how">
         <SectionHead id="how" eyebrow="3 étapes" title="Comment ça marche" />
@@ -98,6 +104,8 @@ export function PublicHomePage() {
           </div>
         </div>
       </section>
+
+      <FactsBand levels={data?.plans.length ?? null} />
 
       {failed && <Unavailable />}
 

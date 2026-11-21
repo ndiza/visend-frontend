@@ -231,6 +231,9 @@ describe('A2 Vendeurs', () => {
     review_note: '',
     phone_verified: true,
     documents_submitted: true,
+    email: 'awa@example.com',
+    email_verified: false,
+    payout_set: true,
     created_at: '2026-11-17T10:00:00Z',
     ninea: '',
     payout: { wallet: 'wave', phone: '+221770000001', account_name: 'Awa Ndiaye' },
@@ -238,13 +241,16 @@ describe('A2 Vendeurs', () => {
     refusals: {},
   };
 
-  it('liste les demandes à valider d’abord', async () => {
+  it('DEC-116 : s’ouvre sur tous les vendeurs, avec e-mail et compte de versement', async () => {
     const calls = renderAt('/admin/vendeurs', {
-      'GET /admin/sellers?status=pending_review': page([SELLER]),
+      'GET /admin/sellers': page([{ ...SELLER, payout_set: false }]),
     });
     expect(await screen.findByText('Awa Diop')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'À valider', pressed: true })).toBeVisible();
-    expect(calls.some((c) => c.key === 'GET /admin/sellers?status=pending_review')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Tous', pressed: true })).toBeVisible();
+    expect(
+      screen.getByText(/awa@example\.com · e-mail non confirmé · compte de versement manquant/),
+    ).toBeVisible();
+    expect(calls.some((c) => c.key === 'GET /admin/sellers')).toBe(true);
   });
 
   it('signale un titulaire de compte différent du nom déclaré', async () => {

@@ -97,10 +97,11 @@ export function SellerDetailPage() {
 
       <div className={styles.detail}>
         <div className={styles.column}>
-          <Card>
-            <h2 className={styles.cardTitle}>Pièce d’identité</h2>
-            {seller.documents_submitted ? (
-              showCni ? (
+          {/* DEC-116 : plus de pièce d'identité à l'inscription ; carte gardée pour les anciens comptes. */}
+          {seller.documents_submitted && (
+            <Card>
+              <h2 className={styles.cardTitle}>Pièce d’identité</h2>
+              {showCni ? (
                 <>
                   <img
                     className={styles.cni}
@@ -125,17 +126,15 @@ export function SellerDetailPage() {
                     }, 800);
                   }}
                 />
-              )
-            ) : (
-              <p className={styles.muted}>Pas encore envoyée.</p>
-            )}
-          </Card>
+              )}
+            </Card>
+          )}
 
           <Card>
             <h2 className={styles.cardTitle}>Compte de versement</h2>
             <div className={styles.compare}>
               <div>
-                <small>Nom déclaré (doit être celui de la CNI)</small>
+                <small>Nom du vendeur</small>
                 <strong>{seller.full_name}</strong>
               </div>
               <div className={namesDiffer ? styles.mismatch : undefined}>
@@ -145,7 +144,7 @@ export function SellerDetailPage() {
             </div>
             {namesDiffer && (
               <p className={styles.late}>
-                Les deux noms diffèrent : vérifiez avec la CNI avant de valider.
+                Les deux noms diffèrent : le compte doit être au nom du vendeur.
               </p>
             )}
             <dl className={styles.facts}>
@@ -165,15 +164,14 @@ export function SellerDetailPage() {
           <Card>
             <dl className={styles.facts}>
               <div>
-                <dt>Téléphone</dt>
+                <dt>E-mail</dt>
                 <dd>
-                  {formatInternational(seller.phone)}{' '}
-                  {seller.phone_verified ? '· confirmé' : '· non confirmé'}
+                  {seller.email} {seller.email_verified ? '· confirmé' : '· non confirmé'}
                 </dd>
               </div>
               <div>
-                <dt>Statut juridique</dt>
-                <dd>{seller.legal_status === 'company' ? 'Entreprise' : 'Particulier'}</dd>
+                <dt>Téléphone WhatsApp</dt>
+                <dd>{formatInternational(seller.phone)}</dd>
               </div>
               <div>
                 <dt>Inscription</dt>

@@ -9,17 +9,19 @@ import type { AdminSeller } from '../api';
 import styles from '../Admin.module.css';
 import { SellerStatusPill } from './SellerStatusPill';
 
+// DEC-116 : les comptes sont actifs dès l'inscription ; « À valider » ne concerne plus que
+// d'anciens comptes, donc la liste s'ouvre sur « Tous ».
 const TABS = [
-  { value: 'pending_review', label: 'À valider' },
-  { value: 'approved', label: 'Validés' },
-  { value: 'rejected', label: 'Refusés' },
-  { value: 'suspended', label: 'Suspendus' },
   { value: '', label: 'Tous' },
+  { value: 'approved', label: 'Actifs' },
+  { value: 'suspended', label: 'Suspendus' },
+  { value: 'rejected', label: 'Refusés' },
+  { value: 'pending_review', label: 'À valider' },
 ] as const;
 
-/** A2 : vendeurs. Les demandes à valider s'affichent d'abord (DEC-75). */
+/** A2 : vendeurs (DEC-116). */
 export function SellersPage() {
-  const [status, setStatus] = useState<string>('pending_review');
+  const [status, setStatus] = useState<string>('');
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [sellers, setSellers] = useState<AdminSeller[] | null>(null);
@@ -54,7 +56,7 @@ export function SellersPage() {
           className={styles.search}
           type="search"
           aria-label="Rechercher un vendeur"
-          placeholder="Nom ou téléphone"
+          placeholder="Nom, e-mail ou téléphone"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -98,8 +100,9 @@ export function SellersPage() {
                 </span>
                 <span className={styles.rowMeta}>{formatInternational(seller.phone)}</span>
                 <span className={styles.rowMeta}>
-                  {seller.documents_submitted ? 'Pièces envoyées' : 'Pièces manquantes'}
-                  {!seller.phone_verified && ' · téléphone non confirmé'}
+                  {seller.email}
+                  {seller.email_verified ? '' : ' · e-mail non confirmé'}
+                  {seller.payout_set ? '' : ' · compte de versement manquant'}
                 </span>
                 <span className={styles.rowMeta}>
                   Inscrit le {formatShortDay(seller.created_at)}

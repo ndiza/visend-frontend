@@ -82,7 +82,7 @@ export function SubscriptionCard({
       {done && <Notice tone="success" title={done} />}
       {error && <Notice tone="danger" title={error} />}
 
-      <div className={styles.tools}>
+      <div className={styles.fields}>
         <label className={styles.group}>
           <span className={styles.muted}>Niveau</span>
           <select

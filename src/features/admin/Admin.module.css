@@ -423,6 +423,17 @@
   gap: var(--space-2);
 }
 
+/* Champs empilés sur toute la largeur de la carte (niveau, durée…), lisibles même étroits. */
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 8rem);
+  gap: var(--space-2);
+}
+
+.fields .select {
+  width: 100%;
+}
+
 .groupTitle {
   margin: var(--space-2) 0 0;
   font-size: 15px;

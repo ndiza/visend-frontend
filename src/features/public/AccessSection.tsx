@@ -1,0 +1,147 @@
+import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
+
+import { formatXof } from '../../shared/lib/money';
+import { Icon } from './icons';
+import type { IconName } from './icons';
+import { useInView } from './useInView';
+import styles from './AccessSection.module.css';
+
+/**
+ * Identité « Access Digital » (DEC-117) : l'arc du logo, les trois accès que donne la
+ * plateforme et quelques faits chiffrés. Aucun chiffre inventé : tout vient des règles
+ * confirmées (aucun frais par commande, commission en 24 h ouvrées, retours pris en charge
+ * les 3 premiers mois) ou de l'API (nombre de niveaux).
+ */
+
+/** Arc du logo, tracé à l'apparition (souligne un mot du titre). */
+export function BrandArc() {
+  return (
+    <svg className={styles.arc} viewBox="0 0 300 24" aria-hidden="true">
+      <path d="M4 18 C 90 2, 210 2, 296 14" pathLength={1} />
+    </svg>
+  );
+}
+
+/** Grille de points « digitale » derrière le titre de l'accueil (décor). */
+export function HeroGrid() {
+  return <div className={styles.heroGrid} aria-hidden="true" />;
+}
+
+/** Petite étiquette de marque au-dessus du titre de l'accueil. */
+export function BrandTag() {
+  return (
+    <span className={styles.tag}>
+      <span className={styles.tagDot} aria-hidden="true" />
+      Access Digital Groupe · Sénégal
+    </span>
+  );
+}
+
+const PILLARS: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'bag',
+    title: 'Accès aux produits',
+    text: 'Un catalogue prêt à vendre, avec photos et vidéos, selon votre niveau. Rien à acheter à l’avance.',
+  },
+  {
+    icon: 'truck',
+    title: 'Accès à vos clients',
+    text: 'Vous partagez sur WhatsApp et vos réseaux. Nous préparons, livrons et encaissons pour vous, partout au Sénégal.',
+  },
+  {
+    icon: 'coins',
+    title: 'Accès à vos gains',
+    text: 'Votre commission arrive sur Wave ou Orange Money, dans les 24 h ouvrées après la livraison payée.',
+  },
+];
+
+/** Section « Votre accès au commerce digital » : trois accès, qui apparaissent l'un après l'autre. */
+export function AccessPillars() {
+  const [ref, visible] = useInView<HTMLElement>();
+  return (
+    <section
+      ref={ref}
+      className={`${styles.access} ${visible ? styles.visible : ''}`}
+      aria-labelledby="access"
+    >
+      <div className={styles.grid} aria-hidden="true" />
+      <div className={styles.head}>
+        <span className={styles.kicker}>Access Digital</span>
+        <h2 id="access" className={styles.title}>
+          Votre accès au <span className={styles.accent}>commerce digital</span>
+          <BrandArc />
+        </h2>
+      </div>
+      <ol className={styles.pillars}>
+        {PILLARS.map((pillar, i) => (
+          <li key={pillar.title} className={styles.pillar} style={{ '--i': i } as CSSProperties}>
+            <span className={styles.index} aria-hidden="true">
+              0{i + 1}
+            </span>
+            <span className={styles.icon}>
+              <Icon name={pillar.icon} />
+            </span>
+            <h3>{pillar.title}</h3>
+            <p>{pillar.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Nombre qui monte de 0 à sa valeur à l'apparition (immobile si animations réduites). */
+function CountUp({ value, run }: { value: number; run: boolean }) {
+  // Avancement de l'animation (0 → 1), mis à jour seulement par la boucle d'animation.
+  const [progress, setProgress] = useState<number | null>(null);
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+    if (!run || reduced || value === 0) return;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / 1100, 1);
+      setProgress(t);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [run, value]);
+  const shown = progress === null ? value : Math.round(value * (1 - (1 - progress) ** 3));
+  return <>{shown}</>;
+}
+
+/** Bande de faits chiffrés. `levels` vient de l'API (nombre de niveaux d'abonnement). */
+export function FactsBand({ levels }: { levels: number | null }) {
+  const [ref, visible] = useInView<HTMLDivElement>(0.4);
+  const facts = [
+    { value: 0, unit: '', money: true, label: 'de frais par commande' },
+    { value: 24, unit: ' h', label: 'ouvrées pour recevoir votre commission' },
+    ...(levels ? [{ value: levels, unit: '', label: 'niveaux d’abonnement' }] : []),
+    {
+      value: 3,
+      unit: ' mois',
+      label: 'd’aller-retour pris en charge si le client refuse, hors de Dakar',
+    },
+  ];
+  return (
+    <div ref={ref} className={`${styles.facts} ${visible ? styles.visible : ''}`}>
+      {facts.map((fact) => (
+        <div key={fact.label} className={styles.fact}>
+          <strong>
+            {'money' in fact ? (
+              formatXof(fact.value)
+            ) : (
+              <>
+                <CountUp value={fact.value} run={visible} />
+                {fact.unit}
+              </>
+            )}
+          </strong>
+          <span>{fact.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}

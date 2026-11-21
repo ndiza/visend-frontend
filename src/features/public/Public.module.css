@@ -3,6 +3,8 @@
 /* ---------- En-tête de page ---------- */
 .hero {
   position: relative;
+  /* Garde la grille de points (décor) derrière le contenu. */
+  isolation: isolate;
   display: grid;
   gap: var(--space-6);
   padding: var(--space-6) 0 var(--space-7);
