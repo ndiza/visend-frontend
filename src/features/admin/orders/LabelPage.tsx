@@ -9,7 +9,7 @@ import type { AdminOrder } from '../api';
 import styles from './Label.module.css';
 
 /**
- * Étiquette du colis au nom de VISEND, avec le code de commande lisible (DEC-98).
+ * Étiquette du colis au nom d’Access Digital Groupe, avec le code de commande lisible (DEC-98).
  * Ni le nom du vendeur ni les prix n'y figurent.
  */
 export function LabelPage() {
@@ -47,7 +47,7 @@ export function LabelPage() {
 
       <article className={styles.label} aria-label="Étiquette du colis">
         <div className={styles.brand}>
-          <strong>VISEND</strong>
+          <strong>Access Digital Groupe</strong>
           <span>{order.delivery.is_dakar ? 'Dakar' : 'Hors de Dakar'}</span>
         </div>
 
@@ -76,7 +76,7 @@ export function LabelPage() {
           {order.carrier.name &&
             ` · ${order.carrier.kind === 'external_carrier' ? 'Transporteur' : 'Livreur'} : ${order.carrier.name}`}
           <br />
-          En cas de problème, appelez VISEND en donnant le code {order.code}.
+          En cas de problème, appelez Access Digital Groupe en donnant le code {order.code}.
         </div>
       </article>
     </div>

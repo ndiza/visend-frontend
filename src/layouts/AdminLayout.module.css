@@ -22,6 +22,13 @@
   display: none;
 }
 
+.phoneBrand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
 .nav {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -63,15 +70,11 @@
   color: var(--color-accent);
 }
 
+/* Toute la largeur de l'écran, quel qu'il soit (marges fluides). */
 .main {
-  max-width: 1180px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-4) calc(88px + env(safe-area-inset-bottom, 0px));
-}
-
-/* Tableau de bord : toute la largeur disponible (jusqu'à un très grand écran). */
-.wide {
-  max-width: 1640px;
+  padding: var(--space-4) var(--page-gutter) calc(88px + env(safe-area-inset-bottom, 0px));
 }
 
 .state {
@@ -128,6 +131,10 @@
 
 /* Ordinateur : colonne de navigation à gauche. */
 @media (width >= 900px) {
+  .phoneBrand {
+    display: none;
+  }
+
   .side {
     top: 0;
     right: auto;
@@ -216,12 +223,16 @@
   }
 
   .main {
-    padding: var(--space-6) var(--space-6) var(--space-7);
+    padding: var(--space-6) var(--page-gutter) var(--space-7);
   }
 }
 
 /* Impression (étiquette du colis) : seule la page imprimée reste. */
 @media print {
+  .phoneBrand {
+    display: none;
+  }
+
   .side {
     display: none;
   }

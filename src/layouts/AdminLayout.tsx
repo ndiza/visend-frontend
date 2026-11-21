@@ -162,11 +162,12 @@ export function AdminLayout() {
           </button>
         </nav>
       </aside>
-      <main
-        className={
-          pathname.replace(/\/+$/, '') === '/admin' ? `${styles.main} ${styles.wide}` : styles.main
-        }
-      >
+      <main className={styles.main}>
+        {/* Téléphone : logo en haut de chaque écran, comme dans l'espace vendeur. */}
+        <div className={styles.phoneBrand}>
+          <Logo size={26} />
+          <span className={styles.tag}>Admin</span>
+        </div>
         {ready && showBack && (
           <Link to="/admin" className={styles.back} aria-label="Retour à l’accueil">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">

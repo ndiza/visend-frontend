@@ -706,7 +706,8 @@ function OrderSent({ order }: { order: CreatedOrder }) {
         </span>
         <h1 className={styles.title}>Commande envoyée</h1>
         <p className={styles.muted}>
-          VISEND prépare la livraison pour {order.customer.name} à {order.delivery.city}.
+          Access Digital Groupe prépare la livraison pour {order.customer.name} à{' '}
+          {order.delivery.city}.
         </p>
       </div>
       <Card className={styles.announce}>

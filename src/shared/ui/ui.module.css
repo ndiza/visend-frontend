@@ -319,19 +319,17 @@
   border: 1px solid var(--color-border-subtle);
 }
 
-/* Logo : symbole V-flèche et mot « visend ». */
+/* Logo Access Digital Groupe (image). */
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  color: var(--color-text-primary);
   text-decoration: none;
 }
 
-.wordmark {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+.logoImage {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .card {

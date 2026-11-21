@@ -103,11 +103,11 @@ export function OutsideDeliveryPage() {
   ].filter(Boolean) as string[];
   const clientMessage =
     due !== null
-      ? `Bonjour ${order.customer.name}, pour recevoir votre colis VISEND, merci de payer ${formatXof(due)}` +
+      ? `Bonjour ${order.customer.name}, pour recevoir votre colis Access Digital Groupe, merci de payer ${formatXof(due)}` +
         (numbers.length ? ` par ${numbers.join(' ou ')}.` : '.') +
-        ' Le colis vous sera remis dès que VISEND aura reçu le paiement.'
+        ' Le colis vous sera remis dès qu’Access Digital Groupe aura reçu le paiement.'
       : '';
-  const carrierMessage = `VISEND : paiement reçu pour la commande de ${order.customer.name} (${order.delivery.city}). Vous pouvez remettre le colis.`;
+  const carrierMessage = `Access Digital Groupe : paiement reçu pour la commande de ${order.customer.name} (${order.delivery.city}). Vous pouvez remettre le colis.`;
 
   async function confirmPayment() {
     if (!order) return;
@@ -204,7 +204,7 @@ export function OutsideDeliveryPage() {
           </div>
 
           <Card>
-            <h2 className={styles.cardTitle}>2. Le client paie VISEND</h2>
+            <h2 className={styles.cardTitle}>2. Le client paie Access Digital Groupe</h2>
             {numbers.length ? (
               numbers.map((n) => (
                 <p key={n} className={styles.muted}>
@@ -232,7 +232,9 @@ export function OutsideDeliveryPage() {
           </Card>
 
           <Card>
-            <h2 className={styles.cardTitle}>3. Paiement reçu sur le compte de VISEND</h2>
+            <h2 className={styles.cardTitle}>
+              3. Paiement reçu sur le compte d’Access Digital Groupe
+            </h2>
             <ChoiceGroup
               legend="Reçu sur"
               name="wallet"

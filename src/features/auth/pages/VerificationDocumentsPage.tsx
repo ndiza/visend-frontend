@@ -104,7 +104,7 @@ export function VerificationDocumentsPage() {
           onChange={onFile}
         />
         <Notice title="Votre CNI reste privée">
-          Elle n’est visible que par l’équipe VISEND, pour vérifier votre identité.
+          Elle n’est visible que par l’équipe Access Digital Groupe, pour vérifier votre identité.
         </Notice>
         <ChoiceGroup
           legend="Compte pour recevoir vos commissions"

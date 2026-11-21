@@ -22,7 +22,7 @@ const RULES: [method: string, pattern: RegExp, message: string | null][] = [
   ['*', /^\/admin\/(subscriptions|plans)/, 'Abonnement enregistré.'],
   ['*', /^\/admin\/cities/, 'Villes et tarifs enregistrés.'],
   ['*', /^\/admin\/settings/, 'Réglages enregistrés.'],
-  ['POST', /^\/seller\/orders$/, 'Commande envoyée à VISEND.'],
+  ['POST', /^\/seller\/orders$/, 'Commande envoyée à Access Digital Groupe.'],
   ['*', /^\/seller\/orders\//, 'Commande mise à jour.'],
 ];
 

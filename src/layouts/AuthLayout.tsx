@@ -16,7 +16,7 @@ type Props = {
 
 /**
  * Écrans d'accès (DEC-116) : carte de verre centrée, bulle avec icône en haut, gouttes de
- * verre qui flottent autour, bouton retour vers l'accueil public. Vert VISEND (DEC-112).
+ * verre qui flottent autour, bouton retour vers l'accueil public. Vert Access Digital Groupe (DEC-112).
  */
 export function AuthLayout({ title, subtitle, icon = 'user', children }: Props) {
   return (

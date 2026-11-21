@@ -180,7 +180,7 @@ describe('Bannières d’abonnement', () => {
     expect(href).toMatch(/^https:\/\/wa\.me\/221770000000\?text=/);
     // DEC-94 : nom, numéro et niveau dans le message prérempli.
     expect(new URL(href).searchParams.get('text')).toBe(
-      'Bonjour, je suis Awa Diop (77\u00a0000\u00a000\u00a001), je souhaite renouveler mon abonnement VISEND au Niveau 2.',
+      'Bonjour, je suis Awa Diop (77\u00a0000\u00a000\u00a001), je souhaite renouveler mon abonnement Access Digital Groupe au Niveau 2.',
     );
   });
 

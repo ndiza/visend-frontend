@@ -104,7 +104,7 @@ export function HomePage() {
           </svg>
           <input
             type="search"
-            placeholder="Rechercher un produit à vendre"
+            placeholder="Rechercher un produit"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -365,7 +365,8 @@ function AccountBanner() {
   if (status === 'pending_review') {
     return (
       <Notice title="Compte en cours de vérification">
-        L’équipe VISEND vérifie votre compte. Vous pourrez commander dès la validation.
+        L’équipe Access Digital Groupe vérifie votre compte. Vous pourrez commander dès la
+        validation.
       </Notice>
     );
   }

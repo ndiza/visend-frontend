@@ -216,7 +216,7 @@ describe('A1 Accueil admin', () => {
     expect(text()).toContain('Prix d’achat à saisir : Montre.');
     expect(text()).not.toContain(xof(120_000 + 29_800 + 5_000));
     expect(text()).toContain('Seuil : 5');
-    expect(text()).toContain(`Frais de retour payés par VISEND${xof(5_000)}`);
+    expect(text()).toContain(`Frais de retour payés par Access Digital Groupe${xof(5_000)}`);
     expect(text()).toContain(`Retenues récupérées sur les vendeurs${xof(3_000)}`);
   });
 });
@@ -651,7 +651,9 @@ describe('Réglages', () => {
       },
     });
     type(
-      await screen.findByLabelText('Numéro Wave de VISEND').then(() => 'Numéro Wave de VISEND'),
+      await screen
+        .findByLabelText('Numéro Wave d’Access Digital Groupe')
+        .then(() => 'Numéro Wave d’Access Digital Groupe'),
       'TEST 70 000 00 00',
     );
     click('Enregistrer');
@@ -730,7 +732,7 @@ describe('Produit manquant (admin)', () => {
 });
 
 describe('Étiquette du colis', () => {
-  it('au nom de VISEND, avec le code lisible, sans vendeur ni prix', async () => {
+  it('au nom d’Access Digital Groupe, avec le code lisible, sans vendeur ni prix', async () => {
     const print = vi.fn();
     vi.stubGlobal('print', print);
     renderAt('/admin/commandes/o1/etiquette', {
@@ -746,7 +748,7 @@ describe('Étiquette du colis', () => {
     });
     const label = await screen.findByRole('article', { name: 'Étiquette du colis' });
 
-    expect(label).toHaveTextContent('VISEND');
+    expect(label).toHaveTextContent('Access Digital Groupe');
     expect(label).toHaveTextContent('VS-7K3M9P');
     expect(label).toHaveTextContent('Fatou Sall');
     expect(label).toHaveTextContent('2 articles'); // 1 montre (1 manquante) + 1 lampe

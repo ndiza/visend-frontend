@@ -1,5 +1,5 @@
 /**
- * Client HTTP minimal de l'API VISEND.
+ * Client HTTP minimal de l'API Access Digital Groupe.
  *
  * - Même origine + cookie de session (ADR-0006) : `credentials: 'same-origin'`.
  * - En-tête X-CSRFToken sur les méthodes qui modifient des données.

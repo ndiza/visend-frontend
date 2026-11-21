@@ -56,7 +56,7 @@ export const ARGUMENTS = [
   },
 ] as const;
 
-/** Partage des rôles : ce que fait le vendeur, ce que fait VISEND. */
+/** Partage des rôles : ce que fait le vendeur, ce que fait Access Digital Groupe. */
 export const ROLES = {
   seller: [
     'Choisir les produits',
@@ -74,7 +74,7 @@ export const ROLES = {
 export const FAQ = [
   {
     q: 'Qui peut devenir vendeur ?',
-    a: 'Les particuliers comme les entreprises. Vous confirmez votre téléphone par SMS, vous envoyez une photo de votre carte d’identité et un compte Wave ou Orange Money à votre nom. Votre compte est ensuite validé par notre équipe.',
+    a: 'Les particuliers comme les entreprises. Vous créez votre compte avec votre nom, votre e-mail, votre téléphone et un mot de passe : il est actif tout de suite. Ensuite, vous ajoutez dans votre espace un compte Wave ou Orange Money à votre nom, pour recevoir vos commissions.',
   },
   {
     q: 'Quels produits puis-je vendre ?',
@@ -117,7 +117,7 @@ export const PRICING_FAQ = [
 export const JOURNEY = [
   {
     title: 'Inscrivez-vous',
-    text: 'Votre numéro de téléphone, un code reçu par SMS, une photo de votre carte d’identité et votre compte Wave ou Orange Money. Notre équipe valide votre compte.',
+    text: 'Votre nom, votre e-mail, votre téléphone et un mot de passe : votre compte est actif tout de suite. Vous confirmez votre e-mail grâce au lien reçu, puis vous ajoutez votre compte Wave ou Orange Money pour être payé.',
   },
   {
     title: 'Choisissez votre niveau',
@@ -133,7 +133,7 @@ export const JOURNEY = [
   },
   {
     title: 'Nous préparons et livrons',
-    text: 'Le stock est réservé dès la commande. Le colis part avec une étiquette VISEND. Vous suivez chaque étape depuis votre téléphone.',
+    text: 'Le stock est réservé dès la commande. Le colis part avec une étiquette Access Digital Groupe. Vous suivez chaque étape depuis votre téléphone.',
   },
   {
     title: 'Le client paie à la réception',
@@ -151,14 +151,14 @@ export const DELIVERY_ZONES = [
     points: [
       'Livraison gratuite pour le client',
       'Le client paie les produits en espèces au livreur',
-      'Votre commission est versée dans les 24 h ouvrées après la remise des espèces à VISEND',
+      'Votre commission est versée dans les 24 h ouvrées après la remise des espèces à Access Digital Groupe',
     ],
   },
   {
     title: 'Hors de Dakar',
     points: [
       'Le transport est payé par le client, selon le tarif de sa ville',
-      'Le client voit le colis, garde ce qu’il veut et paie par Wave ou Orange Money directement à VISEND',
+      'Le client voit le colis, garde ce qu’il veut et paie par Wave ou Orange Money directement à Access Digital Groupe',
       'Votre commission est versée dans les 24 h ouvrées après la réception du paiement',
     ],
   },
@@ -171,7 +171,7 @@ export const SPECIAL_CASES = [
   },
   {
     q: 'Le client refuse tout le colis hors de Dakar',
-    a: 'Pendant vos 3 premiers mois, VISEND paie l’aller-retour. Ensuite, ce montant (2 fois le tarif de la ville) est déduit de vos prochaines commissions, et vous le voyez clairement dans votre espace.',
+    a: 'Pendant vos 3 premiers mois, Access Digital Groupe paie l’aller-retour. Ensuite, ce montant (2 fois le tarif de la ville) est déduit de vos prochaines commissions, et vous le voyez clairement dans votre espace.',
   },
   {
     q: 'Un produit manque avant l’envoi',

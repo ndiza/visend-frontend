@@ -57,7 +57,7 @@ export function OrderDetailPage() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.code === 'cancellation_not_allowed'
-          ? 'La commande est déjà en préparation : seul VISEND peut encore l’annuler.'
+          ? 'La commande est déjà en préparation : seul Access Digital Groupe peut encore l’annuler.'
           : 'L’annulation n’a pas abouti. Réessayez.',
       );
       setConfirming(false);
@@ -143,7 +143,7 @@ export function OrderDetailPage() {
         <Card className={styles.confirm}>
           <h2 className={styles.cardTitle}>Un produit manque</h2>
           <p>
-            VISEND n’a pas trouvé{' '}
+            Access Digital Groupe n’a pas trouvé{' '}
             {order.items
               .filter((i) => i.quantity_missing > 0)
               .map((i) => `${i.quantity_missing} × ${i.product_name}`)
@@ -197,13 +197,13 @@ export function OrderDetailPage() {
       ) : waitingMoney ? (
         <Notice title="Livrée : en attente de l’encaissement">
           {order.delivery.is_dakar
-            ? 'Votre commission sera calculée dès que le livreur aura remis les espèces à VISEND.'
-            : 'Votre commission sera calculée dès que VISEND aura reçu le paiement du client.'}
+            ? 'Votre commission sera calculée dès que le livreur aura remis les espèces à Access Digital Groupe.'
+            : 'Votre commission sera calculée dès qu’Access Digital Groupe aura reçu le paiement du client.'}
         </Notice>
       ) : ['confirmed', 'preparing'].includes(order.status) ? (
         <Notice title="Bon à savoir">
-          Si un produit manque au moment de préparer le colis, VISEND vous prévient ici : vous
-          choisissez alors d’envoyer le reste ou d’annuler la commande.
+          Si un produit manque au moment de préparer le colis, Access Digital Groupe vous prévient
+          ici : vous choisissez alors d’envoyer le reste ou d’annuler la commande.
         </Notice>
       ) : null}
 

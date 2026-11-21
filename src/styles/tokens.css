@@ -40,6 +40,10 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+
+  /* Largeur des pages : fluide sur tous les écrans, marges qui grandissent avec l’écran. */
+  --page-max: none;
+  --page-gutter: clamp(16px, 4vw, 80px);
   --space-8: 64px;
   --radius-sm: 8px;
   --radius-md: 16px;

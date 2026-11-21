@@ -58,7 +58,7 @@ describe('Notifications « c’est enregistré »', () => {
     expect(messageFor('PATCH', '/admin/products/p1')).toBe('Produit enregistré.');
     expect(messageFor('POST', '/admin/products/p1/media')).toBe('Photo ou vidéo ajoutée.');
     expect(messageFor('POST', '/admin/sellers/s1/approve')).toBe('Vendeur mis à jour.');
-    expect(messageFor('POST', '/seller/orders')).toBe('Commande envoyée à VISEND.');
+    expect(messageFor('POST', '/seller/orders')).toBe('Commande envoyée à Access Digital Groupe.');
     expect(messageFor('POST', '/auth/login')).toBeNull(); // l'écran change déjà
     expect(messageFor('PUT', '/autre/chose')).toBe('Action enregistrée.');
   });

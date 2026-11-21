@@ -28,21 +28,21 @@ export function AboutPage() {
       <PageHero
         eyebrow="À propos"
         title="Permettre à chacun de vendre, sans stock."
-        lead="VISEND est une plateforme sénégalaise de dropshipping et de logistique. Nous donnons aux vendeurs des produits prêts à vendre et nous gérons tout le reste."
+        lead="Access Digital Groupe est une plateforme sénégalaise de dropshipping et de logistique. Nous donnons aux vendeurs des produits prêts à vendre et nous gérons tout le reste."
       />
 
       <section className={styles.section} aria-labelledby="why">
-        <SectionHead id="why" title="Pourquoi VISEND" />
+        <SectionHead id="why" title="Pourquoi Access Digital Groupe" />
         <div className={styles.prose}>
           <p>
             Vendre en ligne au Sénégal demande souvent d’acheter du stock, de trouver un livreur, de
             courir après l’argent du client. Beaucoup de vendeurs talentueux s’arrêtent là.
           </p>
           <p>
-            VISEND prend en charge cette partie. Les produits sont dans notre dépôt. Nous préparons
-            les colis, nous livrons, nous encaissons à la livraison, et nous versons au vendeur sa
-            commission. Le vendeur, lui, se concentre sur ce qu’il fait de mieux : trouver des
-            clients.
+            Access Digital Groupe prend en charge cette partie. Les produits sont dans notre dépôt.
+            Nous préparons les colis, nous livrons, nous encaissons à la livraison, et nous versons
+            au vendeur sa commission. Le vendeur, lui, se concentre sur ce qu’il fait de mieux :
+            trouver des clients.
           </p>
         </div>
       </section>

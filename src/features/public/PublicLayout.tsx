@@ -56,7 +56,7 @@ export function PublicLayout() {
       </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link to="/" className={styles.brand} aria-label="VISEND, accueil">
+          <Link to="/" className={styles.brand} aria-label="Access Digital Groupe, accueil">
             <Logo size={32} />
           </Link>
 
@@ -135,7 +135,7 @@ export function PublicLayout() {
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
-            <Logo size={32} />
+            <Logo size={32} tone="light" />
             <p>
               Vendez sans stock. Nous stockons, livrons, encaissons et vous versons votre
               commission.
@@ -146,8 +146,8 @@ export function PublicLayout() {
               </a>
             )}
           </div>
-          <nav className={styles.footerCol} aria-label="VISEND">
-            <h2>VISEND</h2>
+          <nav className={styles.footerCol} aria-label="Access Digital Groupe">
+            <h2>Access Digital Groupe</h2>
             {NAV.map((item) => (
               <Link key={item.to} to={item.to}>
                 {item.label}
@@ -174,7 +174,9 @@ export function PublicLayout() {
             ))}
           </nav>
         </div>
-        <p className={styles.copyright}>© {new Date().getFullYear()} VISEND · Sénégal</p>
+        <p className={styles.copyright}>
+          © {new Date().getFullYear()} Access Digital Groupe · Sénégal
+        </p>
       </footer>
 
       <div className={styles.stickyBar}>

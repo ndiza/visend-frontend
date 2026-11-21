@@ -24,7 +24,7 @@ type Tab = 'due' | 'pending' | 'history';
 /**
  * SC-38 : commissions à verser, triées par échéance (DEC-63). Versement validé par l'admin,
  * un vendeur à la fois (DEC-62) ; un versement par vendeur et par jour, qui regroupe tout le dû
- * (DEC-101) ; virement manuel depuis le compte VISEND avec référence (DEC-102) ; commissions
+ * (DEC-101) ; virement manuel depuis le compte Access Digital Groupe avec référence (DEC-102) ; commissions
  * gelées d'un vendeur suspendu (DEC-80).
  */
 export function AdminCommissionsPage() {
@@ -57,7 +57,7 @@ export function AdminCommissionsPage() {
       const payout = await createPayout(commissions.map((c) => c.id));
       setNotice({
         tone: 'success',
-        text: `Versement de ${formatXof(payout.amount_xof)} validé pour ${payout.seller.full_name}. Faites le virement depuis le compte VISEND, puis saisissez sa référence dans « Virements à faire ».`,
+        text: `Versement de ${formatXof(payout.amount_xof)} validé pour ${payout.seller.full_name}. Faites le virement depuis le compte Access Digital Groupe, puis saisissez sa référence dans « Virements à faire ».`,
       });
       load();
     } catch (err) {
@@ -175,7 +175,7 @@ export function AdminCommissionsPage() {
                       <p>
                         Valider le versement du jour pour {seller.full_name} ? Il regroupe toutes
                         ses commissions dues ; le montant total est calculé par la plateforme. Vous
-                        ferez ensuite le virement depuis le compte VISEND vers{' '}
+                        ferez ensuite le virement depuis le compte Access Digital Groupe vers{' '}
                         {WALLETS[seller.payout.wallet] ?? '—'}{' '}
                         {seller.payout.phone ? formatInternational(seller.payout.phone) : ''}.
                       </p>

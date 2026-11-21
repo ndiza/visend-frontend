@@ -1,9 +1,11 @@
-/* Écrans d'accès (DEC-116) : verre et gouttes, vert VISEND (DEC-112). Mobile d'abord. */
+/* Écrans d'accès (DEC-116) : verre et gouttes, vert de la marque (DEC-112). Mobile d'abord. */
 .page {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
   display: grid;
+  /* minmax(0, 1fr) : la carte ne dépasse jamais l'écran, même si un champ est large. */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 88px var(--space-4) var(--space-7);
   background:

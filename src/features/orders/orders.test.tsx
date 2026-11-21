@@ -323,7 +323,9 @@ describe('SC-16 Détail d’une commande', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Annuler la commande' }));
     fireEvent.click(screen.getByRole('button', { name: 'Oui, annuler la commande' }));
 
-    expect(await screen.findByText(/seul VISEND peut encore l’annuler/)).toBeVisible();
+    expect(
+      await screen.findByText(/seul Access Digital Groupe peut encore l’annuler/),
+    ).toBeVisible();
   });
 
   it('montre ce que le client a gardé', async () => {
@@ -402,7 +404,9 @@ describe('Produit manquant (vendeur)', () => {
         },
       },
     });
-    expect(await screen.findByText(/VISEND n’a pas trouvé 1 × Montre connectée/)).toBeVisible();
+    expect(
+      await screen.findByText(/Access Digital Groupe n’a pas trouvé 1 × Montre connectée/),
+    ).toBeVisible();
     expect(text()).toContain('1 manquant');
     fireEvent.click(screen.getByRole('button', { name: 'Envoyer le reste' }));
     fireEvent.click(screen.getByRole('button', { name: 'Oui, envoyer le reste' }));

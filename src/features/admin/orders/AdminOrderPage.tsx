@@ -173,7 +173,9 @@ export function AdminOrderPage() {
               {order.carrier.name && (
                 <div>
                   <dt>
-                    {order.carrier.kind === 'external_carrier' ? 'Transporteur' : 'Livreur VISEND'}
+                    {order.carrier.kind === 'external_carrier'
+                      ? 'Transporteur'
+                      : 'Livreur Access Digital Groupe'}
                   </dt>
                   <dd>{order.carrier.name}</dd>
                 </div>
@@ -204,7 +206,7 @@ export function AdminOrderPage() {
                   value={carrierKind}
                   onChange={setCarrierKind}
                   options={[
-                    { value: 'visend_courier', label: 'Livreur VISEND' },
+                    { value: 'visend_courier', label: 'Livreur Access Digital Groupe' },
                     { value: 'external_carrier', label: 'Transporteur' },
                   ]}
                 />

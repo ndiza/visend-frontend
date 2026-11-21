@@ -470,6 +470,17 @@
   font-weight: 700;
 }
 
+/* Bouton présenté comme un lien (Se déconnecter) : sans cadre ni fond du navigateur. */
+button.textLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Liste déroulante avec libellé visible (catégorie du produit, DEC-114). */
 .selectField {
   display: flex;

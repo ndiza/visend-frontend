@@ -20,7 +20,7 @@ const MESSAGES: Record<string, string> = {
   invalid_document: 'Photo de la CNI refusée : JPG, PNG ou WebP, 10 Mo maximum, bien lisible.',
   invalid_wallet: 'Choisissez Wave ou Orange Money.',
   documents_locked:
-    'Votre compte a déjà été examiné : contactez VISEND pour modifier ces informations.',
+    'Votre compte a déjà été examiné : contactez Access Digital Groupe pour modifier ces informations.',
   throttled: 'Trop de tentatives. Patientez une minute avant de réessayer.',
 };
 

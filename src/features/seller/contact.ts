@@ -16,7 +16,7 @@ export function renewUrl(me: Me, level: number | null): string | null {
   const target = level !== null ? ` au Niveau ${level}` : '';
   return whatsappUrl(
     undefined,
-    `Bonjour, je suis ${who(me)}, je souhaite renouveler mon abonnement VISEND${target}.`,
+    `Bonjour, je suis ${who(me)}, je souhaite renouveler mon abonnement Access Digital Groupe${target}.`,
   );
 }
 
@@ -25,7 +25,7 @@ export function upgradeUrl(me: Me, level: number | null): string | null {
   const target = level !== null ? ` au Niveau ${level + 1}` : ' au niveau supérieur';
   return whatsappUrl(
     undefined,
-    `Bonjour, je suis ${who(me)}, je souhaite passer${target} sur VISEND.`,
+    `Bonjour, je suis ${who(me)}, je souhaite passer${target} sur Access Digital Groupe.`,
   );
 }
 
@@ -33,6 +33,6 @@ export function upgradeUrl(me: Me, level: number | null): string | null {
 export function subscribeUrl(me: Me): string | null {
   return whatsappUrl(
     undefined,
-    `Bonjour, je suis ${who(me)}, je souhaite choisir un abonnement VISEND.`,
+    `Bonjour, je suis ${who(me)}, je souhaite choisir un abonnement Access Digital Groupe.`,
   );
 }

@@ -5,7 +5,7 @@ import styles from './Admin.module.css';
 
 /**
  * Chiffre d'affaires du mois en 3 montants séparés, sans total, et marge. Le transport est
- * reversé au transporteur : ce n'est pas un revenu de VISEND. Une marge n'est jamais affichée
+ * reversé au transporteur : ce n'est pas un revenu d’Access Digital Groupe. Une marge n'est jamais affichée
  * si un prix d'achat manque.
  */
 export function MonthCard({ month }: { month: AdminIndicators['month'] }) {
@@ -32,7 +32,7 @@ export function MonthCard({ month }: { month: AdminIndicators['month'] }) {
           </dd>
         </div>
         <div>
-          <dt>Frais de retour payés par VISEND</dt>
+          <dt>Frais de retour payés par Access Digital Groupe</dt>
           <dd>{formatXof(month.return_costs_xof)}</dd>
         </div>
         <div>

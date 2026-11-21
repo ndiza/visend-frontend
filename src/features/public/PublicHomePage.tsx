@@ -39,9 +39,9 @@ export function PublicHomePage() {
 
       <section className={home.ticker} aria-labelledby="args">
         <h2 id="args" className={styles.visuallyHidden}>
-          Pourquoi VISEND
+          Pourquoi Access Digital Groupe
         </h2>
-        <Marquee label="Pourquoi VISEND" speed={30}>
+        <Marquee label="Pourquoi Access Digital Groupe" speed={30}>
           {ARGUMENTS.map((arg) => (
             <div key={arg.title} className={home.chip}>
               <span className={home.chipIcon}>
@@ -86,7 +86,7 @@ export function PublicHomePage() {
             </ul>
           </div>
           <div className={`${styles.card} ${styles.roleCardDark} ${styles.hoverable}`}>
-            <h3>VISEND</h3>
+            <h3>Access Digital Groupe</h3>
             <ul className={styles.checkList}>
               {ROLES.visend.map((item) => (
                 <li key={item}>

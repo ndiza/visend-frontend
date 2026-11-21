@@ -7,7 +7,7 @@ import { StockThresholdCard } from './StockThresholdCard';
 import type { ReceivingAccounts } from './api';
 import styles from './Admin.module.css';
 
-/** Réglages : numéros Wave / Orange Money de VISEND qui reçoivent les paiements (DEC-96). */
+/** Réglages : numéros Wave / Orange Money d’Access Digital Groupe qui reçoivent les paiements (DEC-96). */
 export function SettingsPage() {
   const [form, setForm] = useState<ReceivingAccounts | null>(null);
   const [saved, setSaved] = useState<string>();
@@ -50,12 +50,12 @@ export function SettingsPage() {
             Affichés à l’admin pendant l’appel du transporteur et dans le message envoyé au client.
           </p>
           <TextField
-            label="Numéro Wave de VISEND"
+            label="Numéro Wave d’Access Digital Groupe"
             value={form.wave_number}
             onChange={(e) => setForm({ ...form, wave_number: e.target.value })}
           />
           <TextField
-            label="Numéro Orange Money de VISEND"
+            label="Numéro Orange Money d’Access Digital Groupe"
             value={form.orange_money_number}
             onChange={(e) => setForm({ ...form, orange_money_number: e.target.value })}
           />

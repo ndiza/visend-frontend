@@ -16,6 +16,12 @@
   color: var(--color-text-secondary);
 }
 
+/* Lien dans le texte : vert de la marque, jamais le violet du navigateur. */
+.link {
+  color: var(--color-accent-strong);
+  font-weight: 700;
+}
+
 .rows {
   display: flex;
   flex-direction: column;

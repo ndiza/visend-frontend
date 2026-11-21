@@ -218,3 +218,10 @@
     padding-top: var(--space-6);
   }
 }
+
+/* Grand écran : le titre et la scène grandissent avec la page, pas de vide sur les côtés. */
+@media (width >= 1280px) {
+  .heroSplit {
+    min-height: min(78vh, 820px);
+  }
+}

@@ -152,7 +152,10 @@ export function AccountPage() {
       </Card>
 
       <p className={styles.muted}>
-        <Link to="/">Voir le site VISEND</Link> (vous restez connecté)
+        <Link to="/" className={styles.link}>
+          Voir le site Access Digital Groupe
+        </Link>{' '}
+        (vous restez connecté)
       </p>
       <Button variant="secondary" onClick={() => void onLogout()}>
         Se déconnecter

@@ -104,7 +104,9 @@ describe('Page publique', () => {
     expect(
       screen.getByRole('button', { name: 'Relancer le défilement : Produits à vendre' }),
     ).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Mettre en pause : Pourquoi VISEND' })).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Mettre en pause : Pourquoi Access Digital Groupe' }),
+    ).toBeVisible();
   });
 
   it('le carrousel se pilote aussi avec des flèches', async () => {

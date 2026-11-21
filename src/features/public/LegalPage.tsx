@@ -18,8 +18,8 @@ export function LegalPage({ kind }: { kind: 'mentions' | 'confidentialite' }) {
         title={isPrivacy ? 'Confidentialité' : 'Mentions légales'}
         lead={
           isPrivacy
-            ? 'Comment VISEND utilise et protège vos informations.'
-            : 'Les informations sur l’éditeur et l’hébergeur de VISEND.'
+            ? 'Comment Access Digital Groupe utilise et protège vos informations.'
+            : 'Les informations sur l’éditeur et l’hébergeur d’Access Digital Groupe.'
         }
       />
       <div className={styles.prose}>
@@ -32,18 +32,13 @@ export function LegalPage({ kind }: { kind: 'mentions' | 'confidentialite' }) {
             <h2>Les informations que nous demandons</h2>
             <ul>
               <li>
-                Vendeur : numéro de téléphone, photo de la carte d’identité, compte Wave ou Orange
-                Money.
+                Vendeur : nom, adresse e-mail, numéro de téléphone, compte Wave ou Orange Money.
               </li>
               <li>
                 Client final : nom, téléphone et adresse de livraison, saisis par le vendeur pour
                 livrer la commande.
               </li>
             </ul>
-            <p>
-              La photo de la carte d’identité n’est visible que par l’équipe VISEND, pour vérifier
-              votre compte.
-            </p>
           </>
         )}
         <p>

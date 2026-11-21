@@ -106,7 +106,7 @@ export function Unavailable() {
 /** Bandeau sombre de fin de page : inscription et contact WhatsApp. */
 export function FinalBand({
   title = 'Prêt à vendre ?',
-  text = 'Inscrivez-vous en quelques minutes. Notre équipe valide votre compte, puis vous choisissez votre niveau.',
+  text = 'Inscrivez-vous en quelques minutes : votre compte est actif tout de suite, puis vous choisissez votre niveau.',
 }: {
   title?: string;
   text?: string;

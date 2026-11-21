@@ -19,9 +19,6 @@ const TABS = [
   { to: '/app/compte', label: 'Compte', icon: 'user', end: false },
 ] as const;
 
-/** Écrans en pleine largeur sur ordinateur (listes et tableaux) ; les formulaires restent étroits. */
-const WIDE = new Set(['/app', '/app/catalogue', '/app/commissions', '/app/commandes']);
-
 /** Où mène le bouton retour de la barre du haut, selon l'écran. Aucun retour sur l'Accueil. */
 function backFor(pathname: string): { to: string; label: string } | null {
   const path = pathname.replace(/\/+$/, '');
@@ -96,7 +93,7 @@ export function SellerLayout() {
   return (
     <div className={styles.shell}>
       <aside className={styles.side}>
-        <Link to="/app" className={styles.sideBrand} aria-label="VISEND, accueil">
+        <Link to="/app" className={styles.sideBrand} aria-label="Access Digital Groupe, accueil">
           <Logo size={32} />
         </Link>
       </aside>
@@ -130,7 +127,7 @@ export function SellerLayout() {
             <Link
               to="/"
               className={styles.site}
-              aria-label="Voir le site VISEND"
+              aria-label="Voir le site Access Digital Groupe"
               title="Voir le site"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -148,11 +145,7 @@ export function SellerLayout() {
           </div>
         </div>
       </header>
-      <main
-        className={
-          WIDE.has(pathname.replace(/\/+$/, '')) ? `${styles.main} ${styles.wide}` : styles.main
-        }
-      >
+      <main className={styles.main}>
         {session ? (
           <SellerContext.Provider
             value={{

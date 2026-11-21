@@ -1,7 +1,13 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { ButtonHTMLAttributes, ChangeEvent, InputHTMLAttributes, ReactNode } from 'react';
 
+import logoDark from '../../assets/brand/logo-dark.png';
+import logoLight from '../../assets/brand/logo-light.png';
+import { BRAND_NAME } from '../brand';
 import styles from './ui.module.css';
+
+/** Largeur / hauteur de l'image du logo (890 × 505 après recadrage). */
+const LOGO_RATIO = 890 / 505;
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'secondary';
@@ -48,34 +54,20 @@ export function ArrowIcon() {
   );
 }
 
-/** Logo VISEND : symbole (V dont la branche droite devient une flèche) et mot « visend ». */
-export function Logo({ size = 40, wordmark = true }: { size?: number; wordmark?: boolean }) {
+/**
+ * Logo Access Digital Groupe (DEC-117) : image fournie par le fondateur, fond transparent.
+ * `size` règle la hauteur ; `tone="light"` pour un fond sombre (pied de page).
+ */
+export function Logo({ size = 40, tone = 'dark' }: { size?: number; tone?: 'dark' | 'light' }) {
   return (
     <span className={styles.logo}>
-      <svg width={size} height={size} viewBox="0 0 40 40" role="img" aria-label="VISEND">
-        <rect width="40" height="40" rx="12" fill="#111311" />
-        <path
-          d="M10.5 12.5 19 28.5 30 10"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="3.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M23.5 10H30v6.5"
-          fill="none"
-          stroke="#2ec48c"
-          strokeWidth="3.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      {wordmark && (
-        <span className={styles.wordmark} aria-hidden="true">
-          visend
-        </span>
-      )}
+      <img
+        src={tone === 'light' ? logoLight : logoDark}
+        alt={BRAND_NAME}
+        height={Math.round(size * 1.4)}
+        width={Math.round(size * 1.4 * LOGO_RATIO)}
+        className={styles.logoImage}
+      />
     </span>
   );
 }

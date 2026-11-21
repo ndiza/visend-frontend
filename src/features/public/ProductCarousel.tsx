@@ -11,13 +11,27 @@ const RESUME_AFTER_MS = 3000;
 /** Au-delà de ce déplacement, un glisser à la souris n'est plus un clic. */
 const DRAG_THRESHOLD = 6;
 
+/** Largeur d'un tour de boucle : un groupe de produits (marge comprise). */
+function period(el: HTMLElement) {
+  return el.querySelector<HTMLElement>('[data-group]')?.offsetWidth ?? 0;
+}
+
+/** Garde la position dans le 1er groupe : les suivants sont les copies qui bouclent. */
+function wrapScroll(el: HTMLElement) {
+  const p = period(el);
+  if (p <= 0) return;
+  if (el.scrollLeft >= p) el.scrollLeft -= p;
+  else if (el.scrollLeft <= 0) el.scrollLeft += p;
+}
+
 /**
  * Carrousel des produits publics :
  * - défile seul, en boucle ;
  * - se pousse au doigt, se fait glisser à la souris, avance ou recule avec les flèches ;
  * - s'arrête au survol, au focus, à chaque geste, et reprend 3 s après le dernier ;
  * - bouton Pause / Lecture (WCAG 2.2.2) ; pas de lecture automatique si animations réduites.
- * La 2e copie, qui rend la boucle continue, est cachée aux lecteurs d'écran.
+ * Les copies, qui rendent la boucle continue, sont cachées aux lecteurs d'écran. Il y en a
+ * assez pour toujours dépasser la largeur visible, même sur un très grand écran.
  */
 export function ProductCarousel({ label, children }: { label: string; children: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -26,6 +40,7 @@ export function ProductCarousel({ label, children }: { label: string; children: 
   const idleUntil = useRef(0);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const [paused, setPaused] = useState(false);
+  const [copies, setCopies] = useState(2);
   const pausedRef = useRef(paused);
   useEffect(() => {
     pausedRef.current = paused;
@@ -35,15 +50,24 @@ export function ProductCarousel({ label, children }: { label: string; children: 
     idleUntil.current = performance.now() + RESUME_AFTER_MS;
   };
 
-  /** Garde la position dans la 1re moitié : la 2e est la copie qui boucle. */
   const wrap = () => {
+    if (scroller.current) wrapScroll(scroller.current);
+  };
+
+  // Assez de copies pour couvrir la largeur visible plus un tour : la boucle ne bute jamais.
+  useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const half = el.scrollWidth / 2;
-    if (half <= 0) return;
-    if (el.scrollLeft >= half) el.scrollLeft -= half;
-    else if (el.scrollLeft <= 0) el.scrollLeft += half;
-  };
+    const update = () => {
+      const p = period(el);
+      if (p > 0) setCopies(Math.max(2, Math.ceil(el.clientWidth / p) + 1));
+    };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = scroller.current;
@@ -69,7 +93,7 @@ export function ProductCarousel({ label, children }: { label: string; children: 
         if (step > 0) {
           carry -= step;
           el.scrollLeft += step;
-          wrap();
+          wrapScroll(el);
         }
       }
       frame = requestAnimationFrame(tick);
@@ -84,7 +108,7 @@ export function ProductCarousel({ label, children }: { label: string; children: 
     holdAutoplay();
     const card = el.querySelector<HTMLElement>('[data-card]');
     const distance = (card?.offsetWidth ?? 240) + 12;
-    if (direction < 0 && el.scrollLeft < distance) el.scrollLeft += el.scrollWidth / 2;
+    if (direction < 0 && el.scrollLeft < distance) el.scrollLeft += period(el);
     el.scrollBy({ left: direction * distance, behavior: 'smooth' });
   };
 
@@ -153,10 +177,14 @@ export function ProductCarousel({ label, children }: { label: string; children: 
         }}
       >
         <div className={styles.track}>
-          <div className={styles.group}>{children}</div>
-          <div className={styles.group} aria-hidden="true" inert>
+          <div className={styles.group} data-group>
             {children}
           </div>
+          {Array.from({ length: copies - 1 }, (_, i) => (
+            <div key={i} className={styles.group} aria-hidden="true" inert>
+              {children}
+            </div>
+          ))}
         </div>
       </div>
 
