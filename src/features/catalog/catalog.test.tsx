@@ -193,15 +193,15 @@ describe('Quand le vendeur ne peut pas commander', () => {
 
 describe('Incitation à monter de niveau', () => {
   it('s’affiche quand un niveau supérieur existe, sans montrer de produit', async () => {
-    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
     renderCatalog();
 
     expect(
       await screen.findByText('Passez au niveau supérieur pour débloquer plus de produits'),
     ).toBeVisible();
-    const href = screen.getByRole('link', { name: 'Monter de niveau' }).getAttribute('href') ?? '';
-    expect(new URL(href).searchParams.get('text')).toBe(
-      'Bonjour, je suis Awa Diop (77\u00a0000\u00a000\u00a001), je souhaite passer au Niveau 3 sur Access Digital Groupe.',
+    // Ouvre la page « Mon abonnement », qui montre tous les niveaux.
+    expect(screen.getByRole('link', { name: 'Voir les niveaux' })).toHaveAttribute(
+      'href',
+      '/app/abonnement',
     );
   });
 

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { Button, Notice } from '../../shared/ui';
-import { renewUrl, upgradeUrl } from '../seller/contact';
+import { renewUrl } from '../seller/contact';
 import { useSeller } from '../seller/SellerContext';
 import type { Access } from '../seller/api';
 import { fetchCatalogSections, fetchProducts, sectionName } from './api';
@@ -17,7 +17,7 @@ const SEARCH_DELAY_MS = 300;
  * montre ni ne nomme aucun produit d'un niveau supérieur (DEC-21, DEC-23, DEC-83).
  */
 export function CatalogPage() {
-  const { me, access } = useSeller();
+  const { access } = useSeller();
   // Catégorie et recherche viennent aussi de l'adresse (?categorie=…, ?recherche=…) : les
   // rayons et la barre de recherche de l'accueil y mènent.
   const [params, setParams] = useSearchParams();
@@ -99,7 +99,6 @@ export function CatalogPage() {
       .finally(() => setLoadingMore(false));
   }
 
-  const upgrade = upgradeUrl(me, access.level);
   const noLevel = access.level === null;
 
   return (
@@ -233,16 +232,9 @@ export function CatalogPage() {
               <p className={styles.upgradeTitle}>
                 Passez au niveau supérieur pour débloquer plus de produits
               </p>
-              {upgrade && (
-                <a
-                  className={styles.upgradeLink}
-                  href={upgrade}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Monter de niveau
-                </a>
-              )}
+              <Link className={styles.upgradeLink} to="/app/abonnement">
+                Voir les niveaux
+              </Link>
             </aside>
           )}
         </>

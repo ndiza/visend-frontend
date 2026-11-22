@@ -1,0 +1,230 @@
+/* Mon abonnement : niveaux côte à côte, celui du vendeur mis en avant (verre vert, DEC-112). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Statut ---------- */
+.status {
+  gap: var(--space-2);
+}
+
+.statusTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 1.1rem;
+}
+
+.pill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.active {
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success-fg);
+}
+
+.grace {
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning-fg);
+}
+
+.expired {
+  background: var(--color-status-danger-bg);
+  color: var(--color-status-danger-fg);
+}
+
+.none {
+  background: var(--color-status-info-bg);
+  color: var(--color-status-info-fg);
+}
+
+/* ---------- Niveaux ---------- */
+.plans {
+  display: grid;
+  gap: var(--space-5) var(--space-4);
+  margin: 0;
+  /* Place pour la pastille « Votre abonnement », posée sur le bord haut de la carte. */
+  padding: 13px 0 0;
+  list-style: none;
+}
+
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Abonnement du vendeur : bordure verte, halo et pastille. */
+.current {
+  border: 2px solid var(--color-accent);
+  background: var(--glass-green);
+  box-shadow:
+    var(--glass-glow),
+    0 24px 48px -28px rgb(11 138 92 / 55%);
+}
+
+/* Niveaux inférieurs, déjà inclus : en retrait. */
+.included {
+  opacity: 0.72;
+}
+
+.badge {
+  /* Posée sur le bord haut de la carte : les titres des niveaux restent alignés. */
+  position: absolute;
+  top: -13px;
+  left: var(--space-5);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--accent-gradient, var(--color-accent));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.planName {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.price {
+  margin: 0;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.price strong {
+  color: var(--color-text-primary);
+  font-size: clamp(1.5rem, 2vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.features {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}
+
+.features li {
+  position: relative;
+  padding-left: 26px;
+}
+
+/* Coche dessinée en CSS : le texte porte l'information, la coche n'est qu'un décor. */
+.features li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0.35em;
+  width: 10px;
+  height: 6px;
+  border-left: 2.5px solid var(--color-accent);
+  border-bottom: 2.5px solid var(--color-accent);
+  transform: rotate(-45deg);
+}
+
+.action,
+.actionSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 var(--space-5);
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-text-primary);
+}
+
+.action {
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
+}
+
+.actionSecondary {
+  background: #fff;
+  box-shadow: var(--glass-shadow);
+}
+
+.action:focus-visible,
+.actionSecondary:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.includedText {
+  margin: 0;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+@media (width >= 720px) {
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1100px) {
+  .plans {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plan {
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .plan:not(.included):hover {
+    transform: translateY(-4px);
+  }
+}

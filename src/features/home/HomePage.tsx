@@ -11,7 +11,7 @@ import type { CatalogSection } from '../catalog/api';
 import { ProductCard } from '../catalog/ProductCard';
 import { fetchCommissionSummary, fetchOrderCounts } from '../seller/api';
 import type { Access, CommissionSummary } from '../seller/api';
-import { renewUrl, subscribeUrl, upgradeUrl } from '../seller/contact';
+import { renewUrl } from '../seller/contact';
 import { resendEmailConfirmation } from '../auth/api';
 import { useSeller } from '../seller/SellerContext';
 import { notify } from '../../shared/ui/notify';
@@ -65,7 +65,7 @@ export function HomePage() {
     void navigate(text ? `/app/catalogue?recherche=${encodeURIComponent(text)}` : '/app/catalogue');
   }
   const productCount = sections?.reduce((sum, s) => sum + s.count, 0) ?? null;
-  const slides = buildSlides({ me, access, money, catalogCount: productCount });
+  const slides = buildSlides({ access, money, catalogCount: productCount });
 
   return (
     <div className={styles.page}>
@@ -183,12 +183,10 @@ export function HomePage() {
  * promesse ni chiffre inventé.
  */
 function buildSlides({
-  me,
   access,
   money,
   catalogCount,
 }: {
-  me: ReturnType<typeof useSeller>['me'];
   access: Access;
   money: CommissionSummary | null;
   catalogCount: number | null;
@@ -220,17 +218,16 @@ function buildSlides({
       ),
     });
   }
-  const upgrade = access.can_upgrade ? upgradeUrl(me, access.level) : null;
-  if (upgrade) {
+  if (access.can_upgrade) {
     slides.push({
       id: 'niveau',
       eyebrow: 'Plus de produits',
       title: 'Passez au niveau supérieur pour vendre des produits mieux payés',
       tone: 'blue',
       action: (
-        <a href={upgrade} target="_blank" rel="noopener noreferrer" className={styles.slideLink}>
-          Monter de niveau
-        </a>
+        <Link to="/app/abonnement" className={styles.slideLink}>
+          Voir les niveaux
+        </Link>
       ),
     });
   }
@@ -443,15 +440,10 @@ function SubscriptionBanner() {
     );
   }
   if (access.subscription_state === 'none') {
-    const subscribe = subscribeUrl(me);
     return (
       <Notice tone="warning" title="Aucun abonnement actif">
         Choisissez un niveau pour voir le catalogue et commander.{' '}
-        {subscribe && (
-          <a href={subscribe} target="_blank" rel="noopener noreferrer">
-            Nous contacter
-          </a>
-        )}
+        <Link to="/app/abonnement">Voir les abonnements</Link>
       </Notice>
     );
   }

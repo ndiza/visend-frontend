@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
+import { formatDate } from '../../shared/lib/date';
 import { notify } from '../../shared/ui/notify';
 import { Button, Card, ChoiceGroup, Notice, TextField } from '../../shared/ui';
 import { logout, resendEmailConfirmation, savePayoutAccount } from '../auth/api';
@@ -19,7 +20,7 @@ type Wallet = 'wave' | 'orange_money';
  * Money (DEC-116 : renseigné ici, obligatoire avant le premier versement), déconnexion.
  */
 export function AccountPage() {
-  const { me, updateMe } = useSeller();
+  const { me, updateMe, access } = useSeller();
   const navigate = useNavigate();
   const seller = me.seller;
   const [editing, setEditing] = useState(!seller?.payout_set);
@@ -96,6 +97,18 @@ export function AccountPage() {
             {resent ? 'Lien renvoyé' : 'Renvoyer le lien de confirmation'}
           </Button>
         )}
+      </Card>
+
+      <Card>
+        <h2 className={styles.subtitle}>Mon abonnement</h2>
+        <p className={styles.muted}>
+          {access.level !== null && access.subscription_state !== 'none'
+            ? `Niveau ${access.level}${access.ends_at ? `, jusqu’au ${formatDate(access.ends_at)}` : ''}.`
+            : 'Aucun abonnement pour le moment.'}
+        </p>
+        <Link to="/app/abonnement" className={styles.link}>
+          Voir tous les abonnements
+        </Link>
       </Card>
 
       <Card>

@@ -42,6 +42,7 @@ import { NewOrderPage } from '../features/orders/NewOrderPage';
 import { OrderDetailPage } from '../features/orders/OrderDetailPage';
 import { OrdersPage } from '../features/orders/OrdersPage';
 import { AccountPage } from '../features/seller/AccountPage';
+import { SubscriptionPage } from '../features/seller/SubscriptionPage';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { Toaster } from '../shared/ui/Toaster';
 import { SellerLayout } from '../layouts/SellerLayout';
@@ -82,6 +83,7 @@ export function AppRoutes() {
           <Route path="commandes/:orderId" element={<OrderDetailPage />} />
           <Route path="commissions" element={<MyCommissionsPage />} />
           <Route path="compte" element={<AccountPage />} />
+          <Route path="abonnement" element={<SubscriptionPage />} />
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminHomePage />} />
