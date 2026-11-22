@@ -12,6 +12,8 @@ import { ProductCard } from '../catalog/ProductCard';
 import { fetchCommissionSummary, fetchOrderCounts } from '../seller/api';
 import type { Access, CommissionSummary } from '../seller/api';
 import { renewUrl } from '../seller/contact';
+import { onboardingSteps } from './onboardingSteps';
+import { Onboarding } from './Onboarding';
 import { resendEmailConfirmation } from '../auth/api';
 import { useSeller } from '../seller/SellerContext';
 import { notify } from '../../shared/ui/notify';
@@ -37,6 +39,7 @@ export function HomePage() {
   const [query, setQuery] = useState('');
   const [money, setMoney] = useState<CommissionSummary | null>(null);
   const [awaiting, setAwaiting] = useState(0);
+  const [orderTotal, setOrderTotal] = useState<number | null>(null);
   const [sections, setSections] = useState<CatalogSection[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -51,8 +54,14 @@ export function HomePage() {
       .then(setMoney)
       .catch(() => setMoney(null)); // le résumé reste lisible sans ce montant
     fetchOrderCounts()
-      .then((counts) => setAwaiting(counts.find((o) => o.status === 'awaiting_seller')?.count ?? 0))
-      .catch(() => setAwaiting(0));
+      .then((counts) => {
+        setAwaiting(counts.find((o) => o.status === 'awaiting_seller')?.count ?? 0);
+        setOrderTotal(counts.reduce((sum, o) => sum + o.count, 0));
+      })
+      .catch(() => {
+        setAwaiting(0);
+        setOrderTotal(0); // le guide reste utile sans ce compte
+      });
   }, []);
 
   useEffect(load, [load]);
@@ -112,7 +121,15 @@ export function HomePage() {
         <button type="submit">Rechercher</button>
       </form>
 
-      <TodoSection awaiting={awaiting} />
+      <Onboarding orderTotal={orderTotal} />
+
+      <TodoSection
+        awaiting={awaiting}
+        // Pendant le chargement, ni guide ni rappels de démarrage : l'écran ne saute pas.
+        guided={
+          orderTotal === null || onboardingSteps(me, access, orderTotal).some((step) => !step.done)
+        }
+      />
 
       <HomeBanner slides={slides} />
 
@@ -293,15 +310,19 @@ function Rail({ label, children }: { label: string; children: ReactNode }) {
  * « À faire » (DEC-115), comme sur les consoles vendeur : les actions qui attendent le vendeur
  * (compte, abonnement, produit manquant), regroupées sous un seul titre.
  */
-function TodoSection({ awaiting }: { awaiting: number }) {
+/**
+ * « À faire » : alertes urgentes. Tant que le guide « Bien démarrer » est affiché, il porte
+ * déjà l'e-mail, le compte de versement et le premier abonnement : pas de doublon ici.
+ */
+function TodoSection({ awaiting, guided }: { awaiting: number; guided: boolean }) {
   const { me, access } = useSeller();
   const hasAccount = ['pending_review', 'rejected', 'suspended'].includes(me.seller?.status ?? '');
-  const needsEmail = me.seller?.email_verified === false;
-  const needsPayout = me.seller?.payout_set === false;
+  const needsEmail = !guided && me.seller?.email_verified === false;
+  const needsPayout = !guided && me.seller?.payout_set === false;
   const hasSubscription =
     access.subscription_state === 'expired' ||
     access.subscription_state === 'grace' ||
-    access.subscription_state === 'none' ||
+    (!guided && access.subscription_state === 'none') ||
     access.renewal_reminder === 'today' ||
     access.renewal_reminder === 'soon';
   if (!hasAccount && !hasSubscription && !needsEmail && !needsPayout && awaiting === 0) {
@@ -320,7 +341,7 @@ function TodoSection({ awaiting }: { awaiting: number }) {
           <Link to="/app/compte">Ajouter mon compte</Link>
         </Notice>
       )}
-      <SubscriptionBanner />
+      <SubscriptionBanner hideNone={guided} />
       {awaiting > 0 && (
         <Notice tone="danger" title="Un produit manque : votre choix est attendu">
           {awaiting === 1 ? 'Une commande attend' : `${awaiting} commandes attendent`} votre réponse
@@ -399,7 +420,7 @@ function AccountBanner() {
  * Bannières d'abonnement (DEC-70, DEC-71). En attendant le paiement en ligne, « Renouveler »
  * ouvre une conversation WhatsApp avec le support (PROPOSITION — NON VALIDÉE).
  */
-function SubscriptionBanner() {
+function SubscriptionBanner({ hideNone }: { hideNone: boolean }) {
   const { me, access } = useSeller();
   const renew = renewUrl(me, access.level);
   const renewLink = renew && (
@@ -439,7 +460,7 @@ function SubscriptionBanner() {
       </Notice>
     );
   }
-  if (access.subscription_state === 'none') {
+  if (access.subscription_state === 'none' && !hideNone) {
     return (
       <Notice tone="warning" title="Aucun abonnement actif">
         Choisissez un niveau pour voir le catalogue et commander.{' '}

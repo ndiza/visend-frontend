@@ -5,7 +5,8 @@ import { formatXof } from '../../shared/lib/money';
 import { Card, Notice } from '../../shared/ui';
 import { fetchPublicHome } from '../public/api';
 import type { PublicHome } from '../public/api';
-import type { Access } from './api';
+import { fetchSubscriptionHistory } from './api';
+import type { Access, SubscriptionRow } from './api';
 import { chooseLevelUrl, renewUrl } from './contact';
 import { useSeller } from './SellerContext';
 import styles from './SubscriptionPage.module.css';
@@ -30,6 +31,13 @@ export function SubscriptionPage() {
   const { me, access } = useSeller();
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [history, setHistory] = useState<SubscriptionRow[] | null>(null);
+
+  useEffect(() => {
+    fetchSubscriptionHistory()
+      .then(setHistory)
+      .catch(() => setHistory([]));
+  }, []);
 
   useEffect(() => {
     fetchPublicHome()
@@ -111,6 +119,8 @@ export function SubscriptionPage() {
         </ol>
       )}
 
+      <History rows={history} />
+
       <p className={styles.note}>
         Pour l’instant, votre abonnement est activé par notre équipe : le bouton vous ouvre une
         conversation WhatsApp avec votre demande.
@@ -167,5 +177,57 @@ function PlanAction({
     >
       {label}
     </a>
+  );
+}
+
+const ROW_STATUS: Record<SubscriptionRow['status'], string> = {
+  active: 'En cours',
+  expired: 'Terminé',
+  pending: 'En attente de paiement',
+  cancelled: 'Annulé',
+};
+
+const PROVIDERS: Record<string, string> = {
+  wave: 'Wave',
+  orange_money: 'Orange Money',
+  cash: 'Espèces',
+};
+
+/** Historique de facturation : chaque période d'abonnement et son paiement (comme un SaaS). */
+function History({ rows }: { rows: SubscriptionRow[] | null }) {
+  if (rows === null) return null;
+  return (
+    <Card>
+      <h2 className={styles.historyTitle}>Historique</h2>
+      {rows.length === 0 ? (
+        <p className={styles.muted}>Aucun abonnement pour le moment.</p>
+      ) : (
+        <ul className={styles.history}>
+          {rows.map((row, i) => {
+            const paid = row.payments.at(-1);
+            return (
+              <li key={`${row.level}-${row.starts_at ?? i}`} className={styles.historyRow}>
+                <div>
+                  <strong>Niveau {row.level}</strong>
+                  <span className={styles.muted}>
+                    {row.starts_at && row.ends_at
+                      ? `Du ${formatDate(row.starts_at)} au ${formatDate(row.ends_at)}`
+                      : ROW_STATUS[row.status]}
+                  </span>
+                </div>
+                <div className={styles.historyRight}>
+                  <strong>{formatXof(paid?.amount_xof ?? row.price_xof)}</strong>
+                  <span className={styles.muted}>
+                    {paid ? (PROVIDERS[paid.provider] ?? paid.provider) : ''}
+                    {paid ? ' · ' : ''}
+                    {ROW_STATUS[row.status]}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
   );
 }

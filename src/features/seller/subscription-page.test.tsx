@@ -19,6 +19,19 @@ function renderPage(accessOverrides: Record<string, unknown> = {}) {
       body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
     },
     'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
+    'GET /seller/subscriptions': {
+      status: 200,
+      body: [
+        {
+          level: 2,
+          price_xof: 14_900,
+          starts_at: '2026-11-12T10:00:00Z',
+          ends_at: '2026-12-12T10:00:00Z',
+          status: 'active',
+          payments: [{ amount_xof: 14_900, provider: 'wave', paid_at: '2026-11-12T10:00:00Z' }],
+        },
+      ],
+    },
     ...sellerSpace({ access: accessOverrides }),
   });
   render(
@@ -57,6 +70,13 @@ describe('Mon abonnement (comme les autres SaaS)', () => {
     const up = within(plan(3)).getByRole('link', { name: 'Passer au Niveau 3' });
     expect(up.getAttribute('href')).toContain(encodeURIComponent('passer au Niveau 3'));
     expect(within(plan(4)).getByRole('link', { name: 'Passer au Niveau 4' })).toBeVisible();
+
+    // Historique de facturation.
+    const history = (await screen.findByRole('heading', { name: 'Historique' })).closest(
+      'div',
+    ) as HTMLElement;
+    expect(within(history).getByText(/Du 12 novembre 2026 au 12 décembre 2026/)).toBeVisible();
+    expect(within(history).getByText(/Wave · En cours/)).toBeVisible();
   });
 
   it('sans abonnement, chaque niveau propose « Choisir ce niveau »', async () => {

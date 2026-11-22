@@ -54,3 +54,15 @@ export interface CommissionTimeline {
 /** Commissions gagnées par période, pour le graphique de l'accueil. */
 export const fetchCommissionTimeline = (scale: TimelineScale) =>
   apiFetch<CommissionTimeline>(`/seller/commissions/timeline?scale=${scale}`);
+
+/** Historique de facturation du vendeur connecté (page « Mon abonnement »). */
+export interface SubscriptionRow {
+  level: number;
+  price_xof: number;
+  starts_at: string | null;
+  ends_at: string | null;
+  status: 'pending' | 'active' | 'expired' | 'cancelled';
+  payments: { amount_xof: number; provider: string; paid_at: string | null }[];
+}
+
+export const fetchSubscriptionHistory = () => apiFetch<SubscriptionRow[]>('/seller/subscriptions');

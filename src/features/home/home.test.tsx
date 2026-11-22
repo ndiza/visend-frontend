@@ -207,11 +207,35 @@ describe('Bannières d’abonnement', () => {
     expect(screen.queryByRole('button', { name: 'Nouvelle commande' })).toBeNull();
   });
 
-  it('aucun abonnement', async () => {
+  it('aucun abonnement : le guide « Bien démarrer » mène aux abonnements', async () => {
     renderHome({
       access: { subscription_state: 'none', level: null, ends_at: null, can_order: false },
     });
-    expect(await screen.findByText('Aucun abonnement actif')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Bien démarrer' })).toBeVisible();
+    expect(screen.getByText('Choisissez votre abonnement')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Voir les abonnements' })).toHaveAttribute(
+      'href',
+      '/app/abonnement',
+    );
+    // Pas de doublon dans « À faire ».
+    expect(screen.queryByText('Aucun abonnement actif')).toBeNull();
+  });
+
+  it('le guide disparaît quand les 4 étapes sont faites', async () => {
+    renderHome(
+      { orders: [{ status: 'delivered', label: 'Livrées', count: 1 }] },
+      ready({ email_verified: true, payout_set: true }),
+    );
+    await screen.findByRole('heading', { name: 'Bonjour Awa' });
+    await screen.findByText('Niveau 2');
+    expect(screen.queryByRole('heading', { name: 'Bien démarrer' })).toBeNull();
+  });
+
+  it('guide : progression lisible', async () => {
+    renderHome({}, ready({ email_verified: true, payout_set: false }));
+    const bar = await screen.findByRole('progressbar', { name: 'Étapes faites' });
+    expect(bar).toHaveAttribute('aria-valuenow', '2');
+    expect(screen.getByText('2 sur 4')).toBeVisible();
   });
 });
 

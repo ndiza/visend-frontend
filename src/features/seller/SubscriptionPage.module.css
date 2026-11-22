@@ -199,6 +199,42 @@
   font-weight: 600;
 }
 
+.historyTitle {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.historyRow:first-child {
+  border-top: 0;
+}
+
+.historyRow > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.historyRight {
+  align-items: flex-end;
+  text-align: right;
+}
+
 .note {
   margin: 0;
   color: var(--color-text-secondary);
