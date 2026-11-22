@@ -241,6 +241,14 @@ describe('A2 Vendeurs', () => {
     refusals: {},
   };
 
+  it('le logo ramène à l’accueil principal', async () => {
+    renderAt('/admin/vendeurs', { 'GET /admin/sellers': page([SELLER]) });
+    await screen.findByText('Awa Diop');
+    const logos = screen.getAllByRole('link', { name: 'Access Digital Groupe, accueil' });
+    expect(logos.length).toBeGreaterThan(0);
+    for (const logo of logos) expect(logo).toHaveAttribute('href', '/');
+  });
+
   it('DEC-116 : s’ouvre sur tous les vendeurs, avec e-mail et compte de versement', async () => {
     const calls = renderAt('/admin/vendeurs', {
       'GET /admin/sellers': page([{ ...SELLER, payout_set: false }]),

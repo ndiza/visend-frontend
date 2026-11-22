@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
-import { Logo } from '../../shared/ui';
+import { Logo, LogoLink } from '../../shared/ui';
 import { fetchMe, nextPathFor } from '../auth/api';
 import { LEGAL_NAV, NAV } from './content';
 import { CtaLink } from './CtaLink';
@@ -135,7 +135,7 @@ export function PublicLayout() {
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
-            <Logo size={32} tone="light" />
+            <LogoLink size={32} tone="light" />
             <p>
               Vendez sans stock. Nous stockons, livrons, encaissons et vous versons votre
               commission.

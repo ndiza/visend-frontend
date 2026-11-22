@@ -326,6 +326,17 @@
   text-decoration: none;
 }
 
+.logoLink {
+  display: inline-flex;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.logoLink:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
 .logoImage {
   display: block;
   max-width: 100%;

@@ -8,7 +8,7 @@ import { fetchAccess } from '../features/seller/api';
 import type { Access } from '../features/seller/api';
 import { SellerContext } from '../features/seller/SellerContext';
 import { ApiError } from '../shared/api/client';
-import { Button, Logo } from '../shared/ui';
+import { Button, LogoLink } from '../shared/ui';
 import styles from './SellerLayout.module.css';
 
 const TABS = [
@@ -93,9 +93,7 @@ export function SellerLayout() {
   return (
     <div className={styles.shell}>
       <aside className={styles.side}>
-        <Link to="/app" className={styles.sideBrand} aria-label="Access Digital Groupe, accueil">
-          <Logo size={32} />
-        </Link>
+        <LogoLink size={32} className={styles.sideBrand} />
       </aside>
       <header className={styles.top}>
         <div className={styles.topInner}>
@@ -113,9 +111,7 @@ export function SellerLayout() {
               <span>Retour</span>
             </Link>
           ) : (
-            <span className={styles.topLogo}>
-              <Logo size={30} />
-            </span>
+            <LogoLink size={30} className={styles.topLogo} />
           )}
           <div className={styles.topActions}>
             {session?.access.can_order && pathname !== '/app/commandes/nouvelle' && (

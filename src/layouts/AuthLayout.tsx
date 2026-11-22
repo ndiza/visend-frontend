@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { Logo } from '../shared/ui';
+import { LogoLink } from '../shared/ui';
 import { AuthIcon } from './AuthIcon';
 import type { AuthIconName } from './AuthIcon';
 import styles from './AuthLayout.module.css';
@@ -47,7 +47,7 @@ export function AuthLayout({ title, subtitle, icon = 'user', children }: Props) 
           <AuthIcon name={icon} size={34} />
         </span>
         <div className={styles.brand}>
-          <Logo size={26} />
+          <LogoLink size={26} />
         </div>
         <h1 className={styles.title}>{title}</h1>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}

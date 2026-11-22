@@ -258,3 +258,13 @@ describe('Chargement de l’espace vendeur', () => {
     expect(await screen.findByText(/Impossible de charger votre espace/)).toBeVisible();
   });
 });
+
+describe('Logo', () => {
+  it('ramène à l’accueil principal depuis l’espace vendeur', async () => {
+    renderHome();
+    await screen.findByRole('heading', { name: 'Bonjour Awa' });
+    const logos = screen.getAllByRole('link', { name: 'Access Digital Groupe, accueil' });
+    expect(logos.length).toBeGreaterThan(0);
+    for (const logo of logos) expect(logo).toHaveAttribute('href', '/');
+  });
+});

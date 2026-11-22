@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 
 import { fetchMe, logout, nextPathFor } from '../features/auth/api';
 import { ApiError } from '../shared/api/client';
-import { Button, Logo } from '../shared/ui';
+import { Button, LogoLink } from '../shared/ui';
 import styles from './AdminLayout.module.css';
 import { MANAGE } from './adminNav';
 
@@ -89,7 +89,7 @@ export function AdminLayout() {
     <div className={styles.shell}>
       <aside className={styles.side}>
         <div className={styles.brand}>
-          <Logo size={32} />
+          <LogoLink size={32} />
           <span className={styles.tag}>Admin</span>
         </div>
         <nav className={styles.nav} aria-label="Navigation admin">
@@ -165,7 +165,7 @@ export function AdminLayout() {
       <main className={styles.main}>
         {/* Téléphone : logo en haut de chaque écran, comme dans l'espace vendeur. */}
         <div className={styles.phoneBrand}>
-          <Logo size={26} />
+          <LogoLink size={26} />
           <span className={styles.tag}>Admin</span>
         </div>
         {ready && showBack && (

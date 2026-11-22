@@ -1,6 +1,8 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { ButtonHTMLAttributes, ChangeEvent, InputHTMLAttributes, ReactNode } from 'react';
 
+import { Link } from 'react-router';
+
 import logoDark from '../../assets/brand/logo-dark.png';
 import logoLight from '../../assets/brand/logo-light.png';
 import { BRAND_NAME } from '../brand';
@@ -69,6 +71,30 @@ export function Logo({ size = 40, tone = 'dark' }: { size?: number; tone?: 'dark
         className={styles.logoImage}
       />
     </span>
+  );
+}
+
+/**
+ * Logo cliquable : ramène toujours à l'accueil principal (site public), sans déconnecter.
+ * Utilisé dans toutes les mises en page (public, accès, vendeur, admin).
+ */
+export function LogoLink({
+  size = 40,
+  tone = 'dark',
+  className,
+}: {
+  size?: number;
+  tone?: 'dark' | 'light';
+  className?: string | undefined;
+}) {
+  return (
+    <Link
+      to="/"
+      className={`${styles.logoLink} ${className ?? ''}`}
+      aria-label={`${BRAND_NAME}, accueil`}
+    >
+      <Logo size={size} tone={tone} />
+    </Link>
   );
 }
 
