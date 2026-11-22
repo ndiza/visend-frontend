@@ -112,6 +112,14 @@ export function AccountPage() {
       </Card>
 
       <Card>
+        <h2 className={styles.subtitle}>Besoin d’aide ?</h2>
+        <p className={styles.muted}>Réponses aux questions fréquentes et contact WhatsApp.</p>
+        <Link to="/app/aide" className={styles.link}>
+          Ouvrir l’aide
+        </Link>
+      </Card>
+
+      <Card>
         <h2 className={styles.subtitle}>Recevoir mes commissions</h2>
         {!editing && seller?.payout_set ? (
           <>

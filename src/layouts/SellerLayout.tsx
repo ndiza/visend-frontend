@@ -9,6 +9,7 @@ import type { Access } from '../features/seller/api';
 import { SellerContext } from '../features/seller/SellerContext';
 import { ApiError } from '../shared/api/client';
 import { Button, LogoLink } from '../shared/ui';
+import { NotificationBell } from '../features/seller/NotificationBell';
 import styles from './SellerLayout.module.css';
 
 const TABS = [
@@ -135,6 +136,7 @@ export function SellerLayout() {
                 />
               </svg>
             </Link>
+            {session && <NotificationBell />}
             <Link to="/app/compte" className={styles.avatar} aria-label="Mon compte">
               {(session?.me.seller?.full_name ?? '?').trim().charAt(0).toUpperCase() || '?'}
             </Link>

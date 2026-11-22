@@ -66,3 +66,15 @@ export interface SubscriptionRow {
 }
 
 export const fetchSubscriptionHistory = () => apiFetch<SubscriptionRow[]>('/seller/subscriptions');
+
+/** Cloche : derniers événements du vendeur (commandes, versements, abonnement). */
+export interface SellerNotification {
+  id: number;
+  kind: 'order' | 'payout' | 'subscription';
+  title: string;
+  link: string;
+  amount_xof: number | null;
+  created_at: string;
+}
+
+export const fetchNotifications = () => apiFetch<SellerNotification[]>('/seller/notifications');

@@ -1,0 +1,71 @@
+/* Centre d'aide du vendeur. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.search {
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  font: inherit;
+  font-size: 16px;
+}
+
+.search:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--glass-shadow),
+    0 0 0 3px var(--color-accent-soft);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.contact {
+  gap: var(--space-2);
+}
+
+.contactLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 var(--space-5);
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.contactLink:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
