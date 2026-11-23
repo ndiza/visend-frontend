@@ -11,6 +11,7 @@ import { fetchAdminOrder, fetchOrderJournal, markMissing, moveOrder } from '../a
 import type { AdminOrder, JournalEntry } from '../api';
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
+import { CustomerReturnCard } from './CustomerReturnCard';
 import { Journal } from '../Journal';
 import { MissingCard } from './MissingCard';
 
@@ -272,6 +273,15 @@ export function AdminOrderPage() {
               order={order}
               onConfirm={async (missing) => {
                 setOrder(await markMissing(orderId, missing));
+                refreshJournal();
+              }}
+            />
+          )}
+          {order.commission && (
+            <CustomerReturnCard
+              order={order}
+              onDone={(updated) => {
+                setOrder(updated);
                 refreshJournal();
               }}
             />

@@ -152,6 +152,12 @@ export const confirmMobilePayment = (
 export const confirmRefusedReturn = (id: string) =>
   post<AdminOrder>(`/admin/orders/${id}/refused-return`);
 
+/** DEC-126 : produits rendus par le client après paiement, revenus au dépôt. */
+export const recordCustomerReturn = (
+  id: string,
+  items: { product_id: string; quantity: number }[],
+) => post<AdminOrder>(`/admin/orders/${id}/customer-return`, { items });
+
 // --- Accueil (A1) et réglages (DEC-96)
 
 export interface WorkQueues {

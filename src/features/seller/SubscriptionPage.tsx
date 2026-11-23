@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 
 import { formatDate } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
 import { Card, Notice } from '../../shared/ui';
 import { fetchPublicHome } from '../public/api';
 import type { PublicHome } from '../public/api';
-import { fetchSubscriptionHistory } from './api';
+import { fetchSubscriptionHistory, startCheckout } from './api';
 import type { Access, SubscriptionRow } from './api';
+import { providerLabel } from './billing';
 import { chooseLevelUrl, renewUrl } from './contact';
 import { useSeller } from './SellerContext';
 import styles from './SubscriptionPage.module.css';
@@ -25,11 +27,15 @@ type Plan = PublicHome['plans'][number];
  * Mon abonnement : tous les niveaux, celui du vendeur mis en avant (comme les autres SaaS).
  * Prix et niveau viennent de l'API ; aucune règle côté client (DEC-21, DEC-23 : un niveau
  * ouvre les produits dont la commission va jusqu'à son prix, et ceux des niveaux inférieurs).
- * En attendant le paiement en ligne, les boutons ouvrent WhatsApp avec le support (DEC-94).
- * Descendre de niveau n'est pas proposé : la règle n'est pas encore décidée (PD-03, PD-27).
+ * Paiement en ligne Bictorys quand il est configuré (DEC-124), sinon WhatsApp (DEC-94).
+ * Descendre de niveau : au renouvellement, le vendeur choisit le niveau qu'il veut (DEC-120).
  */
 export function SubscriptionPage() {
   const { me, access } = useSeller();
+  const [params] = useSearchParams();
+  const payment = params.get('paiement');
+  const [paying, setPaying] = useState<number | null>(null);
+  const [payError, setPayError] = useState<string>();
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [history, setHistory] = useState<SubscriptionRow[] | null>(null);
@@ -72,6 +78,19 @@ export function SubscriptionPage() {
         <StatusLine access={access} />
       </Card>
 
+      {payment === 'ok' && (
+        <Notice tone="success" title="Paiement reçu">
+          Votre abonnement s’active dès que Bictorys nous confirme le paiement, en général en
+          quelques secondes. Rechargez la page si votre niveau n’apparaît pas encore.
+        </Notice>
+      )}
+      {payment === 'echec' && (
+        <Notice tone="danger" title="Paiement non abouti">
+          Aucun montant n’a été pris. Vous pouvez réessayer ci-dessous.
+        </Notice>
+      )}
+      {payError && <Notice tone="danger" title={payError} />}
+
       {access.reason === 'trial_used' && (
         <Notice tone="warning" title="Votre essai gratuit est terminé">
           Votre vente d’essai est enregistrée et sa commission vous sera versée. Pour continuer à
@@ -89,7 +108,10 @@ export function SubscriptionPage() {
         <ol className={styles.plans} aria-label="Niveaux d’abonnement">
           {plans.map((plan) => {
             const current = subscribed && plan.level === access.level;
-            const included = subscribed && access.level !== null && plan.level < access.level;
+            // DEC-120 : après la coupure, tous les niveaux se choisissent (descendre de niveau).
+            const live =
+              access.subscription_state === 'active' || access.subscription_state === 'grace';
+            const included = live && access.level !== null && plan.level < access.level;
             return (
               <li
                 key={plan.level}
@@ -124,6 +146,23 @@ export function SubscriptionPage() {
                         ? `Passer au Niveau ${plan.level}`
                         : 'Choisir ce niveau'
                   }
+                  busy={paying === plan.level}
+                  onPay={
+                    access.online_payment
+                      ? () => {
+                          setPaying(plan.level);
+                          setPayError(undefined);
+                          startCheckout(plan.level)
+                            .then(({ checkout_url }) => window.location.assign(checkout_url))
+                            .catch(() => {
+                              setPaying(null);
+                              setPayError(
+                                'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
+                              );
+                            });
+                        }
+                      : undefined
+                  }
                 />
               </li>
             );
@@ -134,8 +173,9 @@ export function SubscriptionPage() {
       <History rows={history} />
 
       <p className={styles.note}>
-        Pour l’instant, votre abonnement est activé par notre équipe : le bouton vous ouvre une
-        conversation WhatsApp avec votre demande.
+        {access.online_payment
+          ? 'Paiement sécurisé par Bictorys : Wave, Orange Money ou carte. Votre abonnement s’active dès le paiement confirmé.'
+          : 'Pour l’instant, votre abonnement est activé par notre équipe : le bouton vous ouvre une conversation WhatsApp avec votre demande.'}
       </p>
     </div>
   );
@@ -180,13 +220,31 @@ function PlanAction({
   included,
   href,
   label,
+  busy = false,
+  onPay,
 }: {
   current: boolean;
   included: boolean;
   href: string | null;
   label: string;
+  busy?: boolean;
+  /** DEC-124 : paiement en ligne ; sinon, le lien WhatsApp. */
+  onPay?: (() => void) | undefined;
 }) {
   if (included) return <p className={styles.includedText}>Inclus dans votre niveau</p>;
+  if (onPay) {
+    return (
+      <button
+        type="button"
+        className={current ? styles.actionSecondary : styles.action}
+        aria-busy={busy}
+        disabled={busy}
+        onClick={onPay}
+      >
+        {busy ? 'Ouverture du paiement…' : label}
+      </button>
+    );
+  }
   if (!href) return null;
   return (
     <a
@@ -205,12 +263,6 @@ const ROW_STATUS: Record<SubscriptionRow['status'], string> = {
   expired: 'Terminé',
   pending: 'En attente de paiement',
   cancelled: 'Annulé',
-};
-
-const PROVIDERS: Record<string, string> = {
-  wave: 'Wave',
-  orange_money: 'Orange Money',
-  cash: 'Espèces',
 };
 
 /** Historique de facturation : chaque période d'abonnement et son paiement (comme un SaaS). */
@@ -238,10 +290,18 @@ function History({ rows }: { rows: SubscriptionRow[] | null }) {
                 <div className={styles.historyRight}>
                   <strong>{formatXof(paid?.amount_xof ?? row.price_xof)}</strong>
                   <span className={styles.muted}>
-                    {paid ? (PROVIDERS[paid.provider] ?? paid.provider) : ''}
+                    {paid ? providerLabel(paid.provider) : ''}
                     {paid ? ' · ' : ''}
                     {ROW_STATUS[row.status]}
                   </span>
+                  {paid?.receipt_number && (
+                    <Link
+                      to={`/app/abonnement/recu/${paid.receipt_number}`}
+                      className={styles.receiptLink}
+                    >
+                      Reçu
+                    </Link>
+                  )}
                 </div>
               </li>
             );

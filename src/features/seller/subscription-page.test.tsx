@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -87,5 +87,90 @@ describe('Mon abonnement (comme les autres SaaS)', () => {
     expect(screen.getByText('Aucun abonnement', { selector: 'span' })).toBeVisible();
     expect(screen.getAllByRole('link', { name: 'Choisir ce niveau' })).toHaveLength(4);
     expect(screen.queryByText('Votre abonnement')).toBeNull();
+  });
+});
+
+describe('Reçu de paiement (DEC-125)', () => {
+  it('ouvre le reçu depuis l’historique, avec le numéro, le montant et le moyen de paiement', async () => {
+    mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /seller/subscriptions': {
+        status: 200,
+        body: [
+          {
+            level: 2,
+            price_xof: 14_900,
+            starts_at: '2026-11-12T10:00:00Z',
+            ends_at: '2026-12-12T10:00:00Z',
+            status: 'active',
+            payments: [
+              {
+                receipt_number: 'AD-2026-000042',
+                amount_xof: 14_900,
+                provider: 'manual-wave',
+                paid_at: '2026-11-12T10:00:00Z',
+              },
+            ],
+          },
+        ],
+      },
+      ...sellerSpace(),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement/recu/AD-2026-000042']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Reçu de paiement' })).toBeVisible();
+    expect(screen.getByText('N° AD-2026-000042')).toBeVisible();
+    expect(screen.getByText('Moyen de paiement : Wave')).toBeVisible();
+    expect(screen.getByText(/Abonnement Niveau 2/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Imprimer ou enregistrer en PDF' })).toBeVisible();
+  });
+});
+
+describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
+  it('« Passer au Niveau 3 » ouvre le paiement Bictorys quand il est disponible', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    const calls = mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'POST /seller/subscriptions/checkout': {
+        status: 201,
+        body: { checkout_url: 'https://checkout.test.bictorys.com/xyz' },
+      },
+      ...sellerSpace({ access: { online_payment: true } }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Passer au Niveau 3' }));
+
+    await vi.waitFor(() =>
+      expect(assign).toHaveBeenCalledWith('https://checkout.test.bictorys.com/xyz'),
+    );
+    const sent = calls.find((c) => c.key === 'POST /seller/subscriptions/checkout');
+    expect(JSON.parse(sent?.init.body as string)).toEqual({ level: 3 });
+  });
+
+  it('abonnement coupé : tous les niveaux peuvent être choisis, même inférieurs', async () => {
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
+    renderPage({ subscription_state: 'expired', level: 3, can_order: false });
+
+    await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
+    expect(screen.queryByText('Inclus dans votre niveau')).toBeNull();
+    expect(within(plan(1)).getByRole('link', { name: 'Passer au Niveau 1' })).toBeVisible();
   });
 });

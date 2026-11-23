@@ -1,0 +1,117 @@
+/* Reçu de paiement (DEC-125) : lisible à l'écran, propre à l'impression. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 720px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-subtle);
+  background: #fff;
+  box-shadow: var(--glass-shadow);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.meta {
+  text-align: right;
+}
+
+.meta h1 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.4rem;
+}
+
+.meta p,
+.parties p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.parties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.parties h2 {
+  margin: 0 0 var(--space-1);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.lines {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lines th,
+.lines td {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: left;
+}
+
+.lines td:last-child,
+.lines th:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lines small {
+  display: block;
+  color: var(--color-text-secondary);
+}
+
+.lines tfoot th,
+.lines tfoot td {
+  border-bottom: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.method {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.back {
+  color: var(--color-accent-strong);
+  font-weight: 700;
+}
+
+@media print {
+  .actions {
+    display: none;
+  }
+
+  .receipt {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+}

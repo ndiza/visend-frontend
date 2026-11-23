@@ -42,6 +42,7 @@ import { OrdersPage } from '../features/orders/OrdersPage';
 import { AccountPage } from '../features/seller/AccountPage';
 import { SubscriptionPage } from '../features/seller/SubscriptionPage';
 import { HelpPage } from '../features/seller/HelpPage';
+import { ReceiptPage } from '../features/seller/ReceiptPage';
 import { DisputesPage } from '../features/orders/DisputesPage';
 import { AdminDisputesPage } from '../features/admin/disputes/DisputesPage';
 import { AdminLayout } from '../layouts/AdminLayout';
@@ -83,6 +84,7 @@ export function AppRoutes() {
           <Route path="commissions" element={<MyCommissionsPage />} />
           <Route path="compte" element={<AccountPage />} />
           <Route path="abonnement" element={<SubscriptionPage />} />
+          <Route path="abonnement/recu/:number" element={<ReceiptPage />} />
           <Route path="aide" element={<HelpPage />} />
           <Route path="litiges" element={<DisputesPage />} />
         </Route>

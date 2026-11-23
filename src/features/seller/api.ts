@@ -11,6 +11,8 @@ export interface Access {
   reason: string;
   renewal_reminder: 'soon' | 'today' | null;
   can_upgrade: boolean;
+  /** DEC-124 : paiement en ligne Bictorys disponible (sinon, demande par WhatsApp). */
+  online_payment?: boolean;
 }
 
 export interface OrderCount {
@@ -62,7 +64,12 @@ export interface SubscriptionRow {
   starts_at: string | null;
   ends_at: string | null;
   status: 'pending' | 'active' | 'expired' | 'cancelled';
-  payments: { amount_xof: number; provider: string; paid_at: string | null }[];
+  payments: {
+    receipt_number: string | null;
+    amount_xof: number;
+    provider: string;
+    paid_at: string | null;
+  }[];
 }
 
 export const fetchSubscriptionHistory = () => apiFetch<SubscriptionRow[]>('/seller/subscriptions');
@@ -78,3 +85,10 @@ export interface SellerNotification {
 }
 
 export const fetchNotifications = () => apiFetch<SellerNotification[]>('/seller/notifications');
+
+/** DEC-124 : démarre le paiement en ligne d'un mois au niveau choisi (lien Bictorys). */
+export const startCheckout = (level: number) =>
+  apiFetch<{ checkout_url: string }>('/seller/subscriptions/checkout', {
+    method: 'POST',
+    body: JSON.stringify({ level }),
+  });

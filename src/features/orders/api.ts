@@ -90,6 +90,8 @@ export interface OrderItem {
   quantity: number;
   quantity_kept: number | null;
   quantity_missing: number;
+  /** DEC-126 : exemplaires rendus par le client après paiement. */
+  quantity_returned?: number;
   unit_price_xof: number;
   unit_commission_xof: number;
 }

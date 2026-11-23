@@ -297,3 +297,21 @@
     padding: var(--space-5) var(--page-gutter) var(--space-7);
   }
 }
+
+/* Impression (reçu de paiement, DEC-125) : seul le contenu de la page est imprimé. */
+@media print {
+  .side,
+  .top,
+  .tabs {
+    display: none;
+  }
+
+  .shell {
+    padding-left: 0;
+  }
+
+  .main {
+    max-width: none;
+    padding: 0;
+  }
+}

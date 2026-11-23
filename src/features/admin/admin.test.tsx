@@ -829,3 +829,34 @@ describe('Litiges admin (DEC-122)', () => {
     });
   });
 });
+
+describe('Retour client après paiement (DEC-126)', () => {
+  it('saisit les produits rendus et envoie les quantités au serveur', async () => {
+    const paid = adminOrder({
+      status: 'paid',
+      status_label: 'Payée',
+      items: [item('p1', 'Montre', 2, 25_000, 2)],
+      commission: { amount_xof: 6_000, net_xof: 6_000, status: 'due', due_at: null },
+    });
+    const calls = renderAt('/admin/commandes/o1', {
+      'GET /admin/orders/o1': { status: 200, body: paid },
+      'GET /admin/orders/o1/journal': { status: 200, body: [] },
+      'POST /admin/orders/o1/customer-return': {
+        status: 200,
+        body: { ...paid, items: [{ ...item('p1', 'Montre', 2, 25_000, 2), quantity_returned: 1 }] },
+      },
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Retour client après paiement' }));
+    click('Enregistrer le retour');
+    expect(screen.getByText('Indiquez au moins un produit rendu.')).toBeVisible();
+
+    type(/Montre/, '1');
+    click('Enregistrer le retour');
+
+    expect(await screen.findByText(/Retour enregistré/)).toBeVisible();
+    expect(sent(calls, 'POST /admin/orders/o1/customer-return')).toEqual({
+      items: [{ product_id: 'p1', quantity: 1 }],
+    });
+  });
+});

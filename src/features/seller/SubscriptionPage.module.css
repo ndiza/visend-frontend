@@ -167,6 +167,8 @@
 
 .action,
 .actionSecondary {
+  font: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -238,6 +240,12 @@
 .historyRight {
   align-items: flex-end;
   text-align: right;
+}
+
+.receiptLink {
+  color: var(--color-accent-strong);
+  font-weight: 700;
+  font-size: 0.9rem;
 }
 
 .note {
