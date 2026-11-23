@@ -11,6 +11,11 @@ export const MANAGE = [
     d: 'm12 4 2.4 5 5.6.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.6-.8z',
   },
   {
+    to: '/admin/litiges',
+    label: 'Litiges',
+    d: 'M12 3 2.5 20h19L12 3Zm0 6v5m0 3v.5',
+  },
+  {
     to: '/admin/villes',
     label: 'Villes et transport',
     d: 'M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',

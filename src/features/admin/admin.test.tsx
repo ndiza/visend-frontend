@@ -196,6 +196,7 @@ describe('A1 Accueil admin', () => {
           subscriptions_expiring: [
             { seller_id: 's2', full_name: 'Awa Diop', level: 2, ends_at: '2026-11-20T10:00:00Z' },
           ],
+          seller_mix: [],
         },
       },
     });
@@ -785,5 +786,46 @@ describe('Étiquette du colis', () => {
       '/admin/commandes/o1/etiquette',
     );
     expect(text()).toContain('VS-7K3M9P · Thiès');
+  });
+});
+
+describe('Litiges admin (DEC-122)', () => {
+  const OPEN = {
+    id: 'd1',
+    order_id: 'o1',
+    order_code: 'VS-ABC234',
+    reason_label: 'Colis non livré',
+    message: 'Le client n’a rien reçu',
+    status: 'open',
+    status_label: 'En cours',
+    admin_response: '',
+    created_at: '2026-11-20T10:00:00Z',
+    closed_at: null,
+    seller_id: 's1',
+    seller_name: 'Awa Diop',
+  };
+
+  it('répond et clôt un litige ; une réponse est obligatoire', async () => {
+    const calls = renderAt('/admin/litiges', {
+      'GET /admin/disputes?status=open': { status: 200, body: [OPEN] },
+      'POST /admin/disputes/d1/close': {
+        status: 200,
+        body: { ...OPEN, status: 'resolved', status_label: 'Résolu', admin_response: 'Relivré' },
+      },
+    });
+
+    expect(await screen.findByText(/Le client n’a rien reçu/)).toBeVisible();
+    click('Résolu');
+    expect(screen.getByText('Écrivez une réponse au vendeur.')).toBeVisible();
+
+    type('Réponse au vendeur : VS-ABC234', 'Relivré');
+    click('Résolu');
+
+    expect(await screen.findByText('Aucun litige dans cette liste.')).toBeVisible();
+    const sent = calls.find((c) => c.key === 'POST /admin/disputes/d1/close');
+    expect(JSON.parse(sent?.init.body as string)).toEqual({
+      status: 'resolved',
+      response: 'Relivré',
+    });
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
 import { formatXof } from '../../shared/lib/money';
@@ -10,6 +10,7 @@ import { formatInternational, PHONE_PREFIX, phoneProblem, toInternational } from
 import { coverUrl, fetchProducts } from '../catalog/api';
 import type { Product } from '../catalog/api';
 import { renewUrl } from '../seller/contact';
+import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import { createOrder, fetchCities, fetchQuote } from './api';
 import type { CreatedOrder, CustomerInput, DeliveryCity, LineRequest, Quote } from './api';
@@ -96,6 +97,8 @@ export function NewOrderPage() {
   const shownQuote = lines.length > 0 ? quote : null;
   const shortages = shownQuote?.shortages ?? {};
 
+  const gate = subscriptionGate(access);
+  if (gate) return <Navigate to={gate} replace />; // DEC-119 : abonnement requis
   if (!access.can_order) {
     const renew = renewUrl(me, access.level);
     return (

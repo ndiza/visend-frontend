@@ -5,6 +5,7 @@ import { ApiError } from '../../shared/api/client';
 import { formatXof } from '../../shared/lib/money';
 import { formatSize } from '../../shared/lib/size';
 import { Button } from '../../shared/ui';
+import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import { fetchProduct } from './api';
 import type { Product, ProductMedia } from './api';
@@ -90,6 +91,7 @@ export function ProductPage() {
   const videos = product.media.filter((m) => m.kind === 'video');
   const shown = images[Math.min(current, images.length - 1)];
   const sellable = access.can_order && product.is_available;
+  const gate = subscriptionGate(access); // DEC-119 : ouvre « Mon abonnement »
   const blocked = !product.is_available
     ? 'Ce produit est en rupture de stock.'
     : !access.can_order
@@ -202,8 +204,8 @@ export function ProductPage() {
           </button>
           <Button
             arrow
-            disabled={!sellable}
-            onClick={() => void navigate(`/app/commandes/nouvelle?produit=${product.id}`)}
+            disabled={!sellable && !(gate && product.is_available)}
+            onClick={() => void navigate(gate ?? `/app/commandes/nouvelle?produit=${product.id}`)}
           >
             Vendre ce produit
           </Button>

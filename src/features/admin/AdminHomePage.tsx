@@ -51,6 +51,7 @@ const TODO: { key: QueueKey; label: string; to: string; icon: IconName }[] = [
     to: '/admin/livraisons',
     icon: 'return',
   },
+  { key: 'disputes_open', label: 'Litiges à traiter', to: '/admin/litiges', icon: 'alert' },
 ];
 
 /** Couleurs des rayons dans l'anneau (même ordre que la liste). */
@@ -249,12 +250,75 @@ export function AdminHomePage() {
               {!top || top.categories.length === 0 ? (
                 <p className={styles.muted}>Aucune vente payée ce mois-ci.</p>
               ) : (
-                <Donut items={top.categories} />
+                <Donut
+                  items={top.categories.map((c) => ({
+                    name: c.name,
+                    value: c.sales_xof,
+                    detail: formatXof(c.sales_xof),
+                  }))}
+                />
               )}
             </Panel>
           </div>
 
-          {/* 3. Travail et suivi */}
+          {/* 3. Analyse : où en sont les commandes, les vendeurs, ce qui se vend */}
+          {indicators && (
+            <div className={home.row2}>
+              <Panel title="Commandes du jour" hint="Par étape">
+                <BarList
+                  empty="Aucune commande aujourd’hui."
+                  items={indicators.today_by_status.map((row) => ({
+                    label: row.label,
+                    value: row.count,
+                    display: String(row.count),
+                  }))}
+                />
+              </Panel>
+              <Panel title="Vendeurs par abonnement" hint="Aujourd’hui">
+                {indicators.seller_mix.length === 0 ? (
+                  <p className={styles.muted}>Aucun vendeur pour l’instant.</p>
+                ) : (
+                  <Donut
+                    items={indicators.seller_mix.map((m) => ({
+                      name: m.label,
+                      value: m.count,
+                      detail: `${m.count} vendeur${m.count > 1 ? 's' : ''}`,
+                    }))}
+                  />
+                )}
+              </Panel>
+            </div>
+          )}
+          {top && (
+            <div className={home.row2}>
+              <Panel title="Produits les plus vendus" hint="Ce mois-ci">
+                <BarList
+                  empty="Aucune vente payée ce mois-ci."
+                  items={top.products.map((p) => ({
+                    label: p.name,
+                    value: p.sales_xof,
+                    display: formatXof(p.sales_xof),
+                    sub: `${p.units} unité${p.units > 1 ? 's' : ''}`,
+                    to: `/admin/produits/${p.id}`,
+                  }))}
+                />
+              </Panel>
+              <Panel title="Meilleurs vendeurs" hint="Ce mois-ci">
+                <BarList
+                  empty="Aucune vente payée ce mois-ci."
+                  items={top.sellers.map((v) => ({
+                    label: v.name,
+                    value: v.sales_xof,
+                    display: formatXof(v.sales_xof),
+                    sub: `${v.orders} commande${v.orders > 1 ? 's' : ''} · commissions ${formatXof(v.commissions_xof)}`,
+                    to: `/admin/vendeurs/${v.id}`,
+                  }))}
+                />
+              </Panel>
+            </div>
+          )}
+
+          {/* 4. Travail et suivi */}
           <div className={home.row4}>
             <Panel
               title="À faire"
@@ -377,7 +441,7 @@ export function AdminHomePage() {
             )}
           </div>
 
-          {/* 4. Détail financier : obligatoire (DEC-105, DEC-109), replié pour alléger. */}
+          {/* 5. Détail financier : obligatoire (DEC-105, DEC-109), replié pour alléger. */}
           {indicators && (
             <details className={home.details}>
               <summary>
@@ -476,10 +540,13 @@ function Sparkline({ values }: { values: number[] }) {
 }
 
 /** Anneau des ventes par catégorie, avec la légende en montants et en parts. */
-function Donut({ items }: { items: AdminTop['categories'] }) {
-  const total = items.reduce((sum, c) => sum + c.sales_xof, 0) || 1;
+type Slice = { name: string; value: number; detail: string };
+
+/** Anneau multicolore : parts en pourcentage, légende avec la valeur affichée. */
+function Donut({ items }: { items: Slice[] }) {
+  const total = items.reduce((sum, c) => sum + c.value, 0) || 1;
   const radius = 15.9155; // circonférence de 100 : les longueurs sont des pourcentages
-  const parts = items.map((c) => (c.sales_xof / total) * 100);
+  const parts = items.map((c) => (c.value / total) * 100);
   // Chaque part commence là où la précédente s'arrête, en partant du haut (25).
   const offsets = parts.map((_, i) => 25 - parts.slice(0, i).reduce((sum, p) => sum + p, 0));
   return (
@@ -514,12 +581,41 @@ function Donut({ items }: { items: AdminTop['categories'] }) {
               <circle cx="5" cy="5" r="5" fill={DONUT[i % DONUT.length]} />
             </svg>
             <span>{c.name}</span>
-            <strong>{Math.round((c.sales_xof / total) * 100)} %</strong>
-            <small>{formatXof(c.sales_xof)}</small>
+            <strong>{Math.round((c.value / total) * 100)} %</strong>
+            <small>{c.detail}</small>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+type Bar = { label: string; value: number; display: string; sub?: string; to?: string };
+
+/** Barres horizontales multicolores : le texte porte toujours la valeur (jamais la couleur seule). */
+function BarList({ items, empty }: { items: Bar[]; empty: string }) {
+  if (items.length === 0) return <p className={home.allGood}>{empty}</p>;
+  const max = Math.max(...items.map((b) => b.value), 1);
+  return (
+    <ul className={home.bars}>
+      {items.map((bar, i) => (
+        <li key={bar.label}>
+          <div className={home.barHead}>
+            {bar.to ? <Link to={bar.to}>{bar.label}</Link> : <span>{bar.label}</span>}
+            <strong>{bar.display}</strong>
+          </div>
+          <div className={home.barTrack} aria-hidden="true">
+            <span
+              style={{
+                width: `${Math.max((bar.value / max) * 100, 3)}%`,
+                background: DONUT[i % DONUT.length],
+              }}
+            />
+          </div>
+          {bar.sub && <small className={home.barSub}>{bar.sub}</small>}
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -167,6 +167,8 @@ export interface WorkQueues {
   commissions_due: number;
   commissions_due_xof: number;
   awaiting_seller_overdue: number;
+  /** DEC-122 : litiges des vendeurs encore ouverts. */
+  disputes_open: number;
 }
 
 /** Indicateurs de l'accueil admin. */
@@ -204,6 +206,8 @@ export interface AdminIndicators {
     level: number;
     ends_at: string;
   }[];
+  /** Vendeurs par abonnement : essai, niveau en cours, expiré, aucun. */
+  seller_mix: { key: string; label: string; count: number }[];
 }
 
 export const fetchAdminIndicators = () => apiFetch<AdminIndicators>('/admin/indicators');
@@ -443,3 +447,29 @@ export interface AdminTop {
   categories: { name: string; sales_xof: number }[];
 }
 export const fetchAdminTop = () => apiFetch<AdminTop>('/admin/stats/top');
+
+// --- Litiges (DEC-122)
+
+export interface AdminDispute {
+  id: string;
+  order_id: string;
+  order_code: string;
+  reason_label: string;
+  message: string;
+  status: 'open' | 'resolved' | 'rejected';
+  status_label: string;
+  admin_response: string;
+  created_at: string;
+  closed_at: string | null;
+  seller_id: string;
+  seller_name: string;
+}
+
+export const fetchDisputes = (status: string) =>
+  apiFetch<AdminDispute[]>(`/admin/disputes${status ? `?status=${status}` : ''}`);
+
+export const closeDispute = (id: string, status: 'resolved' | 'rejected', response: string) =>
+  apiFetch<AdminDispute>(`/admin/disputes/${id}/close`, {
+    method: 'POST',
+    body: JSON.stringify({ status, response }),
+  });

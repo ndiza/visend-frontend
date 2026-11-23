@@ -30,10 +30,8 @@ import {
   ResetPasswordPage,
 } from '../features/auth/pages/EmailLinkPages';
 import { LoginPage } from '../features/auth/pages/LoginPage';
-import { PhoneVerificationPage } from '../features/auth/pages/PhoneVerificationPage';
 import { SignupPage } from '../features/auth/pages/SignupPage';
 import { TermsPage } from '../features/auth/pages/TermsPage';
-import { VerificationDocumentsPage } from '../features/auth/pages/VerificationDocumentsPage';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 import { ProductPage } from '../features/catalog/ProductPage';
 import { MyCommissionsPage } from '../features/commissions/MyCommissionsPage';
@@ -44,6 +42,8 @@ import { OrdersPage } from '../features/orders/OrdersPage';
 import { AccountPage } from '../features/seller/AccountPage';
 import { SubscriptionPage } from '../features/seller/SubscriptionPage';
 import { HelpPage } from '../features/seller/HelpPage';
+import { DisputesPage } from '../features/orders/DisputesPage';
+import { AdminDisputesPage } from '../features/admin/disputes/DisputesPage';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { Toaster } from '../shared/ui/Toaster';
 import { SellerLayout } from '../layouts/SellerLayout';
@@ -69,8 +69,6 @@ export function AppRoutes() {
         </Route>
         <Route path="/inscription" element={<SignupPage />} />
         <Route path="/connexion" element={<LoginPage />} />
-        <Route path="/verification-telephone" element={<PhoneVerificationPage />} />
-        <Route path="/verification-compte" element={<VerificationDocumentsPage />} />
         <Route path="/conditions" element={<TermsPage />} />
         <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="/mot-de-passe/nouveau" element={<ResetPasswordPage />} />
@@ -86,6 +84,7 @@ export function AppRoutes() {
           <Route path="compte" element={<AccountPage />} />
           <Route path="abonnement" element={<SubscriptionPage />} />
           <Route path="aide" element={<HelpPage />} />
+          <Route path="litiges" element={<DisputesPage />} />
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminHomePage />} />
@@ -105,6 +104,7 @@ export function AppRoutes() {
           <Route path="abonnements" element={<SubscriptionsPage />} />
           <Route path="villes" element={<CitiesPage />} />
           <Route path="journal" element={<JournalPage />} />
+          <Route path="litiges" element={<AdminDisputesPage />} />
           <Route path="reglages" element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/connexion" replace />} />

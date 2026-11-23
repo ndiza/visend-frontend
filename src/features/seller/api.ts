@@ -4,7 +4,7 @@ import { apiFetch } from '../../shared/api/client';
 export interface Access {
   level: number | null;
   visibility_threshold_xof: number | null;
-  subscription_state: 'none' | 'active' | 'grace' | 'expired';
+  subscription_state: 'none' | 'trial' | 'active' | 'grace' | 'expired';
   ends_at: string | null;
   grace_until: string | null;
   can_order: boolean;

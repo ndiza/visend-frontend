@@ -15,6 +15,7 @@ import { renewUrl } from '../seller/contact';
 import { onboardingSteps } from './onboardingSteps';
 import { Onboarding } from './Onboarding';
 import { resendEmailConfirmation } from '../auth/api';
+import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import { notify } from '../../shared/ui/notify';
 import { HomeBanner } from './HomeBanner';
@@ -23,6 +24,7 @@ import styles from './HomePage.module.css';
 
 const STATE_LABEL: Record<Access['subscription_state'], string> = {
   active: 'Actif',
+  trial: 'Essai gratuit',
   grace: 'Période de grâce',
   expired: 'Expiré',
   none: 'Aucun abonnement',
@@ -182,7 +184,11 @@ export function HomePage() {
                 <Rail label={name}>
                   {section.products.map((product) => (
                     <div key={product.id} className={styles.stripItem}>
-                      <ProductCard product={product} canOrder={access.can_order} />
+                      <ProductCard
+                        product={product}
+                        canOrder={access.can_order}
+                        blockedTo={subscriptionGate(access)}
+                      />
                     </div>
                   ))}
                 </Rail>

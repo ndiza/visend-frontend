@@ -1,0 +1,34 @@
+/* Bandeau « Essai gratuit » (DEC-119), en haut de chaque écran vendeur. */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-green);
+  box-shadow: var(--glass-glow);
+}
+
+.banner p {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.banner a {
+  color: var(--color-accent-strong);
+  font-weight: 700;
+}
+
+.badge {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--accent-gradient, var(--color-accent));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}

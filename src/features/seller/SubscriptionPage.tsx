@@ -13,6 +13,7 @@ import styles from './SubscriptionPage.module.css';
 
 const STATE_LABEL: Record<Access['subscription_state'], string> = {
   active: 'Actif',
+  trial: 'Essai gratuit',
   grace: 'Période de grâce',
   expired: 'Expiré',
   none: 'Aucun abonnement',
@@ -45,7 +46,11 @@ export function SubscriptionPage() {
       .catch(() => setFailed(true));
   }, []);
 
-  const subscribed = access.subscription_state !== 'none' && access.level !== null;
+  // Pendant l'essai, aucun niveau n'est « votre abonnement » : chaque carte propose « Choisir ».
+  const subscribed =
+    access.subscription_state !== 'none' &&
+    access.subscription_state !== 'trial' &&
+    access.level !== null;
 
   return (
     <div className={styles.page}>
@@ -66,6 +71,13 @@ export function SubscriptionPage() {
         </div>
         <StatusLine access={access} />
       </Card>
+
+      {access.reason === 'trial_used' && (
+        <Notice tone="warning" title="Votre essai gratuit est terminé">
+          Votre vente d’essai est enregistrée et sa commission vous sera versée. Pour continuer à
+          vendre, choisissez un abonnement ci-dessous.
+        </Notice>
+      )}
 
       {failed && (
         <Notice tone="danger" title="Impossible de charger les niveaux">
@@ -130,6 +142,14 @@ export function SubscriptionPage() {
 }
 
 function StatusLine({ access }: { access: Access }) {
+  if (access.subscription_state === 'trial') {
+    return (
+      <p className={styles.muted}>
+        Niveau 1 offert jusqu’à votre première vente, commission comprise. Ensuite, choisissez un
+        abonnement pour continuer.
+      </p>
+    );
+  }
   if (access.subscription_state === 'none') {
     return (
       <p className={styles.muted}>Choisissez un niveau pour voir le catalogue et commander.</p>

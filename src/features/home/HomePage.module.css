@@ -81,6 +81,11 @@
   color: var(--color-status-success-fg);
 }
 
+.trial {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
 .grace {
   background: var(--color-status-warning-bg);
   color: var(--color-status-warning-fg);

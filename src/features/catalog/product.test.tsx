@@ -132,7 +132,8 @@ describe('SC-13 Fiche produit', () => {
     expect(
       await screen.findByText('Abonnement expiré : renouvelez-le pour commander.'),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Vendre ce produit' })).toBeDisabled();
+    // DEC-119 : le bouton ouvre « Mon abonnement » au lieu d'être grisé.
+    expect(screen.getByRole('button', { name: 'Vendre ce produit' })).toBeEnabled();
   });
 
   it('produit sans photo ni vidéo', async () => {

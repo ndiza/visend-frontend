@@ -171,7 +171,8 @@
 
 /* ---------- Panneaux ---------- */
 .rowWide,
-.row4 {
+.row4,
+.row2 {
   display: grid;
   gap: var(--space-4);
   align-items: stretch;
@@ -587,4 +588,54 @@
   .legend {
     width: 100%;
   }
+}
+
+/* ---------- Analyse : barres multicolores ---------- */
+@media (width >= 900px) {
+  .row2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 0.95rem;
+}
+
+.barHead a {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.barTrack {
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 9999px;
+  background: rgb(17 19 17 / 6%);
+  overflow: hidden;
+}
+
+.barTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.barSub {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
 }

@@ -8,13 +8,18 @@ import { ShareIcon } from './ShareIcon';
 import { shareProduct } from './share';
 import { useSellerPhone } from './useSellerPhone';
 
-type Props = { product: Product; canOrder: boolean };
+type Props = {
+  product: Product;
+  canOrder: boolean;
+  /** DEC-119 : sans abonnement, « Commander » ouvre la page « Mon abonnement ». */
+  blockedTo?: string | null;
+};
 
 /**
  * Carte produit (SC-12) : image, nom, prix de vente, commission mise en avant, stock exact
  * (DEC-66). En rupture : « Indisponible » et bouton désactivé (DEC-77).
  */
-export function ProductCard({ product, canOrder }: Props) {
+export function ProductCard({ product, canOrder, blockedTo = null }: Props) {
   const navigate = useNavigate();
   const sellerPhone = useSellerPhone();
   const cover = coverUrl(product);
@@ -72,9 +77,11 @@ export function ProductCard({ product, canOrder }: Props) {
         <button
           type="button"
           className={styles.sell}
-          disabled={!sellable}
+          disabled={!sellable && !(blockedTo && product.is_available)}
           aria-label={`Commander : ${product.name}`}
-          onClick={() => void navigate(`/app/commandes/nouvelle?produit=${product.id}`)}
+          onClick={() =>
+            void navigate(blockedTo ?? `/app/commandes/nouvelle?produit=${product.id}`)
+          }
         >
           Commander
         </button>

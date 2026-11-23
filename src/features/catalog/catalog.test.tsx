@@ -166,10 +166,11 @@ describe('Quand le vendeur ne peut pas commander', () => {
 
     expect(await screen.findByText('Abonnement expiré : commandes bloquées')).toBeVisible();
     await screen.findByText('Montre connectée');
-    for (const button of screen.getAllByRole('button', { name: /^Commander/ })) {
-      expect(button).toBeDisabled();
-    }
-    expect(screen.getByRole('link', { name: 'Renouveler' })).toBeVisible();
+    // DEC-119 : « Commander » reste actif et ouvre « Mon abonnement ».
+    const [first] = screen.getAllByRole('button', { name: /^Commander/ });
+    expect(first).toBeEnabled();
+    fireEvent.click(first as HTMLElement);
+    expect(await screen.findByRole('heading', { name: 'Mon abonnement' })).toBeVisible();
   });
 
   it('compte en cours de vérification : ventes bloquées', async () => {

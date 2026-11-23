@@ -7,6 +7,7 @@ import { formatXof } from '../../shared/lib/money';
 import { Button, Card, Notice } from '../../shared/ui';
 import { formatInternational } from '../auth/phone';
 import { cancelOrder, chooseAfterMissing, fetchOrder } from './api';
+import { DisputeCard } from './DisputeCard';
 import type { SellerOrderDetail } from './api';
 import styles from './Orders.module.css';
 import { partialMention } from './orderText';
@@ -293,6 +294,8 @@ export function OrderDetailPage() {
           ))}
         </ol>
       </Card>
+
+      <DisputeCard orderId={order.id} />
 
       {order.can_cancel &&
         (confirming ? (

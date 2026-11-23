@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 
 import { Button, Notice } from '../../shared/ui';
 import { renewUrl } from '../seller/contact';
+import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import type { Access } from '../seller/api';
 import { fetchCatalogSections, fetchProducts, sectionName } from './api';
@@ -216,7 +217,12 @@ export function CatalogPage() {
             <>
               <div className={styles.grid}>
                 {products.map((product) => (
-                  <ProductCard key={product.id} product={product} canOrder={access.can_order} />
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    canOrder={access.can_order}
+                    blockedTo={subscriptionGate(access)}
+                  />
                 ))}
               </div>
               {hasMore && (

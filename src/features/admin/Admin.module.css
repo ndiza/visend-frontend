@@ -742,3 +742,23 @@ button.textLink {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Litiges : zone de réponse sous chaque demande (DEC-122). */
+.disputeReply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.disputeReply textarea {
+  min-height: 84px;
+  padding: var(--space-3);
+  resize: vertical;
+}
+
+.disputeActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}

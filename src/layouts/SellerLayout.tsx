@@ -10,6 +10,8 @@ import { SellerContext } from '../features/seller/SellerContext';
 import { ApiError } from '../shared/api/client';
 import { Button, LogoLink } from '../shared/ui';
 import { NotificationBell } from '../features/seller/NotificationBell';
+import { subscriptionGate } from '../features/seller/ordering';
+import { TrialBanner } from '../features/seller/TrialBanner';
 import styles from './SellerLayout.module.css';
 
 const TABS = [
@@ -115,12 +117,17 @@ export function SellerLayout() {
             <LogoLink size={30} className={styles.topLogo} />
           )}
           <div className={styles.topActions}>
-            {session?.access.can_order && pathname !== '/app/commandes/nouvelle' && (
-              <Link to="/app/commandes/nouvelle" className={styles.newOrder}>
-                <span aria-hidden="true">+</span>
-                <span>Nouvelle commande</span>
-              </Link>
-            )}
+            {session &&
+              (session.access.can_order || subscriptionGate(session.access)) &&
+              pathname !== '/app/commandes/nouvelle' && (
+                <Link
+                  to={subscriptionGate(session.access) ?? '/app/commandes/nouvelle'}
+                  className={styles.newOrder}
+                >
+                  <span aria-hidden="true">+</span>
+                  <span>Nouvelle commande</span>
+                </Link>
+              )}
             <Link
               to="/"
               className={styles.site}
@@ -151,6 +158,7 @@ export function SellerLayout() {
               updateMe: (me) => setSession((current) => (current ? { ...current, me } : current)),
             }}
           >
+            <TrialBanner access={session.access} />
             <Outlet />
           </SellerContext.Provider>
         ) : failed ? (

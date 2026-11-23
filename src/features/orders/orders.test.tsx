@@ -457,3 +457,46 @@ describe('Confirmation par téléphone', () => {
     expect(await screen.findByText(/Client confirmé par téléphone le/)).toBeVisible();
   });
 });
+
+describe('Litiges (DEC-122)', () => {
+  it('le vendeur signale un problème sur sa commande', async () => {
+    const calls = renderAt('/app/commandes/o1', {
+      'GET /seller/orders/o1': { status: 200, body: detail() },
+      'GET /seller/disputes': { status: 200, body: [] },
+      'POST /seller/disputes': {
+        status: 201,
+        body: {
+          id: 'd1',
+          order_id: 'o1',
+          order_code: 'VS-ABC234',
+          reason: 'damaged',
+          reason_label: 'Produit abîmé ou défectueux',
+          message: 'Écran fissuré',
+          status: 'open',
+          status_label: 'En cours',
+          admin_response: '',
+          created_at: '2026-11-20T10:00:00Z',
+          closed_at: null,
+        },
+      },
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Signaler un problème' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+    expect(screen.getByText('Choisissez un motif.')).toBeVisible();
+
+    fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'damaged' } });
+    fireEvent.change(screen.getByLabelText('Votre message'), {
+      target: { value: 'Écran fissuré' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+
+    expect(await screen.findByText('Litige en cours')).toBeVisible();
+    const sent = calls.find((c) => c.key === 'POST /seller/disputes');
+    expect(JSON.parse(sent?.init.body as string)).toEqual({
+      order_id: 'o1',
+      reason: 'damaged',
+      message: 'Écran fissuré',
+    });
+  });
+});

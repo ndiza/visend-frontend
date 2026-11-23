@@ -6,6 +6,7 @@ import { formatXof } from '../../shared/lib/money';
 import { Button } from '../../shared/ui';
 import { fetchOrderCounts } from '../seller/api';
 import type { OrderCount } from '../seller/api';
+import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import { fetchOrders } from './api';
 import type { SellerOrder } from './api';
@@ -144,6 +145,11 @@ export function OrdersPage() {
               {access.can_order && (
                 <Link to="/app/catalogue" className={styles.textLink}>
                   Choisir un produit à vendre
+                </Link>
+              )}
+              {subscriptionGate(access) && (
+                <Link to={subscriptionGate(access) ?? ''} className={styles.textLink}>
+                  Choisir un abonnement
                 </Link>
               )}
             </>

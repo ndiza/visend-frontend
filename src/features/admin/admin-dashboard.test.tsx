@@ -36,6 +36,10 @@ const INDICATORS = {
   },
   refusal_rates: [],
   subscriptions_expiring: [],
+  seller_mix: [
+    { key: 'trial', label: 'Essai gratuit', count: 3 },
+    { key: 'level_2', label: 'Niveau 2', count: 1 },
+  ],
 };
 const TIMELINE = {
   scale: 'month',
@@ -101,17 +105,21 @@ describe('Tableau de bord admin', () => {
     expect(kpis.textContent).not.toMatch(/166\s?800/); // ventes + abonnements jamais additionnés
   });
 
-  it('tableau de bord allégé : blocs retirés, détail financier replié', async () => {
+  it('analyse en graphiques ; détail financier replié', async () => {
     renderDashboard();
     await screen.findByRole('region', { name: 'À faire' });
+    // DEC-123 : analyse en graphiques multicolores (remplace l'allègement précédent).
     for (const name of [
-      'Commandes en cours',
+      'Commandes du jour',
+      'Vendeurs par abonnement',
       'Produits les plus vendus',
       'Meilleurs vendeurs',
-      'Commandes du jour',
     ]) {
-      expect(screen.queryByRole('region', { name })).toBeNull();
+      expect(screen.getByRole('region', { name })).toBeVisible();
     }
+    expect(screen.queryByRole('region', { name: 'Commandes en cours' })).toBeNull();
+    const mix = screen.getByRole('region', { name: 'Vendeurs par abonnement' });
+    expect(mix.textContent).toMatch(/Essai gratuit.*75 %.*3 vendeurs/);
     const details = screen.getByText('Détail financier du mois').closest('details');
     expect(details).not.toHaveAttribute('open');
     // Les montants exigés (transport, retours, retenues) restent disponibles une fois ouvert.

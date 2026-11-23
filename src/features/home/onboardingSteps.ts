@@ -29,13 +29,22 @@ export function onboardingSteps(
     {
       id: 'plan',
       title: 'Choisissez votre abonnement',
-      text: 'Votre niveau ouvre le catalogue et les commandes.',
-      done: access.subscription_state !== 'none',
+      text:
+        access.reason === 'trial_used'
+          ? 'Votre essai gratuit est terminé : choisissez un abonnement pour continuer vos ventes.'
+          : access.subscription_state === 'trial'
+            ? 'Après votre vente d’essai, un abonnement est nécessaire pour continuer.'
+            : 'Votre niveau ouvre le catalogue et les commandes.',
+      // DEC-119 : l'essai gratuit n'est pas un abonnement choisi.
+      done: access.subscription_state !== 'none' && access.subscription_state !== 'trial',
     },
     {
       id: 'order',
       title: 'Passez votre première commande',
-      text: 'Partagez un produit, appelez votre client, puis saisissez sa commande.',
+      text:
+        access.subscription_state === 'trial'
+          ? 'Elle est offerte avec l’essai gratuit, commission comprise.'
+          : 'Partagez un produit, appelez votre client, puis saisissez sa commande.',
       done: (orderTotal ?? 0) > 0,
     },
   ];
