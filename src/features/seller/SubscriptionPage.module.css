@@ -277,3 +277,14 @@
     transform: translateY(-4px);
   }
 }
+
+/* DEC-130 : montant et date du changement de niveau. */
+.due {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.due strong {
+  color: var(--color-text-primary);
+}

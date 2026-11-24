@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
-import { formatDate } from '../../shared/lib/date';
+import { formatDate, formatDay } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
 import { Card, Notice } from '../../shared/ui';
 import { fetchPublicHome } from '../public/api';
 import type { PublicHome } from '../public/api';
-import { fetchSubscriptionHistory, startCheckout } from './api';
-import type { Access, SubscriptionRow } from './api';
+import { fetchLevelOptions, fetchSubscriptionHistory, startCheckout } from './api';
+import type { Access, LevelOption, SubscriptionRow } from './api';
 import { providerLabel } from './billing';
 import { chooseLevelUrl, renewUrl } from './contact';
 import { useSeller } from './SellerContext';
@@ -28,7 +28,9 @@ type Plan = PublicHome['plans'][number];
  * Prix et niveau viennent de l'API ; aucune règle côté client (DEC-21, DEC-23 : un niveau
  * ouvre les produits dont la commission va jusqu'à son prix, et ceux des niveaux inférieurs).
  * Paiement en ligne Bictorys quand il est configuré (DEC-124), sinon WhatsApp (DEC-94).
- * Descendre de niveau : au renouvellement, le vendeur choisit le niveau qu'il veut (DEC-120).
+ * Changer de niveau (DEC-130, comme les autres SaaS) : monter prend effet tout de suite et se
+ * paie au prorata jusqu'à l'échéance ; descendre prend effet à l'échéance. Les montants
+ * viennent du serveur (/seller/subscriptions/options), jamais d'un calcul à l'écran.
  */
 export function SubscriptionPage() {
   const { me, access } = useSeller();
@@ -39,11 +41,18 @@ export function SubscriptionPage() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [history, setHistory] = useState<SubscriptionRow[] | null>(null);
+  const [options, setOptions] = useState<Record<number, LevelOption>>({});
 
   useEffect(() => {
     fetchSubscriptionHistory()
       .then(setHistory)
       .catch(() => setHistory([]));
+  }, []);
+
+  useEffect(() => {
+    fetchLevelOptions()
+      .then((rows) => setOptions(Object.fromEntries(rows.map((o) => [o.level, o]))))
+      .catch(() => setOptions({}));
   }, []);
 
   useEffect(() => {
@@ -112,6 +121,8 @@ export function SubscriptionPage() {
             const live =
               access.subscription_state === 'active' || access.subscription_state === 'grace';
             const included = live && access.level !== null && plan.level < access.level;
+            const option = options[plan.level];
+            const downgradeOn = option?.kind === 'downgrade' ? option.starts_at : null;
             return (
               <li
                 key={plan.level}
@@ -133,18 +144,30 @@ export function SubscriptionPage() {
                   <li>Photos et vidéos prêtes à partager</li>
                   <li>Aucun frais par commande</li>
                 </ul>
+                <OptionLine option={option} />
                 <PlanAction
                   current={current}
-                  included={included}
+                  included={included && !downgradeOn}
                   href={
-                    current ? renewUrl(me, plan.level) : chooseLevelUrl(me, plan.level, subscribed)
+                    current
+                      ? renewUrl(me, plan.level)
+                      : chooseLevelUrl(
+                          me,
+                          plan.level,
+                          subscribed,
+                          option?.kind === 'upgrade'
+                            ? ` (${formatXof(option.amount_due_xof)} à payer aujourd’hui)`
+                            : '',
+                        )
                   }
                   label={
                     current
                       ? 'Renouveler'
-                      : subscribed
-                        ? `Passer au Niveau ${plan.level}`
-                        : 'Choisir ce niveau'
+                      : downgradeOn
+                        ? `Passer au Niveau ${plan.level} le ${formatDay(downgradeOn)}`
+                        : subscribed
+                          ? `Passer au Niveau ${plan.level}`
+                          : 'Choisir ce niveau'
                   }
                   busy={paying === plan.level}
                   onPay={
@@ -179,6 +202,32 @@ export function SubscriptionPage() {
       </p>
     </div>
   );
+}
+
+/** DEC-130 : ce que le vendeur paie, et quand le niveau change. */
+function OptionLine({ option }: { option: LevelOption | undefined }) {
+  if (!option) return null;
+  if (option.kind === 'upgrade') {
+    return (
+      <p className={styles.due}>
+        <strong>{formatXof(option.amount_due_xof)} aujourd’hui</strong>
+        {option.ends_at && ` : la différence jusqu’au ${formatDate(option.ends_at)}`}, puis{' '}
+        {formatXof(option.monthly_price_xof)} par mois. Le niveau change tout de suite.
+      </p>
+    );
+  }
+  if (option.kind === 'downgrade' && option.starts_at) {
+    return (
+      <p className={styles.due}>
+        Vous gardez votre niveau actuel jusqu’au {formatDate(option.starts_at)}, puis{' '}
+        {formatXof(option.monthly_price_xof)} par mois.
+      </p>
+    );
+  }
+  if (option.kind === 'renew' && option.starts_at) {
+    return <p className={styles.due}>Le nouveau mois démarre le {formatDate(option.starts_at)}.</p>;
+  }
+  return null;
 }
 
 function StatusLine({ access }: { access: Access }) {

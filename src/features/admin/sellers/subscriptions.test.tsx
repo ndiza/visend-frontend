@@ -132,3 +132,48 @@ describe('Abonnement activé à la main (admin)', () => {
     expect(await screen.findByText('duplicate_reference')).toBeVisible();
   });
 });
+
+describe('Montée de niveau en cours de mois (DEC-130)', () => {
+  it('affiche le montant au prorata calculé par le serveur et masque la durée', async () => {
+    const end = '2026-12-12T10:00:00Z';
+    renderDetail({
+      'GET /admin/sellers/s1/subscriptions': {
+        status: 200,
+        body: {
+          current: { level: 1, state: 'active', ends_at: end, grace_until: null },
+          history: [],
+          options: [
+            {
+              level: 1,
+              kind: 'renew',
+              monthly_price_xof: 9_900,
+              amount_due_xof: 9_900,
+              starts_at: end,
+              ends_at: null,
+            },
+            {
+              level: 3,
+              kind: 'upgrade',
+              monthly_price_xof: 19_900,
+              amount_due_xof: 3_334,
+              starts_at: null,
+              ends_at: end,
+            },
+          ],
+        },
+      },
+    });
+    fireEvent.change(await screen.findByDisplayValue(/Niveau 1/), { target: { value: '3' } });
+    fireEvent.click(screen.getByLabelText('Montée de niveau'));
+
+    expect(screen.getByText(/3\s334\sF\sCFA/)).toBeVisible();
+    expect(screen.queryByDisplayValue('1 mois')).toBeNull();
+  });
+
+  it('prévient quand la montée est impossible (pas d’abonnement en cours)', async () => {
+    renderDetail({});
+    await screen.findByText('Aucun abonnement');
+    fireEvent.click(screen.getByLabelText('Montée de niveau'));
+    expect(screen.getByText(/Montée impossible/)).toBeVisible();
+  });
+});

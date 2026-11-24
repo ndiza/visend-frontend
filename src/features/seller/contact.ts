@@ -38,10 +38,16 @@ export function subscribeUrl(me: Me): string | null {
 }
 
 /** Page Abonnement : le vendeur demande un niveau précis (premier abonnement ou niveau supérieur). */
-export function chooseLevelUrl(me: Me, level: number, hasSubscription: boolean): string | null {
+export function chooseLevelUrl(
+  me: Me,
+  level: number,
+  hasSubscription: boolean,
+  /** DEC-130 : montant calculé par la plateforme (montée de niveau au prorata). */
+  amountText = '',
+): string | null {
   const verb = hasSubscription ? 'passer au' : 'choisir le';
   return whatsappUrl(
     undefined,
-    `Bonjour, je suis ${who(me)}, je souhaite ${verb} Niveau ${level} sur Access Digital Groupe.`,
+    `Bonjour, je suis ${who(me)}, je souhaite ${verb} Niveau ${level} sur Access Digital Groupe${amountText}.`,
   );
 }

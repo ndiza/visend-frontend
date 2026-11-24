@@ -174,3 +174,73 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
     expect(within(plan(1)).getByRole('link', { name: 'Passer au Niveau 1' })).toBeVisible();
   });
 });
+
+describe('Changement de niveau en cours de mois (DEC-130)', () => {
+  it('montre le montant au prorata pour monter et la date pour descendre', async () => {
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
+    const end = '2026-12-12T10:00:00Z';
+    mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'GET /seller/subscriptions/options': {
+        status: 200,
+        body: [
+          {
+            level: 1,
+            kind: 'downgrade',
+            monthly_price_xof: 9_900,
+            amount_due_xof: 9_900,
+            starts_at: end,
+            ends_at: '2027-01-12T10:00:00Z',
+          },
+          {
+            level: 2,
+            kind: 'renew',
+            monthly_price_xof: 14_900,
+            amount_due_xof: 14_900,
+            starts_at: end,
+            ends_at: '2027-01-12T10:00:00Z',
+          },
+          {
+            level: 3,
+            kind: 'upgrade',
+            monthly_price_xof: 19_900,
+            amount_due_xof: 2_500,
+            starts_at: null,
+            ends_at: end,
+          },
+          {
+            level: 4,
+            kind: 'upgrade',
+            monthly_price_xof: 24_900,
+            amount_due_xof: 5_000,
+            starts_at: null,
+            ends_at: end,
+          },
+        ],
+      },
+      ...sellerSpace({ access: {} }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByText(/2\s500\sF\sCFA aujourd’hui/);
+    expect(within(plan(3)).getByText(/la différence jusqu’au 12 décembre 2026/)).toBeVisible();
+    const up = within(plan(3)).getByRole('link', { name: 'Passer au Niveau 3' });
+    expect(decodeURIComponent(up.getAttribute('href') ?? '')).toMatch(
+      /2\s500\sF\sCFA à payer aujourd’hui/,
+    );
+    // Descente : prend effet à l'échéance, plus de « Inclus » pour ce niveau.
+    expect(
+      within(plan(1)).getByRole('link', { name: 'Passer au Niveau 1 le 12 décembre' }),
+    ).toBeVisible();
+    expect(within(plan(2)).getByText('Le nouveau mois démarre le 12 décembre 2026.')).toBeVisible();
+  });
+});

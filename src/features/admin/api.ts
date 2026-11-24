@@ -336,12 +336,22 @@ export interface SellerSubscriptions {
     created_at: string;
     payments: { amount_xof: number; provider: string; reference: string; paid_at: string | null }[];
   }[];
+  /** DEC-130 : prix de chaque niveau pour ce vendeur, maintenant (calculé par le serveur). */
+  options?: {
+    level: number;
+    kind: 'new' | 'renew' | 'upgrade' | 'downgrade';
+    monthly_price_xof: number;
+    amount_due_xof: number;
+    starts_at: string | null;
+    ends_at: string | null;
+  }[];
 }
 
 export interface ActivationInput {
   level: number;
   months: number;
-  start: 'now' | 'after_current';
+  /** DEC-130 : « upgrade » = montée de niveau en cours de période, au prorata. */
+  start: 'now' | 'after_current' | 'upgrade';
   method: 'wave' | 'orange_money' | 'cash';
   reference: string;
 }

@@ -13,6 +13,8 @@ import { PAYMENT_METHODS, SUBSCRIPTION_STATES } from '../subscriptionText';
 /**
  * SC-39 : activer ou prolonger un abonnement à la main, en attendant Bictorys (DEC-71).
  * Le montant (prix du niveau × mois) est calculé par la plateforme, jamais à l'écran.
+ * DEC-130 : « Montée de niveau » = tout de suite jusqu'à la même échéance, au prorata ; le
+ * montant à encaisser vient du serveur (options).
  */
 export function SubscriptionCard({
   sellerId,
@@ -45,6 +47,7 @@ export function SubscriptionCard({
 
   const plan = plans.find((p) => String(p.level) === level);
   const canExtend = data?.current.state === 'active' || data?.current.state === 'grace';
+  const upgrade = data?.options?.find((o) => String(o.level) === level && o.kind === 'upgrade');
 
   async function activate(reference = '') {
     setError(undefined);
@@ -97,20 +100,22 @@ export function SubscriptionCard({
             ))}
           </select>
         </label>
-        <label className={styles.group}>
-          <span className={styles.muted}>Durée</span>
-          <select
-            className={styles.select}
-            value={months}
-            onChange={(e) => setMonths(e.target.value)}
-          >
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={n}>
-                {n} mois
-              </option>
-            ))}
-          </select>
-        </label>
+        {start !== 'upgrade' && (
+          <label className={styles.group}>
+            <span className={styles.muted}>Durée</span>
+            <select
+              className={styles.select}
+              value={months}
+              onChange={(e) => setMonths(e.target.value)}
+            >
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n} mois
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <ChoiceGroup
         legend="Début"
@@ -120,8 +125,20 @@ export function SubscriptionCard({
         options={[
           { value: 'now', label: 'Aujourd’hui' },
           { value: 'after_current', label: 'À la suite' },
+          { value: 'upgrade', label: 'Montée de niveau' },
         ]}
       />
+      {start === 'upgrade' &&
+        (upgrade ? (
+          <p className={styles.muted}>
+            À encaisser : <strong>{formatXof(upgrade.amount_due_xof)}</strong>, la différence
+            jusqu’au {upgrade.ends_at ? formatDate(upgrade.ends_at) : '—'} (même échéance).
+          </p>
+        ) : (
+          <p className={styles.late}>
+            Montée impossible : il faut un abonnement en cours à un niveau inférieur.
+          </p>
+        ))}
       {start === 'after_current' && !canExtend && (
         <p className={styles.late}>
           Aucune période en cours à prolonger : choisissez « Aujourd’hui ».
@@ -140,13 +157,21 @@ export function SubscriptionCard({
       <ConfirmAction
         label="Activer ou prolonger"
         question={
-          <p>
-            {months} mois au niveau {level}
-            {plan ? ` (${formatXof(plan.price_xof)} par mois)` : ''}, payé par{' '}
-            {PAYMENT_METHODS[method]}, début :{' '}
-            {start === 'now' ? 'aujourd’hui' : 'à la suite de la période en cours'}. Le montant
-            total est calculé par la plateforme.
-          </p>
+          start === 'upgrade' ? (
+            <p>
+              Montée au niveau {level} tout de suite, jusqu’à l’échéance actuelle :{' '}
+              {upgrade ? formatXof(upgrade.amount_due_xof) : '—'}, payé par{' '}
+              {PAYMENT_METHODS[method]}.
+            </p>
+          ) : (
+            <p>
+              {months} mois au niveau {level}
+              {plan ? ` (${formatXof(plan.price_xof)} par mois)` : ''}, payé par{' '}
+              {PAYMENT_METHODS[method]}, début :{' '}
+              {start === 'now' ? 'aujourd’hui' : 'à la suite de la période en cours'}. Le montant
+              total est calculé par la plateforme.
+            </p>
+          )
         }
         reasonLabel="Référence du paiement"
         reasonError="Recopiez la référence du paiement."

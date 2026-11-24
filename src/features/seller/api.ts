@@ -87,6 +87,19 @@ export interface SellerNotification {
 export const fetchNotifications = () => apiFetch<SellerNotification[]>('/seller/notifications');
 
 /** DEC-124 : démarre le paiement en ligne d'un mois au niveau choisi (lien Bictorys). */
+/** DEC-130 : prix de chaque niveau pour ce vendeur, maintenant (calculé par le serveur). */
+export interface LevelOption {
+  level: number;
+  kind: 'new' | 'renew' | 'upgrade' | 'downgrade';
+  monthly_price_xof: number;
+  amount_due_xof: number;
+  /** null : dès le paiement confirmé. */
+  starts_at: string | null;
+  ends_at: string | null;
+}
+
+export const fetchLevelOptions = () => apiFetch<LevelOption[]>('/seller/subscriptions/options');
+
 export const startCheckout = (level: number) =>
   apiFetch<{ checkout_url: string }>('/seller/subscriptions/checkout', {
     method: 'POST',
