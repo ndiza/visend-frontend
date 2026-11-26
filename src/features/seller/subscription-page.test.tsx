@@ -244,3 +244,31 @@ describe('Changement de niveau en cours de mois (DEC-130)', () => {
     expect(within(plan(2)).getByText('Le nouveau mois démarre le 12 décembre 2026.')).toBeVisible();
   });
 });
+
+describe('Retour de la page de paiement (DEC-133)', () => {
+  it('demande au serveur de relire le paiement puis recharge le niveau', async () => {
+    const calls = mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'POST /seller/subscriptions/sync': { status: 204 },
+      ...sellerSpace({ access: { online_payment: true } }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement?paiement=ok']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Paiement reçu')).toBeVisible();
+    await vi.waitFor(() =>
+      expect(calls.some((c) => c.key === 'POST /seller/subscriptions/sync')).toBe(true),
+    );
+    await vi.waitFor(() =>
+      expect(calls.filter((c) => c.key === 'GET /seller/access').length).toBeGreaterThan(1),
+    );
+  });
+});

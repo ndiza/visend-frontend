@@ -156,6 +156,10 @@ export function SellerLayout() {
             value={{
               ...session,
               updateMe: (me) => setSession((current) => (current ? { ...current, me } : current)),
+              refreshAccess: async () => {
+                const access = await fetchAccess();
+                setSession((current) => (current ? { ...current, access } : current));
+              },
             }}
           >
             <TrialBanner access={session.access} />

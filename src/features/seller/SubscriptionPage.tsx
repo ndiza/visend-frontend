@@ -6,7 +6,7 @@ import { formatXof } from '../../shared/lib/money';
 import { Card, Notice } from '../../shared/ui';
 import { fetchPublicHome } from '../public/api';
 import type { PublicHome } from '../public/api';
-import { fetchLevelOptions, fetchSubscriptionHistory, startCheckout } from './api';
+import { fetchLevelOptions, fetchSubscriptionHistory, startCheckout, syncPayments } from './api';
 import type { Access, LevelOption, SubscriptionRow } from './api';
 import { providerLabel } from './billing';
 import { chooseLevelUrl, renewUrl } from './contact';
@@ -33,7 +33,7 @@ type Plan = PublicHome['plans'][number];
  * viennent du serveur (/seller/subscriptions/options), jamais d'un calcul à l'écran.
  */
 export function SubscriptionPage() {
-  const { me, access } = useSeller();
+  const { me, access, refreshAccess } = useSeller();
   const [params] = useSearchParams();
   const payment = params.get('paiement');
   const [paying, setPaying] = useState<number | null>(null);
@@ -44,9 +44,19 @@ export function SubscriptionPage() {
   const [options, setOptions] = useState<Record<number, LevelOption>>({});
 
   useEffect(() => {
-    fetchSubscriptionHistory()
-      .then(setHistory)
-      .catch(() => setHistory([]));
+    // DEC-133 : au retour de la page de paiement, on demande au serveur de relire l'état chez
+    // le prestataire (l'avis peut arriver après le vendeur), puis on recharge.
+    const sync = payment === 'ok' ? syncPayments().catch(() => undefined) : Promise.resolve();
+    sync
+      .then(() => refreshAccess?.())
+      .catch(() => undefined)
+      .finally(() => {
+        fetchSubscriptionHistory()
+          .then(setHistory)
+          .catch(() => setHistory([]));
+      });
+    // Une seule fois à l'ouverture de la page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

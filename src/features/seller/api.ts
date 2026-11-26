@@ -100,6 +100,9 @@ export interface LevelOption {
 
 export const fetchLevelOptions = () => apiFetch<LevelOption[]>('/seller/subscriptions/options');
 
+/** DEC-133 : au retour du paiement, relit chez le prestataire les paiements en attente. */
+export const syncPayments = () => apiFetch<void>('/seller/subscriptions/sync', { method: 'POST' });
+
 export const startCheckout = (level: number) =>
   apiFetch<{ checkout_url: string }>('/seller/subscriptions/checkout', {
     method: 'POST',

@@ -8,6 +8,8 @@ export interface SellerSession {
   access: Access;
   /** Met à jour le vendeur connecté après un changement (compte de versement…). */
   updateMe?: (me: Me) => void;
+  /** Relit le niveau et l'abonnement (après un paiement en ligne, DEC-133). */
+  refreshAccess?: () => Promise<void>;
 }
 
 export const SellerContext = createContext<SellerSession | null>(null);
