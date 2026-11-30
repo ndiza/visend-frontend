@@ -133,6 +133,8 @@ export function SubscriptionPage() {
             const included = live && access.level !== null && plan.level < access.level;
             const option = options[plan.level];
             const downgradeOn = option?.kind === 'downgrade' ? option.starts_at : null;
+            // DEC-138 : pas de descente avant 3 mois d'abonnement payé.
+            const lockedUntil = option?.allowed === false ? (option.available_from ?? null) : null;
             return (
               <li
                 key={plan.level}
@@ -148,55 +150,65 @@ export function SubscriptionPage() {
                   <span> / mois</span>
                 </p>
                 <ul className={styles.features}>
-                  <li>Produits avec une commission jusqu’à {formatXof(plan.price_xof)}</li>
+                  <li>
+                    {plan.min_commission_xof
+                      ? `Produits avec une commission minimale de ${formatXof(plan.min_commission_xof)} par vente`
+                      : 'Tout le catalogue, partenariat et investissement'}
+                  </li>
                   {plan.level === 2 && <li>Tous les produits du niveau 1</li>}
                   {plan.level > 2 && <li>Tous les produits des niveaux 1 à {plan.level - 1}</li>}
                   <li>Photos et vidéos prêtes à partager</li>
                   <li>Aucun frais par commande</li>
                 </ul>
-                <OptionLine option={option} />
-                <PlanAction
-                  current={current}
-                  included={included && !downgradeOn}
-                  href={
-                    current
-                      ? renewUrl(me, plan.level)
-                      : chooseLevelUrl(
-                          me,
-                          plan.level,
-                          subscribed,
-                          option?.kind === 'upgrade'
-                            ? ` (${formatXof(option.amount_due_xof)} à payer aujourd’hui)`
-                            : '',
-                        )
-                  }
-                  label={
-                    current
-                      ? 'Renouveler'
-                      : downgradeOn
-                        ? `Passer au Niveau ${plan.level} le ${formatDay(downgradeOn)}`
-                        : subscribed
-                          ? `Passer au Niveau ${plan.level}`
-                          : 'Choisir ce niveau'
-                  }
-                  busy={paying === plan.level}
-                  onPay={
-                    access.online_payment
-                      ? () => {
-                          setPaying(plan.level);
-                          setPayError(undefined);
-                          startCheckout(plan.level)
-                            .then(({ checkout_url }) => window.location.assign(checkout_url))
-                            .catch(() => {
-                              setPaying(null);
-                              setPayError(
-                                'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
-                              );
-                            });
-                        }
-                      : undefined
-                  }
-                />
+                {!lockedUntil && <OptionLine option={option} />}
+                {lockedUntil ? (
+                  <p className={styles.includedText}>
+                    Possible à partir du {formatDate(lockedUntil)} (3 mois minimum)
+                  </p>
+                ) : (
+                  <PlanAction
+                    current={current}
+                    included={included && !downgradeOn}
+                    href={
+                      current
+                        ? renewUrl(me, plan.level)
+                        : chooseLevelUrl(
+                            me,
+                            plan.level,
+                            subscribed,
+                            option?.kind === 'upgrade'
+                              ? ` (${formatXof(option.amount_due_xof)} à payer aujourd’hui)`
+                              : '',
+                          )
+                    }
+                    label={
+                      current
+                        ? 'Renouveler'
+                        : downgradeOn
+                          ? `Passer au Niveau ${plan.level} le ${formatDay(downgradeOn)}`
+                          : subscribed
+                            ? `Passer au Niveau ${plan.level}`
+                            : 'Choisir ce niveau'
+                    }
+                    busy={paying === plan.level}
+                    onPay={
+                      access.online_payment
+                        ? () => {
+                            setPaying(plan.level);
+                            setPayError(undefined);
+                            startCheckout(plan.level)
+                              .then(({ checkout_url }) => window.location.assign(checkout_url))
+                              .catch(() => {
+                                setPaying(null);
+                                setPayError(
+                                  'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
+                                );
+                              });
+                          }
+                        : undefined
+                    }
+                  />
+                )}
               </li>
             );
           })}

@@ -1,10 +1,13 @@
 /** Commandes vendeur. Tous les montants viennent de l'API (aucun calcul d'argent à l'écran). */
 import { apiFetch } from '../../shared/api/client';
 
+/** Quartier de Dakar (zone 1 à 5) ou ville hors de Dakar (zone 0), avec le tarif de sa zone. */
 export interface DeliveryCity {
   id: number;
   name: string;
   is_dakar: boolean;
+  zone: number;
+  /** Payé par le client en plus des produits (DEC-134, DEC-135). */
   transport_fee_xof: number;
 }
 

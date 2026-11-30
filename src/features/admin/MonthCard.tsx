@@ -22,7 +22,7 @@ export function MonthCard({ month }: { month: AdminIndicators['month'] }) {
           <dd>{formatXof(month.subscriptions_xof)}</dd>
         </div>
         <div>
-          <dt>Transport encaissé (reversé aux transporteurs)</dt>
+          <dt>Livraisons encaissées</dt>
           <dd>{formatXof(month.transport_xof)}</dd>
         </div>
         <div>

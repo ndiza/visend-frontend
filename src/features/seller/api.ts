@@ -99,6 +99,9 @@ export interface LevelOption {
   /** null : dès le paiement confirmé. */
   starts_at: string | null;
   ends_at: string | null;
+  /** DEC-138 : false pour une descente avant la fin des 3 mois minimum. */
+  allowed?: boolean;
+  available_from?: string | null;
 }
 
 export const fetchLevelOptions = () => apiFetch<LevelOption[]>('/seller/subscriptions/options');

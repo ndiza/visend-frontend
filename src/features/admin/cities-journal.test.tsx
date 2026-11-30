@@ -10,21 +10,30 @@ const ADMIN = { id: 'a', role: 'admin', username: 'fondateur' };
 const CITIES = [
   {
     id: 1,
-    name: 'Dakar',
+    name: 'Plateau',
+    zone: 1,
     is_dakar: true,
-    transport_fee_xof: 0,
+    transport_fee_xof: 1_500,
     is_active: true,
     updated_at: '2026-11-17T10:00:00Z',
   },
   {
     id: 2,
     name: 'Thiès',
+    zone: 0,
     is_dakar: false,
     transport_fee_xof: 2_500,
     is_active: true,
     updated_at: '2026-11-17T10:00:00Z',
   },
 ];
+const ZONES = [0, 1, 2, 3, 4, 5].map((number) => ({
+  number,
+  label: number === 0 ? 'Hors de Dakar' : `Zone ${number}`,
+  is_dakar: number > 0,
+  fee_xof: [2_500, 1_500, 2_000, 2_000, 2_000, 2_500][number] ?? 0,
+  updated_at: '2026-11-17T10:00:00Z',
+}));
 
 function renderAt(path: string, routes: Record<string, unknown>) {
   const calls = mockApi({
@@ -48,52 +57,67 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Villes et transport', () => {
+describe('Zones et tarifs de livraison', () => {
   const routes = {
     'GET /admin/cities?page_size=100': {
       status: 200,
       body: { count: 2, next: null, results: CITIES },
     },
+    'GET /admin/delivery-zones': { status: 200, body: ZONES },
   };
 
-  it('Dakar est gratuit, sans champ de tarif', async () => {
+  it('montre les 5 zones de Dakar, le forfait hors Dakar et les lieux rangés par zone', async () => {
     renderAt('/admin/villes', routes);
-    expect(await screen.findByText('Dakar · livraison gratuite pour le client')).toBeVisible();
-    expect(screen.getAllByLabelText(/Tarif actuel/)).toHaveLength(1);
+    expect(await screen.findByRole('heading', { name: 'Quartiers · Zone 1' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Villes hors de Dakar' })).toBeVisible();
+    expect(screen.getAllByLabelText(/Nouveau tarif/)).toHaveLength(6);
+    expect(screen.getByLabelText('Zone de Plateau')).toHaveValue('1');
   });
 
-  it('change un tarif après confirmation, en précisant que seules les nouvelles commandes sont concernées', async () => {
+  it('change le tarif d’une zone après confirmation, pour les nouvelles commandes', async () => {
     const calls = renderAt('/admin/villes', {
       ...routes,
-      'PATCH /admin/cities/2': { status: 200, body: { ...CITIES[1], transport_fee_xof: 3_000 } },
+      'PATCH /admin/delivery-zones/1': { status: 200, body: { ...ZONES[1], fee_xof: 1_800 } },
     });
-    fireEvent.change(await screen.findByLabelText(/Tarif actuel/), { target: { value: '3000' } });
-    click('Enregistrer le tarif');
+    fireEvent.change(await screen.findByLabelText('Nouveau tarif Zone 1 (F CFA)'), {
+      target: { value: '1800' },
+    });
+    click('Enregistrer le tarif Zone 1');
     expect(
-      screen.getByText(new RegExp(`Passer Thiès de ${xof(2_500)} à ${xof(3_000)}`)),
+      screen.getByText(new RegExp(`Passer Zone 1 de ${xof(1_500)} à ${xof(1_800)}`)),
     ).toBeVisible();
     click('Oui, enregistrer');
 
-    expect(await screen.findByText('Tarif de Thiès enregistré.')).toBeVisible();
-    expect(sent(calls, 'PATCH /admin/cities/2')).toEqual({ transport_fee_xof: 3_000 });
+    expect(await screen.findByText('Tarif Zone 1 enregistré.')).toBeVisible();
+    expect(sent(calls, 'PATCH /admin/delivery-zones/1')).toEqual({ fee_xof: 1_800 });
   });
 
-  it('ajoute une ville dans Dakar avec un tarif à 0', async () => {
+  it('change la zone d’un quartier', async () => {
     const calls = renderAt('/admin/villes', {
       ...routes,
-      'POST /admin/cities': { status: 201, body: { ...CITIES[0], id: 3, name: 'Pikine' } },
+      'PATCH /admin/cities/1': { status: 200, body: { ...CITIES[0], zone: 2 } },
     });
-    fireEvent.change(await screen.findByLabelText('Nom de la ville'), {
-      target: { value: 'Pikine' },
+    fireEvent.change(await screen.findByLabelText('Zone de Plateau'), { target: { value: '2' } });
+
+    expect(await screen.findByText('Plateau passe en Zone 2.')).toBeVisible();
+    expect(sent(calls, 'PATCH /admin/cities/1')).toEqual({ zone: 2 });
+  });
+
+  it('ajoute un quartier dans une zone de Dakar', async () => {
+    const calls = renderAt('/admin/villes', {
+      ...routes,
+      'POST /admin/cities': { status: 201, body: { ...CITIES[0], id: 3, name: 'Ouakam' } },
     });
-    fireEvent.click(screen.getByLabelText(/Dans Dakar/));
+    fireEvent.change(await screen.findByLabelText('Nom du lieu'), {
+      target: { value: 'Ouakam' },
+    });
+    fireEvent.change(screen.getByLabelText('Zone du nouveau lieu'), { target: { value: '4' } });
     click('Ajouter');
 
-    expect(await screen.findByText('Ville « Pikine » ajoutée.')).toBeVisible();
+    expect(await screen.findByText('« Ouakam » ajouté en Zone 4.')).toBeVisible();
     expect(sent(calls, 'POST /admin/cities')).toEqual({
-      name: 'Pikine',
-      is_dakar: true,
-      transport_fee_xof: 0,
+      name: 'Ouakam',
+      zone: 4,
       is_active: true,
     });
   });

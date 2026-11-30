@@ -277,13 +277,13 @@ describe('SC-16 Détail d’une commande', () => {
           status: 'delivered',
           status_label: 'Livrée, en attente de remise',
           can_cancel: false,
-          delivery: { city: 'Dakar', is_dakar: true, transport_fee_xof: 0 },
+          delivery: { city: 'Plateau', is_dakar: true, transport_fee_xof: 1_500 },
         }),
       },
     });
 
     expect(await screen.findByText(/dès que le livreur aura remis les espèces/)).toBeVisible();
-    expect(screen.getByText('Gratuit')).toBeVisible();
+    expect(screen.getByText('Livraison')).toBeVisible();
   });
 
   it('annule après confirmation', async () => {

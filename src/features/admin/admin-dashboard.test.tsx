@@ -123,7 +123,7 @@ describe('Tableau de bord admin', () => {
     const details = screen.getByText('Détail financier du mois').closest('details');
     expect(details).not.toHaveAttribute('open');
     // Les montants exigés (transport, retours, retenues) restent disponibles une fois ouvert.
-    expect(details?.textContent).toMatch(/Transport encaissé/);
+    expect(details?.textContent).toMatch(/Livraisons encaissées/);
     expect(screen.getByRole('region', { name: 'Stock bas' })).toBeVisible();
     expect(screen.getByRole('region', { name: 'Taux de refus' })).toBeVisible();
   });

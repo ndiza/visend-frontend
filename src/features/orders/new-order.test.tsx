@@ -14,8 +14,8 @@ const CATALOG: Record<string, { name: string; price: number; commission: number;
     p2: { name: 'Lampe LED', price: 9_000, commission: 2_000, stock: 1 },
   };
 const CITIES = [
-  { id: 1, name: 'Dakar', is_dakar: true, transport_fee_xof: 0 },
-  { id: 2, name: 'Thiès', is_dakar: false, transport_fee_xof: 2_500 },
+  { id: 1, name: 'Plateau', is_dakar: true, zone: 1, transport_fee_xof: 1_500 },
+  { id: 2, name: 'Thiès', is_dakar: false, zone: 0, transport_fee_xof: 2_500 },
 ];
 
 /** Devis simulé : reproduit la réponse de l'API (les vrais calculs sont testés côté serveur). */
@@ -41,7 +41,7 @@ function quoteReply(init: RequestInit) {
     };
   });
   const products = lines.reduce((s, l) => s + l.price_xof, 0);
-  const transport = city ? (city.is_dakar ? 0 : city.transport_fee_xof) : null;
+  const transport = city ? city.transport_fee_xof : null;
   return {
     status: 200,
     body: {
@@ -109,7 +109,9 @@ async function fillCustomer(cityId = '1') {
   await screen.findByRole('heading', { name: 'Client à livrer' });
   type('Nom du client', 'Fatou Sall');
   type('Téléphone du client', '76 123 45 67');
-  fireEvent.change(screen.getByLabelText('Ville de livraison'), { target: { value: cityId } });
+  fireEvent.change(screen.getByLabelText('Quartier (Dakar) ou ville de livraison'), {
+    target: { value: cityId },
+  });
   type('Quartier ou adresse', 'Sicap Liberté 6');
   type('Point de repère', 'Derrière la pharmacie');
 }
@@ -202,31 +204,34 @@ describe('SC-14 Nouvelle commande · client', () => {
     expect(screen.getByText('Indiquez un point de repère pour le livreur.')).toBeVisible();
   });
 
-  it('affiche la gratuité à Dakar et le transport ailleurs dans la liste des villes', async () => {
+  it('groupe les quartiers de Dakar et les villes, avec le prix de la livraison', async () => {
     renderNewOrder();
     await screen.findByText('Montre connectée');
     click('Continuer');
-    const select = await screen.findByLabelText('Ville de livraison');
+    const select = await screen.findByLabelText('Quartier (Dakar) ou ville de livraison');
 
-    const options = within(select)
-      .getAllByRole('option')
-      .map((o) => o.textContent?.replace(/\s+/g, ' '));
-    expect(options).toContain('Dakar · livraison gratuite pour le client');
-    expect(options).toContain(`Thiès · transport ${xof(2_500)}`);
+    const dakar = within(select).getByRole('group', { name: 'Dakar' });
+    const outside = within(select).getByRole('group', { name: 'Hors de Dakar' });
+    expect(within(dakar).getByRole('option').textContent).toBe(
+      `Plateau · livraison ${formatXof(1_500)}`,
+    );
+    expect(within(outside).getByRole('option').textContent).toBe(
+      `Thiès · livraison ${formatXof(2_500)}`,
+    );
   });
 });
 
 describe('SC-14 Nouvelle commande · récapitulatif et envoi', () => {
-  it('Dakar : total à annoncer, paiement en espèces, livraison gratuite', async () => {
+  it('Dakar : total à annoncer avec la livraison de la zone, paiement en espèces', async () => {
     renderNewOrder();
     await screen.findByText('Montre connectée');
     await fillCustomer('1');
     click('Voir le récapitulatif');
 
     expect(await screen.findByText('Total à annoncer au client')).toBeVisible();
-    expect(text()).toContain(`Total à annoncer au client${xof(25_000)}`);
-    expect(screen.getByText(/Livraison gratuite pour le client à Dakar/)).toBeVisible();
-    expect(screen.getByText('Gratuit')).toBeVisible();
+    expect(text()).toContain(`Total à annoncer au client${xof(26_500)}`);
+    expect(screen.getByText(/Payé en espèces à la livraison/)).toBeVisible();
+    expect(text()).toContain(`Livraison (Plateau)${xof(1_500)}`);
     expect(
       screen.getByText(/Vous pourrez annuler tant que la commande n’est pas en préparation/),
     ).toBeVisible();

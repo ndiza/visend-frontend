@@ -127,12 +127,8 @@ export function AdminOrderPage() {
                 </div>
               ))}
               <div>
-                <dt>Transport</dt>
-                <dd>
-                  {order.delivery.is_dakar
-                    ? 'Gratuit (Dakar)'
-                    : formatXof(order.totals.transport_xof)}
-                </dd>
+                <dt>Livraison</dt>
+                <dd>{formatXof(order.totals.transport_xof)}</dd>
               </div>
               <div>
                 <dt>À encaisser auprès du client</dt>

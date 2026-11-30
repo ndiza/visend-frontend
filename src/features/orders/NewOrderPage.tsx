@@ -543,7 +543,7 @@ function CustomerStep({
         />
         <div className={styles.field}>
           <label htmlFor="city" className={styles.label}>
-            Ville de livraison
+            Quartier (Dakar) ou ville de livraison
           </label>
           <select
             id="city"
@@ -553,14 +553,21 @@ function CustomerStep({
             aria-describedby={errors.city ? 'city-error' : undefined}
             onChange={(e) => onCity(e.target.value ? Number(e.target.value) : null)}
           >
-            <option value="">{cities === null ? 'Chargement…' : 'Choisir une ville'}</option>
-            {cities?.map((city) => (
-              <option key={city.id} value={city.id}>
-                {city.is_dakar
-                  ? `${city.name} · livraison gratuite pour le client`
-                  : `${city.name} · transport ${formatXof(city.transport_fee_xof)}`}
-              </option>
-            ))}
+            <option value="">
+              {cities === null ? 'Chargement…' : 'Choisir un quartier ou une ville'}
+            </option>
+            {([true, false] as const).map((inDakar) => {
+              const group = cities?.filter((city) => city.is_dakar === inDakar) ?? [];
+              return group.length === 0 ? null : (
+                <optgroup key={String(inDakar)} label={inDakar ? 'Dakar' : 'Hors de Dakar'}>
+                  {group.map((city) => (
+                    <option key={city.id} value={city.id}>
+                      {`${city.name} · livraison ${formatXof(city.transport_fee_xof)}`}
+                    </option>
+                  ))}
+                </optgroup>
+              );
+            })}
           </select>
           {errors.city && (
             <span id="city-error" className={styles.error}>
@@ -631,8 +638,8 @@ function SummaryStep({ quote, customer }: { quote: Quote | null; customer: Custo
         <p className={styles.big}>{formatXof(quote.to_announce_xof)}</p>
         <p className={styles.announceNote}>
           {dakar
-            ? 'Payé en espèces à la livraison. Livraison gratuite pour le client à Dakar.'
-            : `Payé à la réception par Wave ou Orange Money : produits ${formatXof(quote.products_xof)} + transport ${formatXof(quote.transport_xof ?? 0)}.`}
+            ? `Payé en espèces à la livraison : produits ${formatXof(quote.products_xof)} + livraison ${formatXof(quote.transport_xof ?? 0)}.`
+            : `Payé à la réception par Wave ou Orange Money : produits ${formatXof(quote.products_xof)} + livraison ${formatXof(quote.transport_xof ?? 0)}.`}
         </p>
       </Card>
 
@@ -649,8 +656,8 @@ function SummaryStep({ quote, customer }: { quote: Quote | null; customer: Custo
         </ul>
         <dl className={`${styles.subtotal} ${styles.plain}`}>
           <div>
-            <dt>Transport ({quote.city.name})</dt>
-            <dd>{dakar ? 'Gratuit' : formatXof(quote.transport_xof ?? 0)}</dd>
+            <dt>Livraison ({quote.city.name})</dt>
+            <dd>{formatXof(quote.transport_xof ?? 0)}</dd>
           </div>
           <div>
             <dt>Votre commission attendue</dt>

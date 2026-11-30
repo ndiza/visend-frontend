@@ -17,7 +17,7 @@ export const MANAGE = [
   },
   {
     to: '/admin/villes',
-    label: 'Villes et transport',
+    label: 'Zones de livraison',
     d: 'M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   },
   {

@@ -211,7 +211,7 @@ describe('A1 Accueil admin', () => {
     // 3 montants séparés, sans total ; jamais de marge fausse.
     expect(text()).toContain(`Ventes de produits payées${xof(120_000)}`);
     expect(text()).toContain(`Abonnements${xof(29_800)}`);
-    expect(text()).toContain('Transport encaissé (reversé aux transporteurs)');
+    expect(text()).toContain('Livraisons encaissées');
     // Dans la carte « Marge du mois » et dans le détail du mois.
     expect(screen.getAllByText('Prix d’achat manquant').length).toBeGreaterThan(0);
     expect(text()).toContain('Prix d’achat à saisir : Montre.');

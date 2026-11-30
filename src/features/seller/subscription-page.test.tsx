@@ -6,10 +6,10 @@ import { AppRoutes } from '../../app/routes';
 import { mockApi, seller, sellerSpace } from '../../test/api-mock';
 
 const PLANS = [
-  { level: 1, price_xof: 9_900 },
-  { level: 2, price_xof: 14_900 },
-  { level: 3, price_xof: 19_900 },
-  { level: 4, price_xof: 24_900 },
+  { level: 1, price_xof: 9_900, min_commission_xof: 5_000 },
+  { level: 2, price_xof: 14_900, min_commission_xof: 10_000 },
+  { level: 3, price_xof: 19_900, min_commission_xof: 15_000 },
+  { level: 4, price_xof: 24_900, min_commission_xof: null },
 ];
 
 function renderPage(accessOverrides: Record<string, unknown> = {}) {
@@ -242,6 +242,51 @@ describe('Changement de niveau en cours de mois (DEC-130)', () => {
       within(plan(1)).getByRole('link', { name: 'Passer au Niveau 1 le 12 décembre' }),
     ).toBeVisible();
     expect(within(plan(2)).getByText('Le nouveau mois démarre le 12 décembre 2026.')).toBeVisible();
+  });
+});
+
+describe('Durée minimale de 3 mois', () => {
+  it('affiche les seuils de commission et bloque la descente avant 3 mois', async () => {
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
+    mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'GET /seller/subscriptions/options': {
+        status: 200,
+        body: [
+          {
+            level: 1,
+            kind: 'downgrade',
+            monthly_price_xof: 9_900,
+            amount_due_xof: 9_900,
+            starts_at: '2026-12-12T10:00:00Z',
+            ends_at: '2027-01-12T10:00:00Z',
+            allowed: false,
+            available_from: '2027-02-12T10:00:00Z',
+          },
+        ],
+      },
+      ...sellerSpace({ access: {} }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
+    expect(
+      within(plan(1)).getByText(/Possible à partir du 12 février 2027 \(3 mois minimum\)/),
+    ).toBeVisible();
+    expect(within(plan(1)).queryByRole('link')).toBeNull();
+    expect(
+      within(plan(1)).getByText(/commission minimale de 5\s000\sF\sCFA par vente/),
+    ).toBeVisible();
+    expect(within(plan(4)).getByText(/Tout le catalogue/)).toBeVisible();
   });
 });
 

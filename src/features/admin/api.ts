@@ -367,20 +367,39 @@ export const activateSubscription = (id: string, body: ActivationInput) =>
 
 // --- Villes (SC-40) et journal global (SC-41)
 
+/** Lieu de livraison : quartier de Dakar (zone 1 à 5) ou ville hors de Dakar (zone 0). */
 export interface City {
   id: number;
   name: string;
+  zone: number;
   is_dakar: boolean;
+  /** Tarif de la zone, payé par le client (DEC-134, DEC-135). */
   transport_fee_xof: number;
   is_active: boolean;
   updated_at: string;
 }
 
+type CityInput = { name: string; zone: number; is_active: boolean };
+
 export const fetchCities = () => apiFetch<Page<City>>('/admin/cities?page_size=100');
-export const createCity = (body: Omit<City, 'id' | 'updated_at'>) =>
-  post<City>('/admin/cities', body);
-export const updateCity = (id: number, body: Partial<Omit<City, 'id' | 'updated_at'>>) =>
+export const createCity = (body: CityInput) => post<City>('/admin/cities', body);
+export const updateCity = (id: number, body: Partial<CityInput>) =>
   apiFetch<City>(`/admin/cities/${id}`, { method: 'PATCH', body: JSON.stringify(body) });
+
+export interface DeliveryZone {
+  number: number;
+  label: string;
+  is_dakar: boolean;
+  fee_xof: number;
+  updated_at: string;
+}
+
+export const fetchZones = () => apiFetch<DeliveryZone[]>('/admin/delivery-zones');
+export const updateZone = (number: number, fee_xof: number) =>
+  apiFetch<DeliveryZone>(`/admin/delivery-zones/${number}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ fee_xof }),
+  });
 
 export interface GlobalJournalEntry extends JournalEntry {
   object: string;
