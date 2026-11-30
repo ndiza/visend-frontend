@@ -30,6 +30,11 @@ export const FOOTER_FAQ = [
   { to: '/contact', label: 'Contact' },
 ] as const;
 
+/** Comptes du groupe sur les réseaux (« Suivez-nous »). Les autres réseaux s'ajoutent ici. */
+export const SOCIAL_LINKS = [
+  { network: 'tiktok', label: 'TikTok', href: 'https://vt.tiktok.com/ZSsmhspd7/' },
+] as const;
+
 export const TAGLINE = 'L’écosystème des e-commerçants en Afrique.';
 
 type Item = { icon: IconName; title: string; text?: string; motion?: Motion };

@@ -71,6 +71,14 @@ describe('Pages publiques', () => {
     }
   });
 
+  it('le pied de page mène au compte TikTok du groupe', () => {
+    renderAt('/');
+    const footer = screen.getByRole('contentinfo');
+    const tiktok = within(footer).getByRole('link', { name: 'TikTok' });
+    expect(tiktok).toHaveAttribute('href', 'https://vt.tiktok.com/ZSsmhspd7/');
+    expect(tiktok).toHaveAttribute('target', '_blank');
+  });
+
   it('le menu du téléphone s’ouvre, se ferme avec Échap et change de page', () => {
     renderAt('/');
     const button = screen.getByRole('button', { name: 'Ouvrir le menu' });

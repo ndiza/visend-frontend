@@ -265,6 +265,43 @@
   text-decoration: none;
 }
 
+/* « Suivez-nous » : pastilles rondes des réseaux sociaux. */
+.socials h2 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a7ada8;
+}
+
+.socials ul {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #1fb57c, #0b8a5c);
+  color: #fff;
+  transition: transform 0.2s ease;
+}
+
+.socials a:hover {
+  transform: translateY(-3px) rotate(-6deg);
+}
+
+.socials a:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
 .footerCol {
   display: flex;
   flex-direction: column;

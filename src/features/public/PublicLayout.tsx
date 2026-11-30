@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { Logo, LogoLink } from '../../shared/ui';
 import { fetchMe, nextPathFor } from '../auth/api';
-import { FOOTER_FAQ, LEGAL_NAV, NAV, TAGLINE } from './content';
+import { FOOTER_FAQ, LEGAL_NAV, NAV, SOCIAL_LINKS, TAGLINE } from './content';
 import { CtaLink } from './CtaLink';
 import { supportLink } from './links';
 import styles from './PublicLayout.module.css';
@@ -144,6 +144,23 @@ export function PublicLayout() {
                 Contact & assistance sur WhatsApp
               </a>
             )}
+            <div className={styles.socials}>
+              <h2>Suivez-nous</h2>
+              <ul>
+                {SOCIAL_LINKS.map((social) => (
+                  <li key={social.network}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={social.label}
+                    >
+                      <SocialIcon network={social.network} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <nav className={styles.footerCol} aria-label="Questions fréquentes">
             <h2>Questions fréquentes</h2>
@@ -186,5 +203,18 @@ export function PublicLayout() {
         )}
       </div>
     </div>
+  );
+}
+
+/** Logos des réseaux sociaux (décoratifs : le lien porte le nom du réseau). */
+function SocialIcon({ network }: { network: 'tiktok' }) {
+  const paths = {
+    tiktok:
+      'M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6Z',
+  };
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={paths[network]} fill="currentColor" />
+    </svg>
   );
 }
