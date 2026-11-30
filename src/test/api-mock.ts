@@ -58,7 +58,8 @@ export function seller(overrides: Record<string, unknown> = {}) {
 export function access(overrides: Record<string, unknown> = {}) {
   return {
     level: 2,
-    visibility_threshold_xof: 14_900,
+    commission_below_xof: 15_000,
+    trial_only: false,
     subscription_state: 'active',
     ends_at: '2026-12-12T10:00:00Z',
     grace_until: '2026-12-15T10:00:00Z',

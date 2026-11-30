@@ -37,6 +37,7 @@ type Form = {
   purchase: string;
   status: AdminProduct['status'];
   preview: boolean;
+  trial: boolean;
   /** Identifiant de catégorie ; chaîne vide = « Autres ». */
   category: string;
 };
@@ -56,6 +57,7 @@ export function ProductEditPage() {
     purchase: '',
     status: 'draft',
     preview: false,
+    trial: false,
     category: '',
   });
   const [categories, setCategories] = useState<AdminCategory[]>([]);
@@ -93,6 +95,7 @@ export function ProductEditPage() {
           purchase: p.purchase_price_xof === null ? '' : String(p.purchase_price_xof),
           status: p.status,
           preview: p.in_public_preview,
+          trial: p.visible_in_trial,
           category: p.category ?? '',
         });
       })
@@ -117,6 +120,7 @@ export function ProductEditPage() {
       purchase_price_xof: toInt(form.purchase), // obligatoire (vérifié aussi par le serveur)
       status: form.status,
       in_public_preview: form.preview,
+      visible_in_trial: form.trial,
       category: form.category || null,
     };
     try {
@@ -136,7 +140,7 @@ export function ProductEditPage() {
     }
   }
 
-  const field = (key: Exclude<keyof Form, 'status' | 'preview' | 'category'>) => ({
+  const field = (key: Exclude<keyof Form, 'status' | 'preview' | 'trial' | 'category'>) => ({
     value: form[key],
     error: errors[key],
     onChange: (e: { target: { value: string } }) =>
@@ -215,6 +219,9 @@ export function ProductEditPage() {
               onChange={(preview) => setForm((f) => ({ ...f, preview }))}
             >
               Montrer sur la page publique (photo, nom, commission et niveau, environ 6 produits)
+            </Checkbox>
+            <Checkbox checked={form.trial} onChange={(trial) => setForm((f) => ({ ...f, trial }))}>
+              Visible pendant l’essai gratuit (le vendeur en essai peut le voir et le vendre)
             </Checkbox>
             <Button arrow onClick={() => void save()}>
               {isNew ? 'Créer le produit' : 'Enregistrer'}

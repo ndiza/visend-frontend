@@ -157,15 +157,14 @@ export const TRACK_PERKS: Item[] = [
 ];
 
 /**
- * Détail de chaque niveau (DEC-136, DEC-140). `minimum` est le seuil de commission affiché ;
- * le filtrage réel du catalogue est fait par le serveur.
+ * Détail de chaque niveau (DEC-136, DEC-140). « {min} » est remplacé par le seuil de commission
+ * envoyé par le serveur ; le filtrage réel du catalogue est fait par le serveur.
  */
 export const PLAN_DETAILS: Record<
   number,
   {
     icon: IconName;
     highlight: string;
-    minimum?: number;
     intro: string;
     perks: string[];
     badge?: 'popular' | 'crown';
@@ -173,7 +172,6 @@ export const PLAN_DETAILS: Record<
 > = {
   1: {
     icon: 'box',
-    minimum: 5_000,
     highlight: 'Produits avec une commission minimale de {min} par vente.',
     intro: '',
     perks: [
@@ -184,7 +182,6 @@ export const PLAN_DETAILS: Record<
   },
   2: {
     icon: 'layers',
-    minimum: 10_000,
     highlight: 'Produits avec un bénéfice minimal de {min} par vente.',
     intro: 'Tous les avantages du Niveau 1, plus :',
     perks: [
@@ -195,7 +192,6 @@ export const PLAN_DETAILS: Record<
   },
   3: {
     icon: 'warehouse',
-    minimum: 15_000,
     highlight: 'Produits avec un bénéfice minimal de {min} par vente.',
     intro: 'Tous les avantages des Niveaux 1 et 2, plus :',
     perks: [
@@ -230,7 +226,7 @@ export const LEVEL_RULES: Item[] = [
   {
     icon: 'coins',
     title: 'Le niveau fixe la commission minimale',
-    text: '5 000, 10 000 ou 15 000 F par vente, selon votre niveau.',
+    text: 'Plus votre niveau est élevé, plus vous gagnez par vente.',
     motion: 'bounce',
   },
   {

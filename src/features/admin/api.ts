@@ -244,6 +244,8 @@ export interface AdminProduct {
   commission_xof: number;
   purchase_price_xof: number | null;
   in_public_preview: boolean;
+  /** DEC-137 : visible et vendable pendant l'essai gratuit. */
+  visible_in_trial: boolean;
   /** Identifiant de la catégorie, null = « Autres ». */
   category: string | null;
   stock_available: number;
@@ -278,6 +280,7 @@ export type ProductInput = Pick<
   | 'commission_xof'
   | 'purchase_price_xof'
   | 'in_public_preview'
+  | 'visible_in_trial'
   | 'status'
 > & { category?: string | null };
 

@@ -2,7 +2,8 @@
 import { apiFetch } from '../../shared/api/client';
 
 export interface PublicHome {
-  plans: { level: number; price_xof: number }[];
+  /** `min_commission_xof` : seuil affiché au public (DEC-136), null au niveau 4. */
+  plans: { level: number; price_xof: number; min_commission_xof?: number | null }[];
   products: {
     id: string;
     name: string;

@@ -7,10 +7,10 @@ import { mockApi } from '../../test/api-mock';
 
 const HOME = {
   plans: [
-    { level: 1, price_xof: 9_900 },
-    { level: 2, price_xof: 14_900 },
-    { level: 3, price_xof: 19_900 },
-    { level: 4, price_xof: 24_900 },
+    { level: 1, price_xof: 9_900, min_commission_xof: 5_000 },
+    { level: 2, price_xof: 14_900, min_commission_xof: 10_000 },
+    { level: 3, price_xof: 19_900, min_commission_xof: 15_000 },
+    { level: 4, price_xof: 24_900, min_commission_xof: null },
   ],
   products: [],
 };

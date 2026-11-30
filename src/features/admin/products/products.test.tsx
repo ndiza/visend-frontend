@@ -14,6 +14,7 @@ const PRODUCT = {
   commission_xof: 5_000,
   purchase_price_xof: null,
   in_public_preview: false,
+  visible_in_trial: false,
   stock_available: 12,
   status: 'published',
   created_at: '2026-11-17T10:00:00Z',
@@ -118,6 +119,7 @@ describe('Produits (admin)', () => {
       purchase_price_xof: 14_000,
       status: 'draft',
       in_public_preview: false,
+      visible_in_trial: false,
       category: null, // « Autres » par défaut
     });
   });
@@ -233,5 +235,25 @@ describe('Produits (admin)', () => {
     click('Enregistrer');
     await screen.findByText(/Produit enregistré/);
     expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ in_public_preview: true });
+  });
+
+  it('coche le produit comme visible pendant l’essai gratuit', async () => {
+    const calls = renderAt(
+      '/admin/produits/p1',
+      detailRoutes({
+        'PATCH /admin/products/p1': {
+          status: 200,
+          body: { ...PRODUCT, purchase_price_xof: 14_000, visible_in_trial: true },
+        },
+      }),
+    );
+    await screen.findByDisplayValue('25000');
+    const box = screen.getByLabelText(/Visible pendant l’essai gratuit/);
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    type(/Prix d’achat/, '14000');
+    click('Enregistrer');
+    await screen.findByText(/Produit enregistré/);
+    expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ visible_in_trial: true });
   });
 });

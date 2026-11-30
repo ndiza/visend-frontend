@@ -3,7 +3,10 @@ import { apiFetch } from '../../shared/api/client';
 
 export interface Access {
   level: number | null;
-  visibility_threshold_xof: number | null;
+  /** DEC-136 : commissions visibles sous ce montant ; null = sans limite. */
+  commission_below_xof: number | null;
+  /** DEC-137 : essai gratuit, seuls les produits cochés par l'admin. */
+  trial_only: boolean;
   subscription_state: 'none' | 'trial' | 'active' | 'grace' | 'expired';
   ends_at: string | null;
   grace_until: string | null;

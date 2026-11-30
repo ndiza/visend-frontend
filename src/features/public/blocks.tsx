@@ -175,9 +175,9 @@ export function PlanCards({ plans }: { plans: PublicHome['plans'] }) {
                     motion="float"
                   />
                   <span>
-                    {detail.minimum
-                      ? withMoney(detail.highlight, detail.minimum)
-                      : detail.highlight}
+                    {plan.min_commission_xof
+                      ? withMoney(detail.highlight, plan.min_commission_xof)
+                      : detail.highlight.replace(' de {min}', '')}
                   </span>
                 </div>
                 {detail.intro && <p className={show.intro}>{detail.intro}</p>}
