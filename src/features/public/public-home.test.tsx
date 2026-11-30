@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -44,7 +44,7 @@ describe('Page publique', () => {
   it('présente l’offre, les niveaux et quelques produits sans connexion', async () => {
     renderHome({ status: 200, body: HOME });
     expect(
-      screen.getByRole('heading', { name: 'Vendez sans stock, on s’occupe de tout.' }),
+      screen.getByRole('heading', { level: 1, name: 'Vous vendez. Nous gérons votre logistique.' }),
     ).toBeVisible();
     expect(await screen.findByRole('img', { name: 'Montre connectée' })).toBeVisible();
     expect(text()).toMatch(/Rapporte 7\s?500 F.* par vente, dès le Niveau 1/);
@@ -64,7 +64,7 @@ describe('Page publique', () => {
   it('met en avant l’inscription et la connexion', async () => {
     renderHome({ status: 200, body: HOME });
     await screen.findByRole('img', { name: 'Montre connectée' });
-    const signups = screen.getAllByRole('link', { name: /S’inscrire|Devenir vendeur/ });
+    const signups = screen.getAllByRole('link', { name: /S’inscrire|Créer mon compte vendeur/ });
     expect(signups.length).toBeGreaterThanOrEqual(3);
     for (const link of signups) expect(link).toHaveAttribute('href', '/inscription');
     const logins = screen.getAllByRole('link', { name: 'Se connecter' });
@@ -75,7 +75,9 @@ describe('Page publique', () => {
   it('reste lisible si l’API ne répond pas', async () => {
     renderHome({ status: 500 });
     expect(await screen.findByText(/ne sont pas disponibles pour le moment/)).toBeVisible();
-    expect(screen.getByText('Questions fréquentes')).toBeVisible();
+    expect(
+      within(screen.getByRole('main')).getByRole('heading', { name: 'Questions fréquentes' }),
+    ).toBeVisible();
   });
 
   it('n’affiche jamais de stock', async () => {

@@ -1,72 +1,39 @@
-import { Faq, FinalBand, PageHero, SectionHead } from './blocks';
-import { DELIVERY_ZONES, JOURNEY, SPECIAL_CASES } from './content';
-import { Icon } from './icons';
+import { Accent, Faq, FinalBand, IconStrip, PageHero, SectionHead, Tracks } from './blocks';
+import { SPECIAL_CASES, TRACK_PERKS } from './content';
 import { CtaLink } from './CtaLink';
+import { ParcelSticker } from './Stickers';
 import styles from './Public.module.css';
 
-/** Parcours détaillé d'une vente, de l'inscription au versement de la commission. */
+/** « Comment ça marche ? » : les deux parcours, sans stock ou avec son stock (DEC-143). */
 export function HowItWorksPage() {
   return (
     <>
       <PageHero
-        eyebrow="Comment ça marche"
-        title="De la publication à la commission."
-        lead="Vous trouvez le client. Nous faisons le reste : stock, colis, livraison, encaissement et versement de votre commission."
+        eyebrow="3 étapes simples"
+        title={
+          <>
+            Comment ça <Accent>marche ?</Accent>
+          </>
+        }
+        lead="Avec ou sans stock, ADG vous simplifie la vente, la gestion et la livraison."
+        aside={<ParcelSticker size={150} />}
       >
         <CtaLink to="/inscription">Devenir vendeur</CtaLink>
       </PageHero>
 
       <section aria-labelledby="journey">
         <h2 id="journey" className={styles.visuallyHidden}>
-          Le parcours
+          Les deux parcours
         </h2>
-        <ol className={styles.timeline}>
-          {JOURNEY.map((step, i) => (
-            <li key={step.title} className={styles.timelineItem}>
-              <span className={styles.stepNumber} aria-hidden="true">
-                {i + 1}
-              </span>
-              <div>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <Tracks />
       </section>
 
-      <section className={styles.section} aria-labelledby="zones">
-        <SectionHead
-          id="zones"
-          title="Livraison et paiement"
-          text="Le client paie toujours à la réception. Vous ne touchez jamais son argent."
-        />
-        <ul className={`${styles.grid} ${styles.grid2}`}>
-          {DELIVERY_ZONES.map((zone, i) => (
-            <li
-              key={zone.title}
-              className={i === 0 ? styles.card : `${styles.card} ${styles.roleCardDark}`}
-            >
-              <h3>{zone.title}</h3>
-              <ul className={styles.checkList}>
-                {zone.points.map((point) => (
-                  <li key={point}>
-                    <Icon name="check" size={20} />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
+      <section className={styles.section} aria-label="Pourquoi ADG">
+        <IconStrip items={TRACK_PERKS} label="Pourquoi ADG" />
       </section>
 
       <section className={styles.section} aria-labelledby="cases">
-        <SectionHead
-          id="cases"
-          title="Et si… ?"
-          text="Les situations qu’on nous demande le plus."
-        />
+        <SectionHead id="cases" title="Et si… ?" />
         <Faq items={SPECIAL_CASES} />
       </section>
 

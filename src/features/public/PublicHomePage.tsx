@@ -1,15 +1,16 @@
 import { Link } from 'react-router';
 
 import { formatXof } from '../../shared/lib/money';
-import { AccessPillars, BrandArc, BrandTag, FactsBand, HeroGrid } from './AccessSection';
+import { AccessPillars, BrandTag, FactsBand, HeroGrid } from './AccessSection';
 import type { PublicHome } from './api';
-import { Faq, FinalBand, SectionHead, Unavailable } from './blocks';
-import { ARGUMENTS, FAQ, ROLES, STEPS } from './content';
+import { Accent, Faq, FinalBand, MoreLink, SectionHead, Tracks, Unavailable } from './blocks';
+import { ARGUMENTS, FAQ, HERO_POINTS, ROLES } from './content';
 import { CtaLink } from './CtaLink';
 import { HeroScene } from './HeroScene';
 import { Icon } from './icons';
 import { Marquee } from './Marquee';
 import { ProductCarousel } from './ProductCarousel';
+import { Burst, IconSticker, ParcelSticker, Reveal } from './Stickers';
 import { usePublicHome } from './usePublicHome';
 import styles from './Public.module.css';
 import home from './PublicHome.module.css';
@@ -31,12 +32,20 @@ export function PublicHomePage() {
           <div className={styles.halo} aria-hidden="true" />
           <BrandTag />
           <h1 className={styles.title}>
-            Vendez sans stock, <span className={styles.titleAccent}>on s’occupe de tout.</span>
-            <BrandArc />
+            Vous vendez. Nous gérons votre <Accent>logistique.</Accent>
           </h1>
+          <p className={styles.lead}>Stockage, préparation et livraison, avec ou sans stock.</p>
           <div className={styles.actions}>
-            <CtaLink to="/inscription">Devenir vendeur</CtaLink>
+            <CtaLink to="/inscription">Créer mon compte vendeur</CtaLink>
           </div>
+          <ul className={styles.reassure}>
+            {HERO_POINTS.map((point) => (
+              <li key={point}>
+                <Icon name="check" size={18} />
+                {point}
+              </li>
+            ))}
+          </ul>
         </div>
         <HeroScene />
       </section>
@@ -59,29 +68,21 @@ export function PublicHomePage() {
 
       <AccessPillars />
 
-      <section className={styles.section} aria-labelledby="how">
-        <SectionHead id="how" eyebrow="3 étapes" title="Comment ça marche" />
-        <ol className={styles.steps}>
-          {STEPS.map((step, i) => (
-            <li key={step.title} className={`${styles.card} ${styles.hoverable}`}>
-              <span className={styles.stepNumber} aria-hidden="true">
-                {i + 1}
-              </span>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
-        <Link to="/comment-ca-marche" className={`${styles.textLink} ${styles.sectionLink}`}>
-          Le parcours en détail
-        </Link>
-      </section>
-
       <section className={styles.section} aria-labelledby="roles">
-        <SectionHead id="roles" title="Vous vendez. Nous faisons le reste." />
-        <div className={styles.roles}>
-          <div className={`${styles.card} ${styles.hoverable}`}>
-            <h3>Vous</h3>
+        <SectionHead
+          id="roles"
+          title={
+            <>
+              Vous vendez. Nous faisons <Accent>le reste.</Accent>
+            </>
+          }
+        />
+        <Reveal className={styles.roles}>
+          <div className={`${styles.card} ${styles.hoverable} ${home.roleCard}`}>
+            <span className={home.rolePill}>
+              <IconSticker name="users" size="sm" motion="none" />
+              Vous
+            </span>
             <ul className={styles.checkList}>
               {ROLES.seller.map((item) => (
                 <li key={item}>
@@ -90,9 +91,18 @@ export function PublicHomePage() {
                 </li>
               ))}
             </ul>
+            <span className={home.roleArt} aria-hidden="true">
+              <Burst />
+              <IconSticker name="store" size="lg" motion="float" />
+            </span>
           </div>
-          <div className={`${styles.card} ${styles.roleCardDark} ${styles.hoverable}`}>
-            <h3>Access Digital Groupe</h3>
+          <div
+            className={`${styles.card} ${styles.roleCardDark} ${styles.hoverable} ${home.roleCard}`}
+          >
+            <span className={home.rolePill}>
+              <IconSticker name="truck" size="sm" motion="drive" />
+              Access Digital Groupe
+            </span>
             <ul className={styles.checkList}>
               {ROLES.visend.map((item) => (
                 <li key={item}>
@@ -101,11 +111,28 @@ export function PublicHomePage() {
                 </li>
               ))}
             </ul>
+            <span className={home.roleArt} aria-hidden="true">
+              <ParcelSticker size={96} />
+            </span>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <FactsBand levels={data?.plans.length ?? null} />
+
+      <section className={styles.section} aria-labelledby="how">
+        <SectionHead
+          id="how"
+          eyebrow="3 étapes simples"
+          title={
+            <>
+              Comment ça <Accent>marche ?</Accent>
+            </>
+          }
+        />
+        <Tracks />
+        <MoreLink to="/comment-ca-marche">Tout savoir sur le fonctionnement</MoreLink>
+      </section>
 
       {failed && <Unavailable />}
 

@@ -1,0 +1,222 @@
+/* Icônes « stickers » animées et apparitions au défilement des pages publiques. */
+
+.sticker {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 55%),
+    0 10px 22px -12px rgb(11 138 92 / 60%);
+  transition: transform 0.25s ease;
+}
+
+.sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.md {
+  width: 52px;
+  height: 52px;
+}
+
+.lg {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+}
+
+.green {
+  background: linear-gradient(160deg, #1fb57c, var(--color-accent-strong));
+  color: #fff;
+}
+
+.soft {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-green);
+  color: var(--color-accent-strong);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 10px 22px -14px rgb(11 138 92 / 45%);
+}
+
+.gold {
+  background: linear-gradient(160deg, #ffd35c, #f2a516);
+  color: #3a2a00;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 60%),
+    0 10px 22px -12px rgb(242 165 22 / 60%);
+}
+
+.light {
+  background: rgb(255 255 255 / 14%);
+  border: 1px solid rgb(255 255 255 / 25%);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+
+.bounce,
+.float,
+.drive,
+.pulse,
+.wiggle,
+.none {
+  display: grid;
+  place-items: center;
+}
+
+.parcel {
+  flex: none;
+  filter: drop-shadow(0 14px 18px rgb(17 19 17 / 16%));
+}
+
+.burst {
+  color: var(--color-accent);
+}
+
+/* Apparition au défilement : chaque enfant monte, l'un après l'autre. */
+.reveal > * {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bounce {
+    animation: sticker-bounce 2.6s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .float {
+    animation: sticker-float 3.6s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .drive {
+    animation: sticker-drive 1.8s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .pulse {
+    animation: sticker-pulse 2.2s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .wiggle {
+    animation: sticker-wiggle 3s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .parcel {
+    animation: sticker-float 4.2s ease-in-out infinite;
+  }
+
+  .burst {
+    animation: sticker-pulse 1.8s ease-in-out infinite;
+  }
+
+  .reveal > * {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.55s ease,
+      transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .revealed > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  .revealed > :nth-child(2) {
+    transition-delay: 0.08s;
+  }
+
+  .revealed > :nth-child(3) {
+    transition-delay: 0.16s;
+  }
+
+  .revealed > :nth-child(4) {
+    transition-delay: 0.24s;
+  }
+
+  .revealed > :nth-child(5) {
+    transition-delay: 0.32s;
+  }
+
+  .revealed > :nth-child(n + 6) {
+    transition-delay: 0.4s;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :hover > .sticker,
+  :hover > * > .sticker {
+    transform: scale(1.08) rotate(-4deg);
+  }
+}
+
+@keyframes sticker-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+
+  30% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes sticker-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes sticker-drive {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes sticker-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes sticker-wiggle {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+
+  78% {
+    transform: rotate(-10deg);
+  }
+
+  86% {
+    transform: rotate(8deg);
+  }
+
+  94% {
+    transform: rotate(-4deg);
+  }
+}

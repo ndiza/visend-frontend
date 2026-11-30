@@ -19,7 +19,10 @@ describe('Section Access Digital', () => {
       /^0\sF\sCFA$/,
     );
     expect(screen.getByText('niveaux d’abonnement').previousSibling).toHaveTextContent('4');
-    expect(screen.getByText(/ouvrées pour recevoir votre commission/)).toBeVisible();
+    expect(
+      screen.getByText('délai moyen de traitement de vos commandes').previousSibling,
+    ).toHaveTextContent('24 h');
+    expect(screen.getByText(/durée minimale/).previousSibling).toHaveTextContent('3 mois');
   });
 
   it('n’affiche pas de nombre de niveaux tant que l’API ne l’a pas donné', () => {

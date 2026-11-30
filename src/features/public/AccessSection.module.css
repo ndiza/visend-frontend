@@ -294,3 +294,23 @@
     animation: grid-drift 30s linear infinite;
   }
 }
+
+/* Icônes des trois accès : petit rebond en boucle, décalé d'une carte à l'autre. */
+@media (prefers-reduced-motion: no-preference) {
+  .icon svg {
+    animation: access-hop 2.6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.4s);
+  }
+}
+
+@keyframes access-hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+
+  30% {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+}

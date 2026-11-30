@@ -1,10 +1,24 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 
 import { formatXof } from '../../shared/lib/money';
 import type { PublicHome } from './api';
+import {
+  DELIVERY_PERKS,
+  DELIVERY_ZONES,
+  ENGAGEMENT,
+  OUTSIDE_DAKAR_PRICE,
+  PLAN_DETAILS,
+  TRACKS,
+} from './content';
 import { CtaLink } from './CtaLink';
+import { Icon } from './icons';
+import type { IconName } from './icons';
 import { supportLink } from './links';
+import { IconSticker, ParcelSticker, Reveal } from './Stickers';
+import type { Motion } from './Stickers';
 import styles from './Public.module.css';
+import show from './Showcase.module.css';
 
 /** En-tête d'une page publique : étiquette, titre, phrase d'introduction, actions. */
 export function PageHero({
@@ -12,22 +26,37 @@ export function PageHero({
   title,
   lead,
   children,
+  aside,
 }: {
   eyebrow: string;
   title: ReactNode;
-  lead: ReactNode;
+  lead?: ReactNode;
   children?: ReactNode;
+  aside?: ReactNode;
 }) {
   return (
-    <section className={styles.hero}>
+    <section className={`${styles.hero} ${aside ? show.heroWithAside : ''}`}>
       <div className={styles.heroText}>
         <div className={styles.halo} aria-hidden="true" />
         <span className={styles.eyebrow}>{eyebrow}</span>
         <h1 className={styles.title}>{title}</h1>
-        <p className={styles.lead}>{lead}</p>
+        {lead && <p className={styles.lead}>{lead}</p>}
         {children}
       </div>
+      {aside}
     </section>
+  );
+}
+
+/** Mot du titre en vert, souligné d'un trait de pinceau (style des images de la marque). */
+export function Accent({ children }: { children: ReactNode }) {
+  return (
+    <span className={show.accent}>
+      {children}
+      <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M3 10 C 60 3, 140 3, 197 8" pathLength={1} />
+      </svg>
+    </span>
   );
 }
 
@@ -39,7 +68,7 @@ export function SectionHead({
 }: {
   id: string;
   eyebrow?: string;
-  title: string;
+  title: ReactNode;
   text?: ReactNode;
 }) {
   return (
@@ -66,32 +95,207 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
   );
 }
 
-/** Les 4 niveaux et leurs prix, tels que renvoyés par l'API (aucun prix écrit en dur). */
-export function PlanCards({
-  plans,
-  withCta = false,
-}: {
-  plans: PublicHome['plans'];
-  withCta?: boolean;
-}) {
+type Tile = { icon: IconName; title: string; text?: string; motion?: Motion };
+
+/** Cartes à icône animée : un titre court, au plus une ligne de texte. */
+export function IconTiles({ items, columns = 3 }: { items: Tile[]; columns?: 2 | 3 | 4 }) {
   return (
-    <ul className={styles.plans}>
-      {plans.map((plan) => (
-        <li key={plan.level} className={styles.plan}>
-          <span className={styles.planName}>Niveau {plan.level}</span>
-          <span className={styles.planPrice}>
-            {formatXof(plan.price_xof)}
-            <small>par mois</small>
-          </span>
-          <span>Produits jusqu’à {formatXof(plan.price_xof)} de commission par vente</span>
-          {withCta && (
-            <span className={styles.planCta}>
-              <CtaLink to="/inscription">Commencer</CtaLink>
-            </span>
-          )}
+    <Reveal as="ul" className={`${show.tiles} ${show[`cols${columns}`]}`}>
+      {items.map((item, i) => (
+        <li key={item.title} className={show.tile}>
+          <IconSticker name={item.icon} motion={item.motion} tone="soft" delay={i * 0.3} />
+          <div>
+            <h3>{item.title}</h3>
+            {item.text && <p>{item.text}</p>}
+          </div>
         </li>
       ))}
-    </ul>
+    </Reveal>
+  );
+}
+
+/** Bande d'icônes en ligne, séparées par un trait (bas des images de la marque). */
+export function IconStrip({ items, label }: { items: Tile[]; label: string }) {
+  return (
+    <Reveal as="ul" className={show.strip}>
+      {items.map((item, i) => (
+        <li key={item.title}>
+          <IconSticker
+            name={item.icon}
+            motion={item.motion}
+            tone="green"
+            size="sm"
+            delay={i * 0.4}
+          />
+          <span>{item.title}</span>
+        </li>
+      ))}
+      <li className={styles.visuallyHidden}>{label}</li>
+    </Reveal>
+  );
+}
+
+/** Les 4 niveaux : prix venant de l'API, avantages et seuils des images (DEC-136, DEC-140). */
+export function PlanCards({ plans }: { plans: PublicHome['plans'] }) {
+  return (
+    <Reveal as="ul" className={show.plans}>
+      {plans.map((plan) => {
+        const detail = PLAN_DETAILS[plan.level];
+        const crown = detail?.badge === 'crown';
+        const popular = detail?.badge === 'popular';
+        return (
+          <li
+            key={plan.level}
+            className={`${show.plan} ${popular ? show.planPopular : ''} ${crown ? show.planDark : ''}`}
+          >
+            {popular && (
+              <span className={show.ribbon}>
+                <Icon name="star" size={14} /> Le plus populaire
+              </span>
+            )}
+            {crown && (
+              <span className={show.crown} aria-hidden="true">
+                <IconSticker name="crown" tone="gold" size="sm" motion="wiggle" />
+              </span>
+            )}
+            <span className={`${show.levelPill} ${crown ? show.levelPillGold : ''}`}>
+              Niveau {plan.level}
+            </span>
+            <span className={show.price}>
+              {formatXof(plan.price_xof)}
+              <small> / mois</small>
+            </span>
+            {detail && (
+              <>
+                <div className={show.highlight}>
+                  <IconSticker
+                    name={detail.icon}
+                    tone={crown ? 'light' : 'soft'}
+                    size="sm"
+                    motion="float"
+                  />
+                  <span>
+                    {detail.minimum
+                      ? withMoney(detail.highlight, detail.minimum)
+                      : detail.highlight}
+                  </span>
+                </div>
+                {detail.intro && <p className={show.intro}>{detail.intro}</p>}
+                <ul className={show.perks}>
+                  {detail.perks.map((perk) => (
+                    <li key={perk}>
+                      <Icon name="check" size={18} />
+                      {perk}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <span className={show.planCta}>
+              <CtaLink to="/inscription" variant={crown ? 'light' : 'dark'}>
+                Choisir ce niveau
+              </CtaLink>
+            </span>
+          </li>
+        );
+      })}
+    </Reveal>
+  );
+}
+
+/** Remplace « {min} » par le montant en gras. */
+function withMoney(template: string, amount: number) {
+  const [before, after] = template.split('{min}');
+  return (
+    <>
+      {before}
+      <strong>{formatXof(amount)}</strong>
+      {after}
+    </>
+  );
+}
+
+/** Les deux parcours : sans stock, avec mon stock (3 étapes chacun). */
+export function Tracks() {
+  return (
+    <div className={show.tracks}>
+      {TRACKS.map((track) => (
+        <Reveal key={track.id} className={show.track}>
+          <div className={show.trackHead}>
+            <IconSticker name={track.icon} tone="light" size="lg" motion="bounce" />
+            <div>
+              <h3>{track.title}</h3>
+              <p>{track.text}</p>
+              {track.badge && <span className={show.trackBadge}>{track.badge}</span>}
+            </div>
+          </div>
+          <ol className={show.trackSteps}>
+            {track.steps.map((step, i) => (
+              <li key={step.title} className={show.trackStep}>
+                <span className={show.stepNo} aria-hidden="true">
+                  {i + 1}
+                </span>
+                <IconSticker name={step.icon} motion={step.motion} tone="soft" delay={i * 0.35} />
+                <h4>{step.title}</h4>
+                {step.text && <p>{step.text}</p>}
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
+/** « Nos tarifs de livraison » : 5 zones dans Dakar, forfait hors de Dakar (DEC-134, DEC-135). */
+export function DeliveryRates() {
+  return (
+    <>
+      <Reveal as="ul" className={show.zones}>
+        {DELIVERY_ZONES.map((z, i) => (
+          <li key={z.zone} className={show.zone}>
+            <span className={show.zoneHead}>
+              <IconSticker name="pin" tone="light" size="sm" motion="bounce" delay={i * 0.3} />
+              Zone {z.zone}
+            </span>
+            <strong className={show.zonePrice}>{formatXof(z.price)}</strong>
+            <p>{z.places}</p>
+          </li>
+        ))}
+      </Reveal>
+      <Reveal className={show.outside}>
+        <span className={show.flag} aria-hidden="true">
+          <i />
+          <i>★</i>
+          <i />
+        </span>
+        <div>
+          <h3>Hors de Dakar</h3>
+          <p>
+            Dans toutes les autres régions : forfait de{' '}
+            <strong>{formatXof(OUTSIDE_DAKAR_PRICE)}</strong>.
+          </p>
+        </div>
+        <ParcelSticker size={84} className={show.outsideParcel} />
+      </Reveal>
+      <p className={styles.muted}>
+        Payé par le client à la livraison, en plus des produits. Votre commission n’est pas touchée.
+      </p>
+      <IconStrip items={DELIVERY_PERKS} label="Livraison" />
+    </>
+  );
+}
+
+/** Bandeau vert « Notre engagement ». */
+export function EngagementBand({ children }: { children?: ReactNode }) {
+  return (
+    <Reveal className={show.engagement}>
+      <IconSticker name="star" tone="light" size="lg" motion="pulse" />
+      <p>
+        <strong>Notre engagement :</strong> {ENGAGEMENT}
+      </p>
+      {children}
+    </Reveal>
   );
 }
 
@@ -103,17 +307,18 @@ export function Unavailable() {
   );
 }
 
-/** Bandeau sombre de fin de page : inscription et contact WhatsApp. */
+/** Bandeau de fin de page : inscription et contact WhatsApp. */
 export function FinalBand({
   title = 'Prêt à vendre ?',
-  text = 'Inscrivez-vous en quelques minutes : votre compte est actif tout de suite, puis vous choisissez votre niveau.',
+  text = 'Votre compte est actif tout de suite.',
 }: {
   title?: string;
   text?: string;
 }) {
   const support = supportLink();
   return (
-    <section className={styles.band} aria-labelledby="band-title">
+    <section className={`${styles.band} ${show.band}`} aria-labelledby="band-title">
+      <ParcelSticker size={110} className={show.bandParcel} />
       <h2 id="band-title">{title}</h2>
       <p>{text}</p>
       <CtaLink to="/inscription" variant="light">
@@ -125,5 +330,14 @@ export function FinalBand({
         </a>
       )}
     </section>
+  );
+}
+
+/** Lien texte vers une autre page. */
+export function MoreLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link to={to} className={`${styles.textLink} ${styles.sectionLink}`}>
+      {children}
+    </Link>
   );
 }

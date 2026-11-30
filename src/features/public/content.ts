@@ -1,12 +1,15 @@
 /**
- * Textes des pages publiques. Chaque phrase s'appuie sur une règle déjà validée par le
- * fondateur (accroche et 3 étapes DEC-79, paiement DEC-50/53, versement DEC-63, niveaux
- * DEC-21, abonnement DEC-70/71, vérification DEC-75). Aucun chiffre ni témoignage inventé.
- * Formulations : PROPOSITION — NON VALIDÉE, à relire par le fondateur.
+ * Textes des pages publiques, repris des images fournies par le fondateur (DEC-143) :
+ * phrases courtes, une idée par carte. Règles d'argent : seuils de commission par niveau
+ * (DEC-136), avantages par niveau (DEC-140), durée minimale de 3 mois (DEC-138), tarifs de
+ * livraison (DEC-134, DEC-135), versement en 24 h ouvrées (DEC-63), aucun frais par commande
+ * (DEC-139). Les prix des abonnements viennent de l'API, jamais du code.
  */
+import type { IconName } from './icons';
+import type { Motion } from './Stickers';
 
 export const NAV = [
-  { to: '/comment-ca-marche', label: 'Comment ça marche' },
+  { to: '/comment-ca-marche', label: 'Comment ça marche ?' },
   { to: '/tarifs', label: 'Tarifs' },
   { to: '/a-propos', label: 'À propos' },
   { to: '/contact', label: 'Contact' },
@@ -18,167 +21,330 @@ export const LEGAL_NAV = [
   { to: '/confidentialite', label: 'Confidentialité' },
 ] as const;
 
-export const STEPS = [
+/** Colonne « Questions fréquentes » du pied de page. */
+export const FOOTER_FAQ = [
+  { to: '/comment-ca-marche', label: 'Comment ça marche ?' },
+  { to: '/tarifs', label: 'Nos abonnements' },
+  { to: '/tarifs#livraison', label: 'Tarifs de livraison' },
+  { to: '/a-propos', label: 'À propos d’ADG' },
+  { to: '/contact', label: 'Contact' },
+] as const;
+
+export const TAGLINE = 'L’écosystème des e-commerçants en Afrique.';
+
+type Item = { icon: IconName; title: string; text?: string; motion?: Motion };
+
+/** Les 4 piliers du groupe (bande défilante de l'accueil, page À propos). */
+export const PILLARS: Item[] = [
   {
-    title: 'Choisissez un produit',
-    text: 'Photos et vidéos prêtes à publier sur vos réseaux.',
+    icon: 'cap',
+    title: 'Formation',
+    text: 'Marketing digital, acquisition clients, closing.',
+    motion: 'bounce',
   },
   {
-    title: 'Transmettez la commande',
-    text: 'Appelez le client, puis saisissez sa commande.',
+    icon: 'box',
+    title: 'Produits gagnants',
+    text: 'Un catalogue prêt à vendre.',
+    motion: 'wiggle',
+  },
+  { icon: 'truck', title: 'Logistique & Livraison', text: 'Partout au Sénégal.', motion: 'drive' },
+  { icon: 'chart', title: 'Investissement', text: 'Dans les projets du groupe.', motion: 'pulse' },
+];
+
+/** Bande défilante de l'accueil. */
+export const ARGUMENTS: Item[] = [
+  ...PILLARS,
+  { icon: 'wallet', title: 'Wave · Orange Money' },
+  { icon: 'tag', title: '0 F de frais par commande' },
+];
+
+export const HERO_POINTS = [
+  'Avec ou sans stock',
+  'Livraison partout au Sénégal',
+  'Paiement sécurisé',
+];
+
+/** « Vous vendez. Nous faisons le reste. » */
+export const ROLES = {
+  seller: [
+    'Choisissez vos produits',
+    'Parlez-en sur vos réseaux',
+    'Apportez le client et validez la commande',
+  ],
+  visend: [
+    'Stocke et prépare les commandes',
+    'Livre vos clients partout au Sénégal',
+    'Gère vos retours si nécessaire',
+    'Vous verse votre commission',
+  ],
+};
+
+/** Les deux façons de travailler avec le groupe (« Comment ça marche ? »). */
+export const TRACKS: {
+  id: string;
+  icon: IconName;
+  title: string;
+  text: string;
+  badge?: string;
+  steps: Item[];
+}[] = [
+  {
+    id: 'sans-stock',
+    icon: 'cart',
+    title: 'Je vends sans stock',
+    text: 'Je vends les produits d’ADG sans les acheter.',
+    steps: [
+      {
+        icon: 'box',
+        title: 'Choisissez un produit',
+        text: 'Dans notre catalogue.',
+        motion: 'wiggle',
+      },
+      {
+        icon: 'cart',
+        title: 'Transmettez la commande',
+        text: 'Sur la plateforme, après la vente.',
+        motion: 'bounce',
+      },
+      {
+        icon: 'truck',
+        title: 'Nous livrons le client',
+        text: 'Partout au Sénégal.',
+        motion: 'drive',
+      },
+    ],
   },
   {
-    title: 'Touchez votre commission',
-    text: 'Nous livrons et encaissons. Vous êtes payé par Wave ou Orange Money.',
+    id: 'mon-stock',
+    icon: 'layers',
+    title: 'J’ai déjà mon stock',
+    text: 'Je confie la logistique de mes produits à ADG.',
+    badge: 'Dès le Niveau 3',
+    steps: [
+      {
+        icon: 'warehouse',
+        title: 'Déposez votre stock',
+        text: 'Nous le réceptionnons et le stockons.',
+        motion: 'float',
+      },
+      {
+        icon: 'receipt',
+        title: 'Recevez vos commandes',
+        text: 'Suivez-les sur la plateforme.',
+        motion: 'bounce',
+      },
+      {
+        icon: 'truck',
+        title: 'Nous préparons et livrons',
+        text: 'Jusqu’au client final.',
+        motion: 'drive',
+      },
+    ],
   },
 ];
 
-export const ARGUMENTS = [
-  {
-    icon: 'box',
-    title: 'Zéro stock',
-    text: 'Les produits sont dans notre dépôt. Vous n’achetez rien à l’avance.',
-  },
-  {
-    icon: 'truck',
-    title: 'Livraison partout au Sénégal',
-    text: 'Nous préparons, livrons et encaissons pour vous.',
-  },
-  {
-    icon: 'clock',
-    title: 'Commission en 24 h ouvrées',
-    text: 'Après la livraison payée, du lundi au vendredi.',
-  },
-  {
-    icon: 'tag',
-    title: 'Aucun frais par commande',
-    text: 'Votre abonnement mensuel donne accès au catalogue de votre niveau.',
-  },
-] as const;
+export const TRACK_PERKS: Item[] = [
+  { icon: 'zap', title: 'Simple et rapide', motion: 'pulse' },
+  { icon: 'shield', title: 'Stock sécurisé', motion: 'bounce' },
+  { icon: 'truck', title: 'Livraison partout au Sénégal', motion: 'drive' },
+  { icon: 'chart', title: 'Plus de ventes, moins de gestion', motion: 'float' },
+];
 
-/** Partage des rôles : ce que fait le vendeur, ce que fait Access Digital Groupe. */
-export const ROLES = {
-  seller: [
-    'Choisir les produits',
-    'Les publier sur vos réseaux',
-    'Appeler le client et saisir la commande',
-  ],
-  visend: [
-    'Stocker et préparer le colis',
-    'Livrer et encaisser',
-    'Gérer les retours',
-    'Vous verser votre commission',
-  ],
+/**
+ * Détail de chaque niveau (DEC-136, DEC-140). `minimum` est le seuil de commission affiché ;
+ * le filtrage réel du catalogue est fait par le serveur.
+ */
+export const PLAN_DETAILS: Record<
+  number,
+  {
+    icon: IconName;
+    highlight: string;
+    minimum?: number;
+    intro: string;
+    perks: string[];
+    badge?: 'popular' | 'crown';
+  }
+> = {
+  1: {
+    icon: 'box',
+    minimum: 5_000,
+    highlight: 'Produits avec une commission minimale de {min} par vente.',
+    intro: '',
+    perks: [
+      'Formation complète : marketing digital, acquisition clients, closing',
+      'Accès au catalogue ADG',
+      'Support et accompagnement de base',
+    ],
+  },
+  2: {
+    icon: 'layers',
+    minimum: 10_000,
+    highlight: 'Produits avec un bénéfice minimal de {min} par vente.',
+    intro: 'Tous les avantages du Niveau 1, plus :',
+    perks: [
+      'Automatisation de votre activité',
+      'Création et configuration de votre boutique en ligne',
+      'Ressources avancées : méthodes, modèles, guides',
+    ],
+  },
+  3: {
+    icon: 'warehouse',
+    minimum: 15_000,
+    highlight: 'Produits avec un bénéfice minimal de {min} par vente.',
+    intro: 'Tous les avantages des Niveaux 1 et 2, plus :',
+    perks: [
+      'Stockez vos propres produits chez ADG',
+      'Réception, stockage, préparation et livraison',
+      'Suivi de vos stocks depuis votre espace',
+    ],
+    badge: 'popular',
+  },
+  4: {
+    icon: 'handshake',
+    highlight: 'Partenariat et investissement sur les projets d’ADG.',
+    intro: 'Tous les avantages des Niveaux 1, 2 et 3, plus :',
+    perks: [
+      'Opportunités d’investissement d’ADG',
+      'Participation aux nouveaux projets du groupe',
+      'Accompagnement VIP et suivi personnalisé',
+    ],
+    badge: 'crown',
+  },
 };
+
+export const PLAN_STRIP: Item[] = [
+  { icon: 'cap', title: 'Formations incluses', motion: 'bounce' },
+  { icon: 'box', title: 'Produits rentables', motion: 'wiggle' },
+  { icon: 'warehouse', title: 'Stockage & logistique', motion: 'float' },
+  { icon: 'chart', title: 'Opportunités d’investissement', motion: 'pulse' },
+];
+
+/** « Comment fonctionnent les niveaux ? » */
+export const LEVEL_RULES: Item[] = [
+  {
+    icon: 'coins',
+    title: 'Le niveau fixe la commission minimale',
+    text: '5 000, 10 000 ou 15 000 F par vente, selon votre niveau.',
+    motion: 'bounce',
+  },
+  {
+    icon: 'layers',
+    title: 'Les niveaux s’additionnent',
+    text: 'Au Niveau 3, vous gardez tous les avantages des Niveaux 1 et 2.',
+    motion: 'float',
+  },
+];
+
+/** « Inclus dans tous les niveaux » */
+export const INCLUDED: Item[] = [
+  { icon: 'video', title: 'Fiches et vidéos prêtes à publier', motion: 'pulse' },
+  { icon: 'chart', title: 'Suivi de vos ventes et de vos gains', motion: 'float' },
+  { icon: 'truck', title: 'Stockage, préparation et livraison', motion: 'drive' },
+  { icon: 'wallet', title: 'Commission par Wave ou Orange Money, sans minimum', motion: 'bounce' },
+  { icon: 'cap', title: 'Formation à la vente en ligne', motion: 'wiggle' },
+  { icon: 'headset', title: 'Accompagnement et support', motion: 'bounce' },
+];
+
+export const ENGAGEMENT =
+  'vous fournir les produits, les outils et le soutien nécessaires pour réussir votre business en ligne.';
+
+/** Tarifs de livraison payés par le client final (DEC-134, DEC-135). */
+export const DELIVERY_ZONES = [
+  {
+    zone: 1,
+    price: 1_500,
+    places: 'Plateau, Médina, Colobane, Fass, Gueule Tapée, Grand Dakar, Amitié, Point E, Fann',
+  },
+  {
+    zone: 2,
+    price: 2_000,
+    places:
+      'Grand-Yoff, Patte d’Oie, Cité Mixta, Arafat, Scat Urbam, Nord-Foire, Ouest-Foire, Yoff, Cambérène',
+  },
+  {
+    zone: 3,
+    price: 2_000,
+    places:
+      'Parcelles Assainies (unités 1 à 26), Yarakh, Hann, Hann Maristes, Pikine, Guédiawaye, Thiaroye',
+  },
+  {
+    zone: 4,
+    price: 2_000,
+    places: 'Mermoz, Sacré-Cœur, Ouakam, Mamelles, Ngor, Almadies, Virage, Cité Keur Gorgui',
+  },
+  {
+    zone: 5,
+    price: 2_500,
+    places: 'Rufisque, Mbao, Keur Massar, Diamniadio, Bargny et la périphérie de Dakar',
+  },
+];
+
+export const OUTSIDE_DAKAR_PRICE = 2_500;
+
+export const DELIVERY_PERKS: Item[] = [
+  { icon: 'truck', title: 'Livraison rapide', motion: 'drive' },
+  { icon: 'shield', title: 'Suivi de commande', motion: 'bounce' },
+  { icon: 'map', title: 'Partout au Sénégal', motion: 'float' },
+];
 
 export const FAQ = [
   {
     q: 'Qui peut devenir vendeur ?',
-    a: 'Les particuliers comme les entreprises. Vous créez votre compte avec votre nom, votre e-mail, votre téléphone et un mot de passe : il est actif tout de suite. Ensuite, vous ajoutez dans votre espace un compte Wave ou Orange Money à votre nom, pour recevoir vos commissions.',
+    a: 'Les particuliers comme les entreprises. Votre compte est actif tout de suite ; vous ajoutez ensuite un compte Wave ou Orange Money à votre nom pour être payé.',
   },
   {
     q: 'Quels produits puis-je vendre ?',
-    a: 'Chaque niveau donne accès aux produits dont la commission va jusqu’au prix du niveau, et à tous ceux des niveaux inférieurs.',
+    a: 'Ceux de votre niveau et des niveaux inférieurs. Plus le niveau est élevé, plus la commission par vente est grande.',
   },
   {
     q: 'Comment le client paie-t-il ?',
-    a: 'À la livraison. Vous ne touchez jamais l’argent du client : nous l’encaissons et vous versons votre commission.',
+    a: 'À la livraison : le prix des produits plus les frais de livraison. Votre commission n’est jamais touchée.',
   },
   {
     q: 'Comment est versée ma commission ?',
-    a: 'Par Wave ou Orange Money, sur le compte à votre nom, dans les 24 h ouvrées (du lundi au vendredi) après la livraison payée. Il n’y a pas de montant minimum.',
+    a: 'Par Wave ou Orange Money, dans les 24 h ouvrées après la livraison payée. Sans montant minimum.',
   },
   {
     q: 'Et si j’oublie de renouveler mon abonnement ?',
-    a: 'Nous vous prévenons 3 jours avant l’échéance et le jour même. Après l’échéance, vous avez encore 3 jours pour commander. Ensuite, vous voyez toujours le catalogue, mais vous devez renouveler pour commander. Vos commandes en cours vont à leur terme et leurs commissions sont versées.',
+    a: 'Nous vous prévenons 2 jours avant et le jour même. Sans paiement, les nouvelles commandes s’arrêtent à l’échéance ; celles en cours vont à leur terme.',
   },
 ];
 
 export const PRICING_FAQ = [
   {
     q: 'Y a-t-il des frais par commande ?',
-    a: 'Non. Vous payez votre abonnement mensuel, et aucun frais n’est prélevé sur vos commandes.',
+    a: 'Non : 0 F. Vous payez seulement votre abonnement mensuel.',
   },
   {
-    q: 'Puis-je changer de niveau ?',
-    a: 'Oui. Depuis votre espace, le bouton « Monter de niveau » nous écrit sur WhatsApp avec votre demande. Le catalogue du nouveau niveau s’ouvre dès que le paiement est confirmé.',
+    q: 'Quelle est la durée minimale ?',
+    a: '3 mois. Vous payez chaque mois, et vous pouvez baisser de niveau ou arrêter après 3 mois. L’essai gratuit ne compte pas.',
   },
   {
     q: 'Comment se paie l’abonnement ?',
-    a: 'Chaque mois. Pour l’instant, le renouvellement se fait avec notre équipe, sur WhatsApp : le bouton « Renouveler » de votre espace nous envoie votre demande. Nous vous prévenons 3 jours avant l’échéance et le jour même.',
+    a: 'Chaque mois, en ligne, par Wave, Orange Money ou carte, depuis votre espace.',
   },
   {
-    q: 'Que se passe-t-il si je ne renouvelle pas ?',
-    a: 'Vous avez 3 jours après l’échéance pour continuer à commander. Ensuite, le catalogue reste visible mais les nouvelles commandes sont bloquées. Vos commandes en cours vont à leur terme et leurs commissions sont versées.',
-  },
-];
-
-/** Parcours détaillé d'une vente, dans l'ordre des étapes vues par le vendeur (DEC-64). */
-export const JOURNEY = [
-  {
-    title: 'Inscrivez-vous',
-    text: 'Votre nom, votre e-mail, votre téléphone et un mot de passe : votre compte est actif tout de suite. Vous confirmez votre e-mail grâce au lien reçu, puis vous ajoutez votre compte Wave ou Orange Money pour être payé.',
-  },
-  {
-    title: 'Choisissez votre niveau',
-    text: 'Votre abonnement ouvre le catalogue de votre niveau et de tous les niveaux inférieurs.',
-  },
-  {
-    title: 'Faites la promotion',
-    text: 'Chaque fiche produit contient le prix de vente, votre commission, des photos et des vidéos prêtes à publier.',
-  },
-  {
-    title: 'Appelez le client et saisissez la commande',
-    text: 'Nom, téléphone, ville, quartier et point de repère. Avant de valider, vous voyez le total exact à annoncer au client.',
-  },
-  {
-    title: 'Nous préparons et livrons',
-    text: 'Le stock est réservé dès la commande. Le colis part avec une étiquette Access Digital Groupe. Vous suivez chaque étape depuis votre téléphone.',
-  },
-  {
-    title: 'Le client paie à la réception',
-    text: 'Il ne paie que les produits qu’il garde.',
-  },
-  {
-    title: 'Vous touchez votre commission',
-    text: 'Par exemplaire gardé et payé, sur votre compte Wave ou Orange Money, dans les 24 h ouvrées.',
-  },
-];
-
-export const DELIVERY_ZONES = [
-  {
-    title: 'Dans Dakar',
-    points: [
-      'Livraison gratuite pour le client',
-      'Le client paie les produits en espèces au livreur',
-      'Votre commission est versée dans les 24 h ouvrées après la remise des espèces à Access Digital Groupe',
-    ],
-  },
-  {
-    title: 'Hors de Dakar',
-    points: [
-      'Le transport est payé par le client, selon le tarif de sa ville',
-      'Le client voit le colis, garde ce qu’il veut et paie par Wave ou Orange Money directement à Access Digital Groupe',
-      'Votre commission est versée dans les 24 h ouvrées après la réception du paiement',
-    ],
+    q: 'Puis-je monter de niveau ?',
+    a: 'Oui, à tout moment : le nouveau niveau s’ouvre tout de suite et vous payez seulement la différence pour les jours restants.',
   },
 ];
 
 export const SPECIAL_CASES = [
   {
     q: 'Le client ne garde qu’une partie de la commande',
-    a: 'Il paie seulement ce qu’il garde. Votre commission est calculée sur les produits gardés. Hors de Dakar, le transport reste dû en entier.',
+    a: 'Il paie seulement ce qu’il garde, et votre commission est calculée sur ces produits. Hors de Dakar, la livraison reste due en entier.',
   },
   {
     q: 'Le client refuse tout le colis hors de Dakar',
-    a: 'Pendant vos 3 premiers mois, Access Digital Groupe paie l’aller-retour. Ensuite, ce montant (2 fois le tarif de la ville) est déduit de vos prochaines commissions, et vous le voyez clairement dans votre espace.',
+    a: 'Vos 3 premiers mois, ADG paie l’aller-retour. Ensuite, 2 fois le tarif de livraison est retenu sur vos prochaines commissions, et vous le voyez dans votre espace.',
   },
   {
     q: 'Un produit manque avant l’envoi',
-    a: 'Nous vous prévenons. Vous décidez avec votre client : envoyer le reste ou annuler la commande.',
+    a: 'Nous vous prévenons. Vous décidez avec votre client : envoyer le reste ou annuler.',
   },
   {
     q: 'Je veux annuler une commande',
-    a: 'Vous pouvez l’annuler vous-même tant qu’elle n’est pas en préparation. Ensuite, contactez-nous.',
+    a: 'Vous l’annulez vous-même tant qu’elle n’est pas en préparation. Ensuite, contactez-nous.',
   },
 ];

@@ -35,9 +35,12 @@ afterEach(() => {
 });
 
 const PAGES = [
-  ['/comment-ca-marche', 'De la publication à la commission.'],
-  ['/tarifs', 'Un abonnement simple, aucun frais par commande.'],
-  ['/a-propos', 'Permettre à chacun de vendre, sans stock.'],
+  ['/comment-ca-marche', 'Comment ça marche ?'],
+  ['/tarifs', 'Un abonnement simple, des avantages concrets.'],
+  [
+    '/a-propos',
+    'Aucun rêve ne devrait être abandonné faute de moyens, de formation ou d’accompagnement.',
+  ],
   ['/contact', 'Une question ? Écrivez-nous.'],
   ['/mentions-legales', 'Mentions légales'],
   ['/confidentialite', 'Confidentialité'],
@@ -55,9 +58,10 @@ describe('Pages publiques', () => {
     renderAt('/a-propos');
     const footer = screen.getByRole('contentinfo');
     for (const [name, href] of [
-      ['Comment ça marche', '/comment-ca-marche'],
-      ['Tarifs', '/tarifs'],
-      ['À propos', '/a-propos'],
+      ['Comment ça marche ?', '/comment-ca-marche'],
+      ['Nos abonnements', '/tarifs'],
+      ['Tarifs de livraison', '/tarifs#livraison'],
+      ['À propos d’ADG', '/a-propos'],
       ['Contact', '/contact'],
       ['Mentions légales', '/mentions-legales'],
       ['Confidentialité', '/confidentialite'],
@@ -92,11 +96,39 @@ describe('Pages publiques', () => {
   it('les tarifs viennent de l’API, avec un bouton d’inscription par niveau', async () => {
     renderAt('/tarifs');
     expect(await screen.findByText('Niveau 4')).toBeVisible();
-    expect(text()).toMatch(/9\s?900 F.*par mois/);
+    expect(text()).toMatch(/9\s?900 F.*\/ mois/);
     expect(text()).toMatch(/24\s?900 F/);
-    const starts = screen.getAllByRole('link', { name: 'Commencer' });
+    // Seuils et avantages des images du fondateur.
+    expect(text()).toMatch(/commission minimale de 5\s?000 F.* par vente/);
+    expect(text()).toMatch(/bénéfice minimal de 15\s?000 F/);
+    expect(screen.getByText('Le plus populaire')).toBeVisible();
+    expect(text()).toMatch(/Partenariat et investissement/);
+    const starts = screen.getAllByRole('link', { name: 'Choisir ce niveau' });
     expect(starts).toHaveLength(4);
     for (const link of starts) expect(link).toHaveAttribute('href', '/inscription');
+  });
+
+  it('les tarifs de livraison montrent les 5 zones de Dakar et le forfait hors de Dakar', () => {
+    renderAt('/tarifs');
+    const zones = screen.getByRole('region', { name: 'Nos tarifs de livraison' });
+    for (const zone of ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4', 'Zone 5']) {
+      expect(within(zones).getByText(zone)).toBeVisible();
+    }
+    const t = (zones.textContent ?? '').replace(/\s+/g, ' ');
+    expect(t).toMatch(/Zone 1 ?1\s?500 F/);
+    expect(t).toMatch(/Zone 5 ?2\s?500 F/);
+    expect(t).toMatch(/Plateau/);
+    expect(t).toMatch(/Hors de Dakar.*forfait de 2\s?500 F/);
+    expect(t).toMatch(/Votre commission n’est pas touchée/);
+  });
+
+  it('« Comment ça marche ? » présente les deux parcours en 3 étapes', () => {
+    renderAt('/comment-ca-marche');
+    for (const title of ['Je vends sans stock', 'J’ai déjà mon stock']) {
+      expect(screen.getByRole('heading', { name: title })).toBeVisible();
+    }
+    expect(screen.getByRole('heading', { name: 'Déposez votre stock' })).toBeVisible();
+    expect(screen.getByText('Dès le Niveau 3')).toBeVisible();
   });
 
   it('les tarifs restent lisibles si l’API ne répond pas', async () => {

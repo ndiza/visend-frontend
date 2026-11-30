@@ -115,6 +115,45 @@
   }
 }
 
+/* ---------- « Vous » / « Access Digital Groupe » ---------- */
+.roleCard {
+  position: relative;
+  overflow: hidden;
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
+}
+
+.rolePill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  padding: 4px 16px 4px 4px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #1fb57c, var(--color-accent-strong));
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.rolePill > span {
+  background: rgb(255 255 255 / 18%);
+  box-shadow: none;
+}
+
+.roleArt {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  display: flex;
+  align-items: flex-start;
+  opacity: 0.95;
+}
+
+.roleCard ul {
+  padding-right: 96px;
+}
+
 /* ---------- Encart Tarifs ---------- */
 .pricing {
   position: relative;

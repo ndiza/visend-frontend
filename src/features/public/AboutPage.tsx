@@ -1,65 +1,54 @@
-import { FinalBand, PageHero, SectionHead } from './blocks';
-import { Icon } from './icons';
-import type { IconName } from './icons';
+import { Accent, EngagementBand, FinalBand, IconTiles, PageHero, SectionHead } from './blocks';
+import { PILLARS, TAGLINE } from './content';
+import { ParcelSticker } from './Stickers';
 import styles from './Public.module.css';
 
-const COMMITMENTS: { icon: IconName; title: string; text: string }[] = [
+const COMMITMENTS = [
   {
     icon: 'clock',
     title: 'Payer vite',
-    text: 'Votre commission est versée dans les 24 h ouvrées après la livraison payée, sans montant minimum.',
+    text: 'Votre commission en 24 h ouvrées.',
+    motion: 'pulse',
   },
   {
     icon: 'shield',
     title: 'Être transparents',
-    text: 'Vous voyez le prix de vente, votre commission, le stock et l’étape de chaque commande. Les éventuelles retenues sont affichées clairement.',
+    text: 'Prix, commission et étapes visibles.',
+    motion: 'bounce',
   },
   {
-    icon: 'phone',
+    icon: 'headset',
     title: 'Rester joignables',
-    text: 'Une question, un souci sur une commande ? Notre équipe répond sur WhatsApp.',
+    text: 'Notre équipe répond sur WhatsApp.',
+    motion: 'wiggle',
   },
-];
+] as const;
 
-/** À propos : mission et engagements. Aucune donnée d'entreprise inventée. */
+/** À propos : mission et piliers du groupe, d'après les images du fondateur (DEC-143). */
 export function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="À propos"
-        title="Permettre à chacun de vendre, sans stock."
-        lead="Access Digital Groupe est une plateforme sénégalaise de dropshipping et de logistique. Nous donnons aux vendeurs des produits prêts à vendre et nous gérons tout le reste."
+        eyebrow="Notre mission"
+        title={
+          <>
+            Aucun rêve ne devrait être abandonné <Accent>faute de moyens,</Accent> de formation ou
+            d’accompagnement.
+          </>
+        }
+        lead={`Access Digital Groupe : ${TAGLINE.charAt(0).toLowerCase()}${TAGLINE.slice(1)}`}
+        aside={<ParcelSticker size={150} />}
       />
 
-      <section className={styles.section} aria-labelledby="why">
-        <SectionHead id="why" title="Pourquoi Access Digital Groupe" />
-        <div className={styles.prose}>
-          <p>
-            Vendre en ligne au Sénégal demande souvent d’acheter du stock, de trouver un livreur, de
-            courir après l’argent du client. Beaucoup de vendeurs talentueux s’arrêtent là.
-          </p>
-          <p>
-            Access Digital Groupe prend en charge cette partie. Les produits sont dans notre dépôt.
-            Nous préparons les colis, nous livrons, nous encaissons à la livraison, et nous versons
-            au vendeur sa commission. Le vendeur, lui, se concentre sur ce qu’il fait de mieux :
-            trouver des clients.
-          </p>
-        </div>
+      <section className={styles.section} aria-labelledby="pillars">
+        <SectionHead id="pillars" title="Ce que nous vous apportons" />
+        <IconTiles items={PILLARS} columns={4} />
       </section>
 
       <section className={styles.section} aria-labelledby="commitments">
         <SectionHead id="commitments" title="Nos engagements" />
-        <ul className={`${styles.grid} ${styles.grid2}`}>
-          {COMMITMENTS.map((c) => (
-            <li key={c.title} className={styles.card}>
-              <span className={styles.iconBadge}>
-                <Icon name={c.icon} />
-              </span>
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-            </li>
-          ))}
-        </ul>
+        <IconTiles items={[...COMMITMENTS]} columns={3} />
+        <EngagementBand />
       </section>
 
       <FinalBand />

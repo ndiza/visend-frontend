@@ -5,12 +5,12 @@ import styles from './HeroScene.module.css';
 
 /** Les carrés flottants : chacun résume une chose que la plateforme fait pour le vendeur. */
 const TILES: { icon: IconName; title: string; text: string; pos: string }[] = [
-  { icon: 'bag', title: 'Produits', text: 'Prêts à vendre', pos: 't1' },
-  { icon: 'check', title: 'Commande', text: 'Confirmée', pos: 't2' },
-  { icon: 'truck', title: 'Livraison', text: 'Partout au Sénégal', pos: 't3' },
-  { icon: 'clock', title: '24 h', text: 'Pour être payé', pos: 't4' },
-  { icon: 'coins', title: 'Commission', text: 'Wave · Orange Money', pos: 't5' },
-  { icon: 'chart', title: 'Ventes', text: 'Suivies en direct', pos: 't6' },
+  { icon: 'box', title: 'Catalogue', text: 'Prêt à vendre', pos: 't1' },
+  { icon: 'cart', title: 'Commandes', text: 'Gérées pour vous', pos: 't2' },
+  { icon: 'warehouse', title: 'Stockage', text: 'Et gestion du stock', pos: 't3' },
+  { icon: 'bag', title: 'Préparation', text: 'Des commandes', pos: 't4' },
+  { icon: 'wallet', title: 'Paiement sécurisé', text: 'Wave · Orange Money', pos: 't5' },
+  { icon: 'truck', title: 'Livraison', text: 'Partout au Sénégal', pos: 't6' },
 ];
 
 /**

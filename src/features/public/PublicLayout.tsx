@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { Logo, LogoLink } from '../../shared/ui';
 import { fetchMe, nextPathFor } from '../auth/api';
-import { LEGAL_NAV, NAV } from './content';
+import { FOOTER_FAQ, LEGAL_NAV, NAV, TAGLINE } from './content';
 import { CtaLink } from './CtaLink';
 import { supportLink } from './links';
 import styles from './PublicLayout.module.css';
@@ -14,7 +14,7 @@ import styles from './PublicLayout.module.css';
  * Une personne déjà connectée garde sa session et voit « Mon espace » (DEC-116).
  */
 export function PublicLayout() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   // Le menu est lié à la page où il a été ouvert : changer de page le referme.
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuOpen = menuPath === pathname;
@@ -32,10 +32,12 @@ export function PublicLayout() {
     };
   }, []);
 
-  // Nouvelle page : on repart du haut.
+  // Nouvelle page : on repart du haut, ou de la section demandée (« /tarifs#livraison »).
   useEffect(() => {
-    document.documentElement.scrollTop = 0;
-  }, [pathname]);
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (target) target.scrollIntoView?.();
+    else document.documentElement.scrollTop = 0;
+  }, [pathname, hash]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -136,19 +138,16 @@ export function PublicLayout() {
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
             <LogoLink size={32} tone="light" />
-            <p>
-              Vendez sans stock. Nous stockons, livrons, encaissons et vous versons votre
-              commission.
-            </p>
+            <p>{TAGLINE}</p>
             {support && (
               <a href={support} className={styles.footerWhatsapp} target="_blank" rel="noreferrer">
-                Écrire sur WhatsApp
+                Contact & assistance sur WhatsApp
               </a>
             )}
           </div>
-          <nav className={styles.footerCol} aria-label="Access Digital Groupe">
-            <h2>Access Digital Groupe</h2>
-            {NAV.map((item) => (
+          <nav className={styles.footerCol} aria-label="Questions fréquentes">
+            <h2>Questions fréquentes</h2>
+            {FOOTER_FAQ.map((item) => (
               <Link key={item.to} to={item.to}>
                 {item.label}
               </Link>

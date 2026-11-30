@@ -42,17 +42,17 @@ const PILLARS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'bag',
     title: 'Accès aux produits',
-    text: 'Un catalogue prêt à vendre, avec photos et vidéos, selon votre niveau. Rien à acheter à l’avance.',
+    text: 'Photos et vidéos prêtes, selon votre niveau. Rien à acheter.',
   },
   {
-    icon: 'truck',
+    icon: 'users',
     title: 'Accès à vos clients',
-    text: 'Vous partagez sur WhatsApp et vos réseaux. Nous préparons, livrons et encaissons pour vous, partout au Sénégal.',
+    text: 'Vous partagez sur WhatsApp. Nous livrons et encaissons.',
   },
   {
-    icon: 'coins',
+    icon: 'wallet',
     title: 'Accès à vos gains',
-    text: 'Votre commission arrive sur Wave ou Orange Money, dans les 24 h ouvrées après la livraison payée.',
+    text: 'Sur Wave ou Orange Money, 24 h ouvrées après la livraison.',
   },
 ];
 
@@ -117,13 +117,9 @@ export function FactsBand({ levels }: { levels: number | null }) {
   const [ref, visible] = useInView<HTMLDivElement>(0.4);
   const facts = [
     { value: 0, unit: '', money: true, label: 'de frais par commande' },
-    { value: 24, unit: ' h', label: 'ouvrées pour recevoir votre commission' },
+    { value: 24, unit: ' h', label: 'délai moyen de traitement de vos commandes' },
     ...(levels ? [{ value: levels, unit: '', label: 'niveaux d’abonnement' }] : []),
-    {
-      value: 3,
-      unit: ' mois',
-      label: 'd’aller-retour pris en charge si le client refuse, hors de Dakar',
-    },
+    { value: 3, unit: ' mois', label: 'durée minimale pour développer votre activité' },
   ];
   return (
     <div ref={ref} className={`${styles.facts} ${visible ? styles.visible : ''}`}>

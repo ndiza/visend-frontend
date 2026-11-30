@@ -1,20 +1,21 @@
-import { Faq, FinalBand, PageHero, PlanCards, SectionHead, Unavailable } from './blocks';
-import { PRICING_FAQ } from './content';
-import { Icon } from './icons';
+import {
+  Accent,
+  DeliveryRates,
+  EngagementBand,
+  Faq,
+  FinalBand,
+  IconStrip,
+  IconTiles,
+  PageHero,
+  PlanCards,
+  SectionHead,
+  Unavailable,
+} from './blocks';
+import { INCLUDED, LEVEL_RULES, PLAN_STRIP, PRICING_FAQ } from './content';
 import { usePublicHome } from './usePublicHome';
 import styles from './Public.module.css';
 
-/** Inclus dans tous les niveaux : seule la taille du catalogue change d'un niveau à l'autre. */
-const INCLUDED = [
-  'Photos et vidéos prêtes à publier pour chaque produit',
-  'Stockage, préparation et livraison de vos commandes',
-  'Encaissement à la livraison, dans Dakar et hors de Dakar',
-  'Suivi de chaque commande depuis votre téléphone',
-  'Commission versée par Wave ou Orange Money, sans montant minimum',
-  'Aucun frais prélevé sur vos commandes',
-];
-
-/** Tarifs : les prix viennent de l'API, jamais écrits dans le code. */
+/** Tarifs : prix des niveaux venant de l'API, avantages et livraison d'après les images (DEC-143). */
 export function PricingPage() {
   const { data, failed } = usePublicHome();
 
@@ -22,8 +23,12 @@ export function PricingPage() {
     <>
       <PageHero
         eyebrow="Tarifs"
-        title="Un abonnement simple, aucun frais par commande."
-        lead="Choisissez votre niveau selon les produits que vous voulez vendre. Plus le niveau est élevé, plus les commissions des produits peuvent être grandes."
+        title={
+          <>
+            Un abonnement simple, des avantages <Accent>concrets.</Accent>
+          </>
+        }
+        lead="Choisissez le niveau qui correspond à vos objectifs."
       />
 
       <section aria-labelledby="levels">
@@ -31,48 +36,49 @@ export function PricingPage() {
           Les niveaux
         </h2>
         {failed && <Unavailable />}
-        {data && <PlanCards plans={data.plans} withCta />}
+        {data && <PlanCards plans={data.plans} />}
+      </section>
+
+      <section className={styles.section} aria-label="Ce que vous offrent les niveaux">
+        <IconStrip items={PLAN_STRIP} label="Ce que vous offrent les niveaux" />
       </section>
 
       <section className={styles.section} aria-labelledby="rule">
         <SectionHead
           id="rule"
-          title="Comment fonctionnent les niveaux"
-          text="Votre niveau donne accès aux produits dont la commission va jusqu’au prix de votre abonnement, et à tous ceux des niveaux inférieurs."
+          title={
+            <>
+              Comment fonctionnent <Accent>les niveaux ?</Accent>
+            </>
+          }
         />
-        <ul className={`${styles.grid} ${styles.grid2}`}>
-          <li className={styles.card}>
-            <span className={styles.iconBadge}>
-              <Icon name="tag" />
-            </span>
-            <h3>Le prix du niveau fixe la commission maximale</h3>
-            <p>
-              Un produit qui rapporte une commission égale ou inférieure au prix de votre niveau est
-              dans votre catalogue.
-            </p>
-          </li>
-          <li className={styles.card}>
-            <span className={styles.iconBadge}>
-              <Icon name="box" />
-            </span>
-            <h3>Les niveaux s’additionnent</h3>
-            <p>Au Niveau 3, vous voyez aussi tous les produits des Niveaux 1 et 2.</p>
-          </li>
-        </ul>
+        <IconTiles items={LEVEL_RULES} columns={2} />
       </section>
 
       <section className={styles.section} aria-labelledby="included">
-        <SectionHead id="included" title="Inclus dans tous les niveaux" />
-        <div className={styles.card}>
-          <ul className={styles.checkList}>
-            {INCLUDED.map((item) => (
-              <li key={item}>
-                <Icon name="check" size={20} />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <SectionHead
+          id="included"
+          title={
+            <>
+              Inclus dans <Accent>tous les niveaux</Accent>
+            </>
+          }
+        />
+        <IconTiles items={INCLUDED} columns={3} />
+        <EngagementBand />
+      </section>
+
+      <section id="livraison" className={styles.section} aria-labelledby="delivery">
+        <SectionHead
+          id="delivery"
+          title={
+            <>
+              Nos tarifs de <Accent>livraison</Accent>
+            </>
+          }
+          text="Clairs et transparents, partout au Sénégal."
+        />
+        <DeliveryRates />
       </section>
 
       <section className={styles.section} aria-labelledby="pricing-faq">
@@ -80,7 +86,7 @@ export function PricingPage() {
         <Faq items={PRICING_FAQ} />
       </section>
 
-      <FinalBand title="Choisissez votre niveau après votre inscription." />
+      <FinalBand title="Je choisis mon niveau" text="Après votre inscription, en quelques clics." />
     </>
   );
 }
