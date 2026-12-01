@@ -7,9 +7,10 @@ import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import type { Access } from '../seller/api';
 import { fetchCatalogSections, fetchProducts, sectionName } from './api';
-import type { Category, Product } from './api';
+import type { CatalogSection, Category, Product } from './api';
 import styles from './CatalogPage.module.css';
 import { ProductCard } from './ProductCard';
+import { CategoryRails } from '../home/CategoryRails';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -27,6 +28,7 @@ export function CatalogPage() {
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const category = params.get('categorie') ?? '';
   const [rayons, setRayons] = useState<(Category | null)[]>([]);
+  const [sections, setSections] = useState<CatalogSection[] | null>(null);
   const [products, setProducts] = useState<Product[] | null>(null);
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(1);
@@ -46,9 +48,19 @@ export function CatalogPage() {
   useEffect(() => {
     if (access.level === null) return;
     fetchCatalogSections()
-      .then((sections) => setRayons(sections.map((s) => s.category)))
-      .catch(() => setRayons([]));
+      .then((data) => {
+        setSections(data);
+        setRayons(data.map((s) => s.category));
+      })
+      .catch(() => setRayons([])); // la liste simple reste affichée
   }, [access.level]);
+
+  // Sans recherche ni filtre : les produits de son niveau, rangés par catégorie. Si les rayons
+  // ne se chargent pas, la liste simple reste affichée.
+  const byCategory =
+    !search && !category && !onlyAvailable && sections !== null && sections.length > 0
+      ? sections
+      : null;
 
   function chooseCategory(id: string) {
     setParams(
@@ -178,7 +190,9 @@ export function CatalogPage() {
             </div>
           )}
 
-          {failed && products === null ? (
+          {byCategory ? (
+            <CategoryRails sections={byCategory} access={access} />
+          ) : failed && products === null ? (
             <div className={styles.state}>
               <p>Impossible de charger le catalogue.</p>
               <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>

@@ -1,20 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import { formatDay } from '../../shared/lib/date';
 import { whatsappUrl } from '../../shared/lib/support';
-import { Button, Card, Notice } from '../../shared/ui';
-import { fetchCatalogSections, sectionName } from '../catalog/api';
+import { Notice } from '../../shared/ui';
+import { fetchCatalogSections } from '../catalog/api';
 import type { CatalogSection } from '../catalog/api';
-import { ProductCard } from '../catalog/ProductCard';
 import { fetchCommissionSummary, fetchOrderCounts } from '../seller/api';
 import type { CommissionSummary } from '../seller/api';
 import { renewUrl } from '../seller/contact';
 import { onboardingSteps } from './onboardingSteps';
 import { Onboarding } from './Onboarding';
 import { resendEmailConfirmation } from '../auth/api';
-import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import { notify } from '../../shared/ui/notify';
 import { Dashboard } from './Dashboard';
@@ -31,15 +28,11 @@ export function HomePage() {
   const [awaiting, setAwaiting] = useState(0);
   const [orderTotal, setOrderTotal] = useState<number | null>(null);
   const [sections, setSections] = useState<CatalogSection[] | null>(null);
-  const [failed, setFailed] = useState(false);
 
   const load = useCallback(() => {
     fetchCatalogSections()
-      .then((data) => {
-        setSections(data);
-        setFailed(false);
-      })
-      .catch(() => setFailed(true));
+      .then(setSections)
+      .catch(() => setSections(null)); // le compteur « Produits disponibles » reste vide
     fetchCommissionSummary()
       .then(setMoney)
       .catch(() => setMoney(null)); // le résumé reste lisible sans ce montant
@@ -84,114 +77,6 @@ export function HomePage() {
           orderTotal === null || onboardingSteps(me, access, orderTotal).some((step) => !step.done)
         }
       />
-
-      <h2 className={styles.catalogTitle}>Les produits de votre niveau</h2>
-
-      {failed ? (
-        <Card>
-          <p className={styles.muted}>Impossible de charger le catalogue.</p>
-          <Button variant="secondary" onClick={load}>
-            Réessayer
-          </Button>
-        </Card>
-      ) : sections === null ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
-      ) : sections.length === 0 ? (
-        <Card>
-          <p className={styles.empty}>Aucun produit pour votre niveau pour le moment.</p>
-        </Card>
-      ) : (
-        <>
-          <nav className={styles.rayons} aria-label="Catégories">
-            {sections.map((section) => (
-              <a
-                key={section.category?.id ?? 'autres'}
-                href={`#rayon-${section.category?.id ?? 'autres'}`}
-              >
-                {sectionName(section.category)}
-                <span>{section.count}</span>
-              </a>
-            ))}
-          </nav>
-          {sections.map((section) => {
-            const key = section.category?.id ?? 'autres';
-            const name = sectionName(section.category);
-            return (
-              <section
-                key={key}
-                id={`rayon-${key}`}
-                className={styles.catalog}
-                aria-labelledby={`titre-${key}`}
-              >
-                <div className={styles.sectionHead}>
-                  <h2 id={`titre-${key}`}>{name}</h2>
-                  {section.count > section.products.length && (
-                    <Link to={`/app/catalogue?categorie=${section.category?.id ?? 'none'}`}>
-                      Tout voir ({section.count})
-                    </Link>
-                  )}
-                </div>
-                <Rail label={name}>
-                  {section.products.map((product) => (
-                    <div key={product.id} className={styles.stripItem}>
-                      <ProductCard
-                        product={product}
-                        canOrder={access.can_order}
-                        blockedTo={subscriptionGate(access)}
-                      />
-                    </div>
-                  ))}
-                </Rail>
-              </section>
-            );
-          })}
-        </>
-      )}
-    </div>
-  );
-}
-
-function Rail({ label, children }: { label: string; children: ReactNode }) {
-  const strip = useRef<HTMLDivElement>(null);
-  // Flèches seulement si la rangée dépasse de l'écran.
-  const [overflows, setOverflows] = useState(false);
-
-  useEffect(() => {
-    const el = strip.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const check = () => setOverflows(el.scrollWidth > el.clientWidth + 4);
-    const observer = new ResizeObserver(check);
-    observer.observe(el);
-    check();
-    return () => observer.disconnect();
-  }, []);
-
-  const move = (direction: 1 | -1) =>
-    strip.current?.scrollBy({
-      left: direction * strip.current.clientWidth * 0.8,
-      behavior: 'smooth',
-    });
-  return (
-    <div className={styles.rail}>
-      <div ref={strip} className={styles.strip}>
-        {children}
-      </div>
-      {overflows && (
-        <div className={styles.railArrows}>
-          <button
-            type="button"
-            aria-label={`${label} : produits précédents`}
-            onClick={() => move(-1)}
-          >
-            ←
-          </button>
-          <button type="button" aria-label={`${label} : produits suivants`} onClick={() => move(1)}>
-            →
-          </button>
-        </div>
-      )}
     </div>
   );
 }

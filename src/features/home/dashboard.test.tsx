@@ -53,9 +53,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Accueil vendeur par catégories', () => {
+describe('Produits ADG rangés par catégorie, tableau de bord', () => {
   it('range les produits de son niveau par catégorie, « Autres » en dernier', async () => {
-    renderAt('/app');
+    renderAt('/app/catalogue');
     const audio = await screen.findByRole('region', { name: 'High-Tech & Audio' });
     expect(within(audio).getByText('Montre connectée')).toBeVisible();
     expect(within(audio).getByText('Vidéo')).toBeVisible();
@@ -74,7 +74,7 @@ describe('Accueil vendeur par catégories', () => {
   });
 
   it('chaque produit a son bouton « Commander »', async () => {
-    renderAt('/app');
+    renderAt('/app/catalogue');
     fireEvent.click(await screen.findByRole('button', { name: 'Commander : Montre connectée' }));
     expect(await screen.findByRole('heading', { name: 'Nouvelle commande' })).toBeVisible();
   });

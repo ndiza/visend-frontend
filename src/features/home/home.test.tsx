@@ -251,13 +251,14 @@ describe('Chargement de l’espace vendeur', () => {
     expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeVisible();
   });
 
-  it('propose de réessayer si le catalogue ne se charge pas', async () => {
-    let fail = true;
+  it('l’accueil ne montre plus les rayons de produits (ils sont dans Produits ADG)', async () => {
     mockApi({
       'GET /auth/me': { status: 200, body: ready() },
       ...sellerSpace(),
-      'GET /seller/catalog/sections': () =>
-        fail ? { status: 500, body: {} } : { status: 200, body: [] },
+      'GET /seller/catalog/sections': {
+        status: 200,
+        body: [{ category: { id: 'c1', name: 'High-Tech & Audio' }, count: 1, products: [] }],
+      },
     });
     render(
       <MemoryRouter initialEntries={['/app']}>
@@ -265,12 +266,8 @@ describe('Chargement de l’espace vendeur', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('Impossible de charger le catalogue.')).toBeVisible();
-    fail = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
-    expect(
-      await screen.findByText('Aucun produit pour votre niveau pour le moment.'),
-    ).toBeVisible();
+    await screen.findByRole('heading', { name: 'Actions rapides' });
+    expect(screen.queryByRole('region', { name: 'High-Tech & Audio' })).toBeNull();
   });
 
   it('propose de réessayer si l’espace ne se charge pas', async () => {
