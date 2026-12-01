@@ -73,11 +73,9 @@ describe('Accueil vendeur : recherche et « À faire »', () => {
     );
   }
 
-  it('la recherche ouvre le catalogue avec les résultats', async () => {
+  it('« Choisir des produits » ouvre le catalogue', async () => {
     renderHome();
-    const form = await screen.findByRole('search');
-    fireEvent.change(within(form).getByRole('searchbox'), { target: { value: 'montre' } });
-    fireEvent.click(within(form).getByRole('button', { name: 'Rechercher' }));
+    fireEvent.click(await screen.findByRole('link', { name: /Choisir des produits/ }));
     expect(await screen.findByRole('heading', { name: 'Catalogue' })).toBeVisible();
     expect(await screen.findByText('Montre connectée')).toBeVisible();
   });
@@ -90,7 +88,7 @@ describe('Accueil vendeur : recherche et « À faire »', () => {
 
   it('pas de « À faire » quand rien n’attend le vendeur', async () => {
     renderHome();
-    await screen.findByRole('search');
+    await screen.findByRole('heading', { name: 'Actions rapides' });
     expect(screen.queryByRole('region', { name: 'À faire' })).toBeNull();
   });
 });
