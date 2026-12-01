@@ -45,6 +45,13 @@ export interface SellerIndicators {
   last_30_days_delivered: number;
   last_30_days_success_percent: number | null;
   subscription_days_left: number | null;
+  /** Commandes du mois hors annulées : ventes et commission estimée (calculées par le serveur). */
+  sales_this_month_xof: number;
+  commission_this_month_xof: number;
+  /** Évolution par rapport au mois précédent, en % ; null sans base de comparaison. */
+  orders_trend_percent: number | null;
+  sales_trend_percent: number | null;
+  commission_trend_percent: number | null;
 }
 
 export const fetchSellerIndicators = () => apiFetch<SellerIndicators>('/seller/indicators');

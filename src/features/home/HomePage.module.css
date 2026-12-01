@@ -633,3 +633,9 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.catalogTitle {
+  margin: var(--space-4) 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}

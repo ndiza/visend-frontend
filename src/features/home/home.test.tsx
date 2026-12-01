@@ -33,11 +33,12 @@ describe('SC-11 Accueil vendeur', () => {
     expect(await screen.findByRole('heading', { name: 'Bonjour Awa' })).toBeVisible();
     expect(screen.getByText('Niveau 2')).toBeVisible();
     expect(screen.getByText('Actif')).toBeVisible();
-    expect(await screen.findByText(/Échéance : 12 décembre 2026/)).toBeVisible();
-    // Résumé cliquable vers « Mon activité » (la bannière peut aussi citer ce montant).
-    expect(
-      await screen.findByRole('link', { name: /Niveau 2.*À recevoir\s*12\s?000\sF/ }),
-    ).toHaveAttribute('href', '/app/commissions');
+    expect(await screen.findByText(/Valide jusqu’au 12 décembre 2026/)).toBeVisible();
+    // Argent à recevoir, cliquable vers « Mon activité ».
+    expect(await screen.findByRole('link', { name: /À recevoir\s*12\s?000\sF/ })).toHaveAttribute(
+      'href',
+      '/app/commissions',
+    );
     expect(text()).not.toMatch(/\b(DEC|PD|SC|ADR)-\d+/);
   });
 

@@ -11,6 +11,9 @@ import { ApiError } from '../shared/api/client';
 import { Button, LogoLink } from '../shared/ui';
 import { NotificationBell } from '../features/seller/NotificationBell';
 import { subscriptionGate } from '../features/seller/ordering';
+import { Icon } from '../features/public/icons';
+import type { IconName } from '../features/public/icons';
+import { whatsappUrl } from '../shared/lib/support';
 import { TrialBanner } from '../features/seller/TrialBanner';
 import styles from './SellerLayout.module.css';
 
@@ -21,6 +24,17 @@ const TABS = [
   { to: '/app/commissions', label: 'Activité', icon: 'chart', end: false },
   { to: '/app/compte', label: 'Compte', icon: 'user', end: false },
 ] as const;
+
+/** Menu de gauche sur ordinateur, d'après la maquette du fondateur (pages existantes seulement). */
+const SIDE_MENU: { to: string; label: string; icon: IconName; end?: boolean }[] = [
+  { to: '/app', label: 'Tableau de bord', icon: 'store', end: true },
+  { to: '/app/catalogue', label: 'Produits ADG', icon: 'box' },
+  { to: '/app/commandes', label: 'Mes commandes', icon: 'cart' },
+  { to: '/app/commissions', label: 'Mes ventes et gains', icon: 'wallet' },
+  { to: '/app/abonnement', label: 'Mon abonnement', icon: 'crown' },
+  { to: '/app/formations', label: 'Ressources (Formation)', icon: 'cap' },
+  { to: '/app/compte', label: 'Paramètres', icon: 'settings' },
+];
 
 /** Où mène le bouton retour de la barre du haut, selon l'écran. Aucun retour sur l'Accueil. */
 function backFor(pathname: string): { to: string; label: string } | null {
@@ -81,6 +95,8 @@ export function SellerLayout() {
     }
   }
 
+  const support = whatsappUrl(undefined, 'Bonjour, j’ai besoin d’aide sur mon espace vendeur.');
+
   const tabs = TABS.map((tab) => (
     <NavLink
       key={tab.to}
@@ -96,7 +112,31 @@ export function SellerLayout() {
   return (
     <div className={styles.shell}>
       <aside className={styles.side}>
-        <LogoLink size={32} className={styles.sideBrand} />
+        <LogoLink size={32} tone="light" className={styles.sideBrand} />
+        <nav className={styles.sideNav} aria-label="Menu vendeur">
+          {SIDE_MENU.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end ?? false}
+              className={({ isActive }) =>
+                isActive ? `${styles.sideLink} ${styles.sideActive}` : styles.sideLink
+              }
+            >
+              <Icon name={item.icon} size={20} />
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        {support && (
+          <div className={styles.helpCard}>
+            <strong>Besoin d’aide ?</strong>
+            <span>Notre équipe vous accompagne.</span>
+            <a href={support} target="_blank" rel="noreferrer" className={styles.helpButton}>
+              <Icon name="chat" size={18} /> Contacter ADG
+            </a>
+          </div>
+        )}
       </aside>
       <header className={styles.top}>
         <div className={styles.topInner}>
@@ -116,6 +156,9 @@ export function SellerLayout() {
           ) : (
             <LogoLink size={30} className={styles.topLogo} />
           )}
+          <span className={styles.spacePill}>
+            <Icon name="store" size={18} /> Espace Vendeur
+          </span>
           <div className={styles.topActions}>
             {session &&
               (session.access.can_order || subscriptionGate(session.access)) &&
@@ -144,8 +187,25 @@ export function SellerLayout() {
               </svg>
             </Link>
             {session && <NotificationBell />}
-            <Link to="/app/compte" className={styles.avatar} aria-label="Mon compte">
-              {(session?.me.seller?.full_name ?? '?').trim().charAt(0).toUpperCase() || '?'}
+            <Link to="/app/aide" className={styles.site} aria-label="Aide" title="Aide">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-2.5-11.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7m0 3h.01"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+            <Link to="/app/compte" className={styles.profile} aria-label="Mon compte">
+              <span className={styles.avatar} aria-hidden="true">
+                {(session?.me.seller?.full_name ?? '?').trim().charAt(0).toUpperCase() || '?'}
+              </span>
+              <span className={styles.profileText} aria-hidden="true">
+                <strong>{session?.me.seller?.full_name ?? ''}</strong>
+                <small>Vendeur ADG</small>
+              </span>
             </Link>
           </div>
         </div>

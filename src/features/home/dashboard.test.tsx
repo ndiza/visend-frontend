@@ -79,16 +79,40 @@ describe('Accueil vendeur par catégories', () => {
     expect(await screen.findByRole('heading', { name: 'Nouvelle commande' })).toBeVisible();
   });
 
-  it('la bannière annonce les produits disponibles et se met en pause', async () => {
-    renderAt('/app');
-    const banner = await screen.findByRole('region', { name: 'À la une' });
-    expect(
-      await within(banner).findByText('15 produits disponibles à vendre aujourd’hui'),
-    ).toBeVisible();
-    fireEvent.click(within(banner).getByRole('button', { name: 'Pause' }));
-    expect(within(banner).getByRole('button', { name: 'Lecture' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+  it('tableau de bord : chiffres du mois, actions rapides, abonnement et catalogue', async () => {
+    renderAt('/app', {
+      'GET /seller/indicators': {
+        status: 200,
+        body: {
+          ...(sellerSpace()['GET /seller/indicators'].body as object),
+          orders_this_month: 12,
+          sales_this_month_xof: 240_000,
+          commission_this_month_xof: 92_000,
+          orders_trend_percent: 33,
+          sales_trend_percent: -5,
+        },
+      },
+    });
+
+    const kpis = await screen.findByRole('list', { name: 'Chiffres du mois' });
+    const t = () => (kpis.textContent ?? '').replace(/\s+/g, ' ');
+    await within(kpis).findByText('12');
+    expect(t()).toMatch(/Chiffre d’affaires ?240\s000\sF\sCFA/);
+    expect(t()).toMatch(/Bénéfice estimé ?92\s000\sF\sCFA/);
+    expect(t()).toMatch(/↑ \+33 % sur un mois/);
+    expect(t()).toMatch(/↓ -5 % sur un mois/);
+    expect(t()).toMatch(/Produits disponibles ?15/);
+    expect(screen.getByRole('link', { name: /Créer une commande/ })).toHaveAttribute(
+      'href',
+      '/app/commandes/nouvelle',
+    );
+    expect(screen.getByRole('link', { name: /Se former/ })).toHaveAttribute(
+      'href',
+      '/app/formations',
+    );
+    expect(screen.getByRole('link', { name: /Voir mon abonnement/ })).toHaveAttribute(
+      'href',
+      '/app/abonnement',
     );
   });
 

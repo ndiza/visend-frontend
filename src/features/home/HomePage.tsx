@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 
-import { formatDate, formatDay } from '../../shared/lib/date';
-import { formatXof } from '../../shared/lib/money';
+import { formatDay } from '../../shared/lib/date';
 import { whatsappUrl } from '../../shared/lib/support';
 import { Button, Card, Notice } from '../../shared/ui';
 import { fetchCatalogSections, sectionName } from '../catalog/api';
 import type { CatalogSection } from '../catalog/api';
 import { ProductCard } from '../catalog/ProductCard';
 import { fetchCommissionSummary, fetchOrderCounts } from '../seller/api';
-import type { Access, CommissionSummary } from '../seller/api';
+import type { CommissionSummary } from '../seller/api';
 import { renewUrl } from '../seller/contact';
 import { onboardingSteps } from './onboardingSteps';
 import { Onboarding } from './Onboarding';
@@ -18,17 +17,8 @@ import { resendEmailConfirmation } from '../auth/api';
 import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import { notify } from '../../shared/ui/notify';
-import { HomeBanner } from './HomeBanner';
-import type { Slide } from './HomeBanner';
+import { Dashboard } from './Dashboard';
 import styles from './HomePage.module.css';
-
-const STATE_LABEL: Record<Access['subscription_state'], string> = {
-  active: 'Actif',
-  trial: 'Essai gratuit',
-  grace: 'Période de grâce',
-  expired: 'Expiré',
-  none: 'Aucun abonnement',
-};
 
 /**
  * SC-11 : Accueil vendeur (DEC-114). En haut : bonjour, niveau, échéance et argent à recevoir
@@ -37,8 +27,6 @@ const STATE_LABEL: Record<Access['subscription_state'], string> = {
  */
 export function HomePage() {
   const { me, access } = useSeller();
-  const navigate = useNavigate();
-  const [query, setQuery] = useState('');
   const [money, setMoney] = useState<CommissionSummary | null>(null);
   const [awaiting, setAwaiting] = useState(0);
   const [orderTotal, setOrderTotal] = useState<number | null>(null);
@@ -70,58 +58,16 @@ export function HomePage() {
 
   const firstName = (me.seller?.full_name ?? '').split(' ')[0] ?? '';
 
-  function search(event: FormEvent) {
-    event.preventDefault();
-    const text = query.trim();
-    void navigate(text ? `/app/catalogue?recherche=${encodeURIComponent(text)}` : '/app/catalogue');
-  }
   const productCount = sections?.reduce((sum, s) => sum + s.count, 0) ?? null;
-  const slides = buildSlides({ access, money, catalogCount: productCount });
 
   return (
     <div className={styles.page}>
-      <div className={styles.intro}>
-        <h1 className={styles.hello}>Bonjour {firstName}</h1>
-        <Link to="/app/commissions" className={styles.summary}>
-          <span className={`${styles.pill} ${styles[access.subscription_state]}`}>
-            {STATE_LABEL[access.subscription_state]}
-          </span>
-          {access.level !== null && <strong>Niveau {access.level}</strong>}
-          {access.ends_at && (
-            <span>
-              {access.subscription_state === 'expired' ? 'Terminé le ' : 'Échéance : '}
-              {formatDate(access.ends_at)}
-            </span>
-          )}
-          {money && (
-            <span>
-              À recevoir <strong>{formatXof(money.due_xof)}</strong>
-            </span>
-          )}
-        </Link>
-      </div>
-
-      <form className={styles.searchBar} role="search" onSubmit={search}>
-        <label>
-          <span className={styles.visuallyHidden}>Rechercher un produit</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" />
-            <path
-              d="m20 20-3.5-3.5"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-          <input
-            type="search"
-            placeholder="Nom du produit"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <button type="submit">Rechercher</button>
-      </form>
+      <Dashboard
+        firstName={firstName}
+        access={access}
+        productCount={productCount}
+        dueXof={money?.due_xof ?? null}
+      />
 
       <Onboarding orderTotal={orderTotal} />
 
@@ -133,7 +79,7 @@ export function HomePage() {
         }
       />
 
-      <HomeBanner slides={slides} />
+      <h2 className={styles.catalogTitle}>Les produits de votre niveau</h2>
 
       {failed ? (
         <Card>
@@ -201,74 +147,6 @@ export function HomePage() {
   );
 }
 
-/**
- * Diapositives de la bannière, construites avec les données du vendeur uniquement : aucune
- * promesse ni chiffre inventé.
- */
-function buildSlides({
-  access,
-  money,
-  catalogCount,
-}: {
-  access: Access;
-  money: CommissionSummary | null;
-  catalogCount: number | null;
-}): Slide[] {
-  const slides: Slide[] = [];
-  if (catalogCount && access.level !== null) {
-    slides.push({
-      id: 'catalogue',
-      eyebrow: `Niveau ${access.level}`,
-      title: `${catalogCount} produit${catalogCount > 1 ? 's' : ''} disponible${catalogCount > 1 ? 's' : ''} à vendre aujourd’hui`,
-      tone: 'green',
-      action: (
-        <Link to="/app/catalogue" className={styles.slideLink}>
-          Voir le catalogue
-        </Link>
-      ),
-    });
-  }
-  if (money && money.due_xof > 0) {
-    slides.push({
-      id: 'argent',
-      eyebrow: 'Vos commissions',
-      title: `${formatXof(money.due_xof)} à recevoir`,
-      tone: 'warm',
-      action: (
-        <Link to="/app/commissions" className={styles.slideLink}>
-          Voir le détail
-        </Link>
-      ),
-    });
-  }
-  if (access.can_upgrade) {
-    slides.push({
-      id: 'niveau',
-      eyebrow: 'Plus de produits',
-      title: 'Passez au niveau supérieur pour vendre des produits mieux payés',
-      tone: 'blue',
-      action: (
-        <Link to="/app/abonnement" className={styles.slideLink}>
-          Voir les niveaux
-        </Link>
-      ),
-    });
-  }
-  slides.push({
-    id: 'astuce',
-    eyebrow: 'Astuce',
-    title: 'Publiez les vidéos des produits sur votre statut WhatsApp et vos réseaux',
-    tone: 'green',
-    action: (
-      <Link to="/app/catalogue" className={styles.slideLink}>
-        Télécharger les vidéos
-      </Link>
-    ),
-  });
-  return slides;
-}
-
-/** Rangée de produits : glissée au doigt ; flèches ← → sur ordinateur (DEC-115). */
 function Rail({ label, children }: { label: string; children: ReactNode }) {
   const strip = useRef<HTMLDivElement>(null);
   // Flèches seulement si la rangée dépasse de l'écran.
