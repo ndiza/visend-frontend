@@ -33,12 +33,15 @@ export function Dashboard({
   access,
   productCount,
   dueXof,
+  profile,
 }: {
   firstName: string;
   access: Access;
   productCount: number | null;
   /** Commissions à recevoir (DEC-82), venues du serveur. */
   dueXof: number | null;
+  /** « Complétez vos informations » : étapes déjà connues du serveur. */
+  profile: { label: string; done: boolean }[];
 }) {
   const [kpi, setKpi] = useState<SellerIndicators | null>(null);
   const [recent, setRecent] = useState<SellerOrder[] | null>(null);
@@ -60,14 +63,15 @@ export function Dashboard({
         <section className={styles.hero} aria-labelledby="hello">
           <div>
             <h1 id="hello" className={styles.hello}>
-              Bonjour {firstName}{' '}
+              Bonjour <span className={styles.name}>{firstName}</span> !{' '}
               <span className={styles.wave} aria-hidden="true">
                 👋
               </span>
             </h1>
             <p className={styles.heroLead}>Bienvenue dans votre espace vendeur ADG.</p>
             <p className={styles.heroText}>
-              Vos produits, vos commandes et vos gains, au même endroit.
+              Gérez vos produits, vos commandes, vos livraisons et développez votre business en
+              toute simplicité.
             </p>
             {dueXof !== null && (
               <Link to="/app/commissions" className={styles.due}>
@@ -155,27 +159,59 @@ export function Dashboard({
           ) : recent.length === 0 ? (
             <p className={styles.muted}>Aucune commande pour le moment.</p>
           ) : (
-            <ul className={styles.orders}>
-              {recent.map((order) => (
-                <li key={order.id}>
-                  <Link to={`/app/commandes/${order.id}`} className={styles.order}>
-                    <span className={styles.orderTop}>
-                      <strong>{order.code}</strong>
-                      <StatusBadge status={order.status} label={order.status_label} />
-                    </span>
-                    <span className={styles.orderMeta}>
-                      {order.customer.name} · {order.items.map((i) => i.product_name).join(', ')}
-                    </span>
-                    <span className={styles.orderMeta}>
-                      <strong>{formatXof(order.totals.to_announce_xof)}</strong> ·{' '}
-                      {formatDay(order.created_at)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">N° commande</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Produit(s)</th>
+                    <th scope="col">Montant</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recent.map((order) => (
+                    <tr key={order.id}>
+                      <td>
+                        <Link to={`/app/commandes/${order.id}`}>{order.code}</Link>
+                      </td>
+                      <td>{order.customer.name}</td>
+                      <td>{order.items.map((i) => i.product_name).join(', ')}</td>
+                      <td>{formatXof(order.totals.to_announce_xof)}</td>
+                      <td>
+                        <StatusBadge status={order.status} label={order.status_label} />
+                      </td>
+                      <td>{formatDay(order.created_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <ul className={styles.orders}>
+                {recent.map((order) => (
+                  <li key={order.id}>
+                    <Link to={`/app/commandes/${order.id}`} className={styles.order}>
+                      <span className={styles.orderTop}>
+                        <strong>{order.code}</strong>
+                        <StatusBadge status={order.status} label={order.status_label} />
+                      </span>
+                      <span className={styles.orderMeta}>
+                        {order.customer.name} · {order.items.map((i) => i.product_name).join(', ')}
+                      </span>
+                      <span className={styles.orderMeta}>
+                        <strong>{formatXof(order.totals.to_announce_xof)}</strong> ·{' '}
+                        {formatDay(order.created_at)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </section>
+
+        <ProfileStrip steps={profile} />
       </div>
 
       <aside className={styles.side} aria-label="Mon abonnement et le catalogue">
@@ -269,5 +305,28 @@ function Action({
         </span>
       </Link>
     </li>
+  );
+}
+
+function ProfileStrip({ steps }: { steps: { label: string; done: boolean }[] }) {
+  return (
+    <section className={styles.strip} aria-labelledby="profile-strip">
+      <IconSticker name="settings" size="sm" motion="none" tone="green" />
+      <h2 id="profile-strip" className={styles.stripTitle}>
+        Complétez vos informations dans{' '}
+        <Link to="/app/compte" className={styles.stripLink}>
+          Paramètres
+        </Link>
+      </h2>
+      <ul className={styles.stripList}>
+        {steps.map((step) => (
+          <li key={step.label} className={step.done ? styles.stepDone : styles.stepTodo}>
+            <Icon name={step.done ? 'check' : 'clock'} size={16} />
+            {step.label}
+            <span className={styles.visuallyHidden}>{step.done ? ' : fait' : ' : à faire'}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

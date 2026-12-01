@@ -4,7 +4,7 @@ import type { MouseEvent } from 'react';
 
 import { fetchMe, nextPathFor } from '../features/auth/api';
 import type { Me } from '../features/auth/api';
-import { fetchAccess } from '../features/seller/api';
+import { fetchAccess, fetchOrderCounts } from '../features/seller/api';
 import type { Access } from '../features/seller/api';
 import { SellerContext } from '../features/seller/SellerContext';
 import { ApiError } from '../shared/api/client';
@@ -24,6 +24,8 @@ const TABS = [
   { to: '/app/commissions', label: 'Activité', icon: 'chart', end: false },
   { to: '/app/compte', label: 'Compte', icon: 'user', end: false },
 ] as const;
+
+const IN_PROGRESS = ['new', 'confirmed', 'preparing', 'shipping', 'awaiting_seller'];
 
 /** Menu de gauche sur ordinateur, d'après la maquette du fondateur (pages existantes seulement). */
 const SIDE_MENU: { to: string; label: string; icon: IconName; end?: boolean }[] = [
@@ -59,6 +61,7 @@ export function SellerLayout() {
   const back = backFor(pathname);
   const [session, setSession] = useState<{ me: Me; access: Access } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [inProgress, setInProgress] = useState(0);
 
   const load = useCallback(() => {
     fetchMe()
@@ -69,6 +72,16 @@ export function SellerLayout() {
           return;
         }
         setSession({ me, access: await fetchAccess() });
+        // Pastille « Mes commandes » : commandes encore en cours (confort, sans effet sur l'API).
+        fetchOrderCounts()
+          .then((counts) =>
+            setInProgress(
+              counts
+                .filter((c) => IN_PROGRESS.includes(c.status))
+                .reduce((sum, c) => sum + c.count, 0),
+            ),
+          )
+          .catch(() => setInProgress(0));
       })
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 403) {
@@ -125,6 +138,11 @@ export function SellerLayout() {
             >
               <Icon name={item.icon} size={20} />
               <span>{item.label}</span>
+              {item.to === '/app/commandes' && inProgress > 0 && (
+                <span className={styles.count} aria-label={`${inProgress} en cours`}>
+                  {inProgress}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -140,25 +158,27 @@ export function SellerLayout() {
       </aside>
       <header className={styles.top}>
         <div className={styles.topInner}>
-          {back ? (
-            <Link to={back.to} onClick={goBack} className={styles.back} aria-label={back.label}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M19 12H6m5-6-6 6 6 6"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>Retour</span>
-            </Link>
-          ) : (
-            <LogoLink size={30} className={styles.topLogo} />
-          )}
-          <span className={styles.spacePill}>
-            <Icon name="store" size={18} /> Espace Vendeur
-          </span>
+          <div className={styles.topLeft}>
+            {back ? (
+              <Link to={back.to} onClick={goBack} className={styles.back} aria-label={back.label}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M19 12H6m5-6-6 6 6 6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span>Retour</span>
+              </Link>
+            ) : (
+              <LogoLink size={30} className={styles.topLogo} />
+            )}
+            <span className={styles.spacePill}>
+              <Icon name="store" size={18} /> Espace Vendeur
+            </span>
+          </div>
           <div className={styles.topActions}>
             {session &&
               (session.access.can_order || subscriptionGate(session.access)) &&

@@ -67,6 +67,12 @@ export function HomePage() {
         access={access}
         productCount={productCount}
         dueXof={money?.due_xof ?? null}
+        profile={[
+          { label: 'Profil', done: me.seller?.email_verified !== false },
+          { label: 'Paiements', done: me.seller?.payout_set !== false },
+          { label: 'Abonnement', done: access.subscription_state === 'active' },
+          { label: 'Sécurité', done: true },
+        ]}
       />
 
       <Onboarding orderTotal={orderTotal} />

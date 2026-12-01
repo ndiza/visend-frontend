@@ -30,7 +30,7 @@ describe('SC-11 Accueil vendeur', () => {
   it('montre le niveau, l’échéance et l’argent à recevoir, sans code interne', async () => {
     renderHome();
 
-    expect(await screen.findByRole('heading', { name: 'Bonjour Awa' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Bonjour Awa !' })).toBeVisible();
     expect(screen.getByText('Niveau 2')).toBeVisible();
     expect(screen.getByText('Actif')).toBeVisible();
     expect(await screen.findByText(/Valide jusqu’au 12 décembre 2026/)).toBeVisible();
@@ -227,7 +227,7 @@ describe('Bannières d’abonnement', () => {
       { orders: [{ status: 'delivered', label: 'Livrées', count: 1 }] },
       ready({ email_verified: true, payout_set: true }),
     );
-    await screen.findByRole('heading', { name: 'Bonjour Awa' });
+    await screen.findByRole('heading', { name: 'Bonjour Awa !' });
     await screen.findByText('Niveau 2');
     expect(screen.queryByRole('heading', { name: 'Bien démarrer' })).toBeNull();
   });
@@ -287,7 +287,7 @@ describe('Chargement de l’espace vendeur', () => {
 describe('Logo', () => {
   it('ramène à l’accueil principal depuis l’espace vendeur', async () => {
     renderHome();
-    await screen.findByRole('heading', { name: 'Bonjour Awa' });
+    await screen.findByRole('heading', { name: 'Bonjour Awa !' });
     const logos = screen.getAllByRole('link', { name: 'Access Digital Groupe, accueil' });
     expect(logos.length).toBeGreaterThan(0);
     for (const logo of logos) expect(logo).toHaveAttribute('href', '/');
