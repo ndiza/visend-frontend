@@ -24,17 +24,6 @@ export function CategoryRails({
     <>
       {
         <>
-          <nav className={styles.rayons} aria-label="Catégories">
-            {sections.map((section) => (
-              <a
-                key={section.category?.id ?? 'autres'}
-                href={`#rayon-${section.category?.id ?? 'autres'}`}
-              >
-                {sectionName(section.category)}
-                <span>{section.count}</span>
-              </a>
-            ))}
-          </nav>
           {sections.map((section) => {
             const key = section.category?.id ?? 'autres';
             const name = sectionName(section.category);

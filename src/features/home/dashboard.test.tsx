@@ -65,12 +65,6 @@ describe('Produits ADG rangés par catégorie, tableau de bord', () => {
     );
     const others = screen.getByRole('region', { name: 'Autres' });
     expect(within(others).getByText('Lampe LED')).toBeVisible();
-    // Raccourcis vers chaque rayon.
-    const nav = screen.getByRole('navigation', { name: 'Catégories' });
-    expect(within(nav).getByRole('link', { name: /High-Tech & Audio/ })).toHaveAttribute(
-      'href',
-      '#rayon-c1',
-    );
   });
 
   it('chaque produit a son bouton « Commander »', async () => {
