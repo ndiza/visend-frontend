@@ -6,6 +6,7 @@ import { ApiError } from '../shared/api/client';
 import { Button, LogoLink } from '../shared/ui';
 import styles from './AdminLayout.module.css';
 import { MANAGE } from './adminNav';
+import { fetchAdminUnread } from '../features/messages/api';
 
 const NAV = [
   {
@@ -59,6 +60,20 @@ export function AdminLayout() {
   const showBack = WITH_HOME_BACK.has(pathname.replace(/\/+$/, ''));
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [unread, setUnread] = useState(0);
+
+  // Pastille « Messages » : messages des vendeurs pas encore lus (rafraîchie toutes les 30 s).
+  useEffect(() => {
+    if (!ready) return;
+    const check = () => {
+      fetchAdminUnread()
+        .then((r) => setUnread(r.unread))
+        .catch(() => undefined);
+    };
+    check();
+    const timer = setInterval(check, 30_000);
+    return () => clearInterval(timer);
+  }, [ready, pathname]);
 
   const load = useCallback(() => {
     fetchMe()
@@ -135,6 +150,11 @@ export function AdminLayout() {
                 />
               </svg>
               <span>{item.label}</span>
+              {item.to === '/admin/messages' && unread > 0 && (
+                <span className={styles.count} aria-label={`${unread} non lus`}>
+                  {unread}
+                </span>
+              )}
             </NavLink>
           ))}
           <Link to="/" className={styles.logout}>

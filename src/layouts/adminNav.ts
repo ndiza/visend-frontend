@@ -1,6 +1,16 @@
 /** Gestion : colonne de gauche sur ordinateur, section « Gestion » de l'accueil sur téléphone. */
 export const MANAGE = [
   {
+    to: '/admin/messages',
+    label: 'Messages',
+    d: 'M4 5h16v11H9l-5 4V5Z',
+  },
+  {
+    to: '/admin/stock-categories',
+    label: 'Stock par catégorie',
+    d: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  },
+  {
     to: '/admin/produits',
     label: 'Produits et stock',
     d: 'M4 7.5 12 4l8 3.5v9L12 20l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v9',

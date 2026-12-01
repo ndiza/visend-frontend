@@ -536,3 +536,21 @@ export const updateTrainingLink = (id: number, body: Partial<TrainingInput>) =>
   });
 export const deleteTrainingLink = (id: number) =>
   apiFetch<null>(`/admin/training-links/${id}`, { method: 'DELETE' });
+
+/** Vue « Stock par catégorie » : produits publiés, stock et niveau de chaque produit. */
+export interface CatalogOverviewRow {
+  category: { id: string; name: string } | null;
+  published_count: number;
+  total_count: number;
+  stock_total: number;
+  products: {
+    id: string;
+    name: string;
+    status: 'draft' | 'published' | 'archived';
+    stock_available: number;
+    low_stock: boolean;
+    visible_from_level: number | null;
+  }[];
+}
+
+export const fetchCatalogOverview = () => apiFetch<CatalogOverviewRow[]>('/admin/catalog/overview');

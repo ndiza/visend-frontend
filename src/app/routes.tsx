@@ -4,6 +4,9 @@ import { AdminCommissionsPage } from '../features/admin/AdminCommissionsPage';
 import { AdminHomePage } from '../features/admin/AdminHomePage';
 import { CitiesPage } from '../features/admin/CitiesPage';
 import { AdminTrainingPage } from '../features/admin/TrainingPage';
+import { CatalogOverviewPage } from '../features/admin/CatalogOverviewPage';
+import { AdminMessagesPage } from '../features/messages/AdminMessagesPage';
+import { SellerMessagesPage } from '../features/messages/SellerMessagesPage';
 import { JournalPage } from '../features/admin/JournalPage';
 import { DakarDeliveryPage } from '../features/admin/deliveries/DakarDeliveryPage';
 import { DeliveriesPage } from '../features/admin/deliveries/DeliveriesPage';
@@ -89,6 +92,7 @@ export function AppRoutes() {
           <Route path="abonnement/recu/:number" element={<ReceiptPage />} />
           <Route path="aide" element={<HelpPage />} />
           <Route path="formations" element={<TrainingPage />} />
+          <Route path="messages" element={<SellerMessagesPage />} />
           <Route path="litiges" element={<DisputesPage />} />
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
@@ -109,6 +113,9 @@ export function AppRoutes() {
           <Route path="abonnements" element={<SubscriptionsPage />} />
           <Route path="villes" element={<CitiesPage />} />
           <Route path="formations" element={<AdminTrainingPage />} />
+          <Route path="messages" element={<AdminMessagesPage />} />
+          <Route path="messages/:sellerId" element={<AdminMessagesPage />} />
+          <Route path="stock-categories" element={<CatalogOverviewPage />} />
           <Route path="journal" element={<JournalPage />} />
           <Route path="litiges" element={<AdminDisputesPage />} />
           <Route path="reglages" element={<SettingsPage />} />

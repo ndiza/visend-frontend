@@ -14,6 +14,7 @@ import { subscriptionGate } from '../features/seller/ordering';
 import { Icon } from '../features/public/icons';
 import type { IconName } from '../features/public/icons';
 import { whatsappUrl } from '../shared/lib/support';
+import { fetchMyUnread } from '../features/messages/api';
 import { TrialBanner } from '../features/seller/TrialBanner';
 import styles from './SellerLayout.module.css';
 
@@ -32,6 +33,7 @@ const SIDE_MENU: { to: string; label: string; icon: IconName; end?: boolean }[] 
   { to: '/app', label: 'Tableau de bord', icon: 'store', end: true },
   { to: '/app/catalogue', label: 'Produits ADG', icon: 'box' },
   { to: '/app/commandes', label: 'Mes commandes', icon: 'cart' },
+  { to: '/app/messages', label: 'Messages', icon: 'chat' },
   { to: '/app/commissions', label: 'Mes ventes et gains', icon: 'wallet' },
   { to: '/app/abonnement', label: 'Mon abonnement', icon: 'crown' },
   { to: '/app/formations', label: 'Ressources (Formation)', icon: 'cap' },
@@ -62,6 +64,20 @@ export function SellerLayout() {
   const [session, setSession] = useState<{ me: Me; access: Access } | null>(null);
   const [failed, setFailed] = useState(false);
   const [inProgress, setInProgress] = useState(0);
+  const [unread, setUnread] = useState(0);
+
+  // Réponses de l'équipe ADG pas encore lues (rafraîchi toutes les 30 s et à chaque page).
+  useEffect(() => {
+    if (!session) return;
+    const check = () => {
+      fetchMyUnread()
+        .then((r) => setUnread(r.unread))
+        .catch(() => undefined);
+    };
+    check();
+    const timer = setInterval(check, 30_000);
+    return () => clearInterval(timer);
+  }, [session, pathname]);
 
   const load = useCallback(() => {
     fetchMe()
@@ -138,6 +154,11 @@ export function SellerLayout() {
             >
               <Icon name={item.icon} size={20} />
               <span>{item.label}</span>
+              {item.to === '/app/messages' && unread > 0 && (
+                <span className={styles.count} aria-label={`${unread} non lus`}>
+                  {unread}
+                </span>
+              )}
               {item.to === '/app/commandes' && inProgress > 0 && (
                 <span className={styles.count} aria-label={`${inProgress} en cours`}>
                   {inProgress}
@@ -207,6 +228,17 @@ export function SellerLayout() {
               </svg>
             </Link>
             {session && <NotificationBell />}
+            {session && (
+              <Link
+                to="/app/messages"
+                className={`${styles.site} ${styles.chatLink}`}
+                aria-label={unread > 0 ? `Messages, ${unread} non lus` : 'Messages'}
+                title="Messages"
+              >
+                <Icon name="chat" size={20} />
+                {unread > 0 && <span className={styles.dot}>{unread}</span>}
+              </Link>
+            )}
             <Link to="/app/aide" className={styles.site} aria-label="Aide" title="Aide">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
