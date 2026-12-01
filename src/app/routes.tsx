@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AdminCommissionsPage } from '../features/admin/AdminCommissionsPage';
 import { AdminHomePage } from '../features/admin/AdminHomePage';
 import { CitiesPage } from '../features/admin/CitiesPage';
+import { AdminTrainingPage } from '../features/admin/TrainingPage';
 import { JournalPage } from '../features/admin/JournalPage';
 import { DakarDeliveryPage } from '../features/admin/deliveries/DakarDeliveryPage';
 import { DeliveriesPage } from '../features/admin/deliveries/DeliveriesPage';
@@ -42,6 +43,7 @@ import { OrdersPage } from '../features/orders/OrdersPage';
 import { AccountPage } from '../features/seller/AccountPage';
 import { SubscriptionPage } from '../features/seller/SubscriptionPage';
 import { HelpPage } from '../features/seller/HelpPage';
+import { TrainingPage } from '../features/seller/TrainingPage';
 import { ReceiptPage } from '../features/seller/ReceiptPage';
 import { DisputesPage } from '../features/orders/DisputesPage';
 import { AdminDisputesPage } from '../features/admin/disputes/DisputesPage';
@@ -86,6 +88,7 @@ export function AppRoutes() {
           <Route path="abonnement" element={<SubscriptionPage />} />
           <Route path="abonnement/recu/:number" element={<ReceiptPage />} />
           <Route path="aide" element={<HelpPage />} />
+          <Route path="formations" element={<TrainingPage />} />
           <Route path="litiges" element={<DisputesPage />} />
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
@@ -105,6 +108,7 @@ export function AppRoutes() {
           <Route path="produits/:productId" element={<ProductEditPage />} />
           <Route path="abonnements" element={<SubscriptionsPage />} />
           <Route path="villes" element={<CitiesPage />} />
+          <Route path="formations" element={<AdminTrainingPage />} />
           <Route path="journal" element={<JournalPage />} />
           <Route path="litiges" element={<AdminDisputesPage />} />
           <Route path="reglages" element={<SettingsPage />} />

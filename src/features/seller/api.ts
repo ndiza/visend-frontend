@@ -114,3 +114,13 @@ export const startCheckout = (level: number) =>
     method: 'POST',
     body: JSON.stringify({ level }),
   });
+
+/** DEC-141 : lien de formation de son niveau ou d'un niveau inférieur (abonnement en cours). */
+export interface TrainingLink {
+  id: number;
+  level: number;
+  title: string;
+  url: string;
+}
+
+export const fetchTrainingLinks = () => apiFetch<TrainingLink[]>('/seller/training-links');

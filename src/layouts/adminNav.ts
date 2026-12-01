@@ -21,6 +21,11 @@ export const MANAGE = [
     d: 'M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   },
   {
+    to: '/admin/formations',
+    label: 'Formations',
+    d: 'M2 9.5 12 5l10 4.5L12 14 2 9.5Zm4 2v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9.5v5',
+  },
+  {
     to: '/admin/journal',
     label: 'Journal',
     d: 'M6 4h10l3 3v13H6zM9 10h7M9 14h7M9 18h4',

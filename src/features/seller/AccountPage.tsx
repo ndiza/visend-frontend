@@ -109,6 +109,9 @@ export function AccountPage() {
         <Link to="/app/abonnement" className={styles.link}>
           Voir tous les abonnements
         </Link>
+        <Link to="/app/formations" className={styles.link}>
+          Mes formations
+        </Link>
       </Card>
 
       <Card>

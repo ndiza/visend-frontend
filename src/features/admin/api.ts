@@ -511,3 +511,28 @@ export const closeDispute = (id: string, status: 'resolved' | 'rejected', respon
     method: 'POST',
     body: JSON.stringify({ status, response }),
   });
+
+/** DEC-141 : lien de formation ou de ressource rattaché à un niveau. */
+export interface AdminTrainingLink {
+  id: number;
+  level: number;
+  title: string;
+  url: string;
+  position: number;
+  is_active: boolean;
+  updated_at: string;
+}
+
+type TrainingInput = Pick<AdminTrainingLink, 'level' | 'title' | 'url'> &
+  Partial<Pick<AdminTrainingLink, 'is_active' | 'position'>>;
+
+export const fetchTrainingLinksAdmin = () => apiFetch<AdminTrainingLink[]>('/admin/training-links');
+export const createTrainingLink = (body: TrainingInput) =>
+  post<AdminTrainingLink>('/admin/training-links', body);
+export const updateTrainingLink = (id: number, body: Partial<TrainingInput>) =>
+  apiFetch<AdminTrainingLink>(`/admin/training-links/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+export const deleteTrainingLink = (id: number) =>
+  apiFetch<null>(`/admin/training-links/${id}`, { method: 'DELETE' });
