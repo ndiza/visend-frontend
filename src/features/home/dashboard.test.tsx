@@ -99,8 +99,8 @@ describe('Accueil vendeur par catégories', () => {
     await within(kpis).findByText('12');
     expect(t()).toMatch(/Chiffre d’affaires ?240\s000\sF\sCFA/);
     expect(t()).toMatch(/Bénéfice estimé ?92\s000\sF\sCFA/);
-    expect(t()).toMatch(/↑ \+33 % sur un mois/);
-    expect(t()).toMatch(/↓ -5 % sur un mois/);
+    expect(t()).toMatch(/↑ \+33 % par rapport au mois dernier/);
+    expect(t()).toMatch(/↓ -5 % par rapport au mois dernier/);
     expect(t()).toMatch(/Produits disponibles ?15/);
     expect(screen.getByRole('link', { name: /Créer une commande/ })).toHaveAttribute(
       'href',

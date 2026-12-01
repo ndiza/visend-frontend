@@ -272,9 +272,12 @@ function Kpi({
       <span className={styles.kpiLabel}>{label}</span>
       <strong className={styles.kpiValue}>{value}</strong>
       {trend !== null && trend !== undefined && (
-        <span className={`${styles.trend} ${trend < 0 ? styles.down : ''}`}>
-          {trend >= 0 ? '↑' : '↓'} {trend >= 0 ? '+' : ''}
-          {trend} % sur un mois
+        <span
+          className={`${styles.trend} ${trend < 0 ? styles.down : ''}`}
+          title="Par rapport au mois dernier"
+        >
+          {trend >= 0 ? `↑ +${trend} %` : `↓ ${trend} %`}
+          <span className={styles.visuallyHidden}> par rapport au mois dernier</span>
         </span>
       )}
     </li>
