@@ -120,6 +120,9 @@ export function AccountPage() {
         <Link to="/app/aide" className={styles.link}>
           Ouvrir l’aide
         </Link>
+        <Link to="/app/messages" className={styles.link}>
+          Écrire à l’équipe ADG
+        </Link>
         <Link to="/app/litiges" className={styles.link}>
           Mes litiges
         </Link>
