@@ -119,7 +119,7 @@ export function FactsBand({ levels }: { levels: number | null }) {
     { value: 0, unit: '', money: true, label: 'de frais par commande' },
     { value: 24, unit: ' h', label: 'délai moyen de traitement de vos commandes' },
     ...(levels ? [{ value: levels, unit: '', label: 'niveaux d’abonnement' }] : []),
-    { value: 3, unit: ' mois', label: 'durée minimale pour développer votre activité' },
+    { value: 5, unit: ' jours', label: 'de rappel avant l’échéance de votre abonnement' },
   ];
   return (
     <div ref={ref} className={`${styles.facts} ${visible ? styles.visible : ''}`}>

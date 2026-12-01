@@ -62,7 +62,14 @@ export function CatalogOverviewPage() {
                   {row.products.map((p) => (
                     <tr key={p.id}>
                       <td>
-                        <Link to={`/admin/produits/${p.id}`}>{p.name}</Link>
+                        <Link to={`/admin/produits/${p.id}`} className={own.product}>
+                          {p.image_url ? (
+                            <img src={p.image_url} alt="" className={own.thumb} loading="lazy" />
+                          ) : (
+                            <span className={own.thumb} aria-hidden="true" />
+                          )}
+                          {p.name}
+                        </Link>
                       </td>
                       <td>
                         <span className={p.low_stock ? own.low : own.ok}>

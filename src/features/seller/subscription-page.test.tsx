@@ -245,8 +245,8 @@ describe('Changement de niveau en cours de mois (DEC-130)', () => {
   });
 });
 
-describe('Durée minimale de 3 mois', () => {
-  it('affiche les seuils de commission et bloque la descente avant 3 mois', async () => {
+describe('Seuils de commission par niveau', () => {
+  it('affiche les seuils de commission de chaque niveau', async () => {
     vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
     mockApi({
       'GET /auth/me': {
@@ -279,10 +279,6 @@ describe('Durée minimale de 3 mois', () => {
     );
 
     await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
-    expect(
-      within(plan(1)).getByText(/Possible à partir du 12 février 2027 \(3 mois minimum\)/),
-    ).toBeVisible();
-    expect(within(plan(1)).queryByRole('link')).toBeNull();
     expect(
       within(plan(1)).getByText(/commission minimale de 5\s000\sF\sCFA par vente/),
     ).toBeVisible();

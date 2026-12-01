@@ -22,7 +22,9 @@ describe('Section Access Digital', () => {
     expect(
       screen.getByText('délai moyen de traitement de vos commandes').previousSibling,
     ).toHaveTextContent('24 h');
-    expect(screen.getByText(/durée minimale/).previousSibling).toHaveTextContent('3 mois');
+    expect(screen.getByText(/de rappel avant l’échéance/).previousSibling).toHaveTextContent(
+      '5 jours',
+    );
   });
 
   it('n’affiche pas de nombre de niveaux tant que l’API ne l’a pas donné', () => {

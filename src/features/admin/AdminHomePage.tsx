@@ -204,6 +204,14 @@ export function AdminHomePage() {
               compare={`${queues.commissions_due} vendeur${queues.commissions_due > 1 ? 's' : ''}`}
               to="/admin/commissions"
             />
+            <Kpi
+              tone="blue"
+              icon="box"
+              label="Produits au catalogue"
+              value={indicators ? String(indicators.products_total) : '…'}
+              compare={indicators ? `${indicators.products_published} publiés` : undefined}
+              to="/admin/stock-categories"
+            />
           </ul>
 
           {/* 2. Évolution et catégories */}

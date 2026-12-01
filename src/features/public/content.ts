@@ -1,7 +1,7 @@
 /**
  * Textes des pages publiques, repris des images fournies par le fondateur (DEC-143) :
  * phrases courtes, une idée par carte. Règles d'argent : seuils de commission par niveau
- * (DEC-136), avantages par niveau (DEC-140), durée minimale de 3 mois (DEC-138), tarifs de
+ * (DEC-136), avantages par niveau (DEC-140), rappel et coupure à 5 jours (DEC-145), tarifs de
  * livraison (DEC-134, DEC-135), versement en 24 h ouvrées (DEC-63), aucun frais par commande
  * (DEC-139). Les prix des abonnements viennent de l'API, jamais du code.
  */
@@ -308,7 +308,7 @@ export const FAQ = [
   },
   {
     q: 'Et si j’oublie de renouveler mon abonnement ?',
-    a: 'Nous vous prévenons 2 jours avant et le jour même. Sans paiement, les nouvelles commandes s’arrêtent à l’échéance ; celles en cours vont à leur terme.',
+    a: 'Nous vous prévenons 5 jours avant l’échéance. Vous avez ensuite 5 jours pour payer ; sans paiement, votre accès est coupé. Les commandes en cours vont à leur terme.',
   },
 ];
 
@@ -316,10 +316,6 @@ export const PRICING_FAQ = [
   {
     q: 'Y a-t-il des frais par commande ?',
     a: 'Non : 0 F. Vous payez seulement votre abonnement mensuel.',
-  },
-  {
-    q: 'Quelle est la durée minimale ?',
-    a: '3 mois. Vous payez chaque mois, et vous pouvez baisser de niveau ou arrêter après 3 mois. L’essai gratuit ne compte pas.',
   },
   {
     q: 'Comment se paie l’abonnement ?',

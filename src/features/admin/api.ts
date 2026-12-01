@@ -189,6 +189,9 @@ export interface AdminIndicators {
     since: string;
   }[];
   low_stock_threshold: number;
+  /** Produits du catalogue (hors archivés), dont publiés. */
+  products_total: number;
+  products_published: number;
   low_stock: { id: string; name: string; stock_available: number }[];
   month: {
     sales_xof: number;
@@ -550,6 +553,8 @@ export interface CatalogOverviewRow {
     stock_available: number;
     low_stock: boolean;
     visible_from_level: number | null;
+    /** Photo principale (route protégée admin), ou null. */
+    image_url: string | null;
   }[];
 }
 

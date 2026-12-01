@@ -220,9 +220,6 @@ export function ProductEditPage() {
             >
               Montrer sur la page publique (photo, nom, commission et niveau, environ 6 produits)
             </Checkbox>
-            <Checkbox checked={form.trial} onChange={(trial) => setForm((f) => ({ ...f, trial }))}>
-              Visible pendant l’essai gratuit (le vendeur en essai peut le voir et le vendre)
-            </Checkbox>
             <Button arrow onClick={() => void save()}>
               {isNew ? 'Créer le produit' : 'Enregistrer'}
             </Button>
