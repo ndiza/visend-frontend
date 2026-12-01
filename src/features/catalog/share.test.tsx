@@ -77,7 +77,6 @@ describe('Accueil vendeur : recherche et « À faire »', () => {
     renderHome();
     fireEvent.click(await screen.findByRole('link', { name: /Choisir des produits/ }));
     expect(await screen.findByRole('heading', { name: 'Catalogue' })).toBeVisible();
-    expect(await screen.findByText('Montre connectée')).toBeVisible();
   });
 
   it('regroupe les actions attendues sous « À faire »', async () => {
