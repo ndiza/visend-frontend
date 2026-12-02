@@ -559,3 +559,27 @@ export interface CatalogOverviewRow {
 }
 
 export const fetchCatalogOverview = () => apiFetch<CatalogOverviewRow[]>('/admin/catalog/overview');
+
+/** « Communiqués ADG » : message court écrit par l'admin, lu par tous les vendeurs. */
+export interface AdminAnnouncement {
+  id: number;
+  title: string;
+  body: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+type AnnouncementInput = Pick<AdminAnnouncement, 'title' | 'body'> &
+  Partial<Pick<AdminAnnouncement, 'is_active'>>;
+
+export const fetchAnnouncementsAdmin = () => apiFetch<AdminAnnouncement[]>('/admin/announcements');
+export const createAnnouncement = (body: AnnouncementInput) =>
+  post<AdminAnnouncement>('/admin/announcements', body);
+export const updateAnnouncement = (id: number, body: Partial<AnnouncementInput>) =>
+  apiFetch<AdminAnnouncement>(`/admin/announcements/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+export const deleteAnnouncement = (id: number) =>
+  apiFetch<null>(`/admin/announcements/${id}`, { method: 'DELETE' });

@@ -801,3 +801,16 @@ button.textLink {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 3px;
 }
+
+/* Communiqués ADG */
+.message {
+  min-height: 110px;
+  padding: var(--space-3);
+  resize: vertical;
+}
+
+.messageText {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

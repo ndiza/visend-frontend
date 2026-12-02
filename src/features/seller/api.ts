@@ -131,3 +131,13 @@ export interface TrainingLink {
 }
 
 export const fetchTrainingLinks = () => apiFetch<TrainingLink[]>('/seller/training-links');
+
+/** « Communiqués ADG » en ligne, du plus récent au plus ancien. */
+export interface Announcement {
+  id: number;
+  title: string;
+  body: string;
+  created_at: string;
+}
+
+export const fetchAnnouncements = () => apiFetch<Announcement[]>('/seller/announcements');

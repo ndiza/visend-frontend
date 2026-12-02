@@ -79,11 +79,13 @@ export function sellerSpace(
     orders?: unknown[];
     indicators?: Record<string, unknown>;
     notifications?: unknown[];
+    announcements?: unknown[];
   } = {},
 ) {
   return {
     'GET /seller/access': { status: 200, body: access(overrides.access) },
     'GET /seller/notifications': { status: 200, body: overrides.notifications ?? [] },
+    'GET /seller/announcements': { status: 200, body: overrides.announcements ?? [] },
     'GET /seller/commissions/summary': {
       status: 200,
       body: {

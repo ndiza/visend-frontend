@@ -6,6 +6,11 @@ export const MANAGE = [
     d: 'M4 5h16v11H9l-5 4V5Z',
   },
   {
+    to: '/admin/communiques',
+    label: 'Communiqués',
+    d: 'M3 10v4h3l6 4V6L6 10H3Zm13-2a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13',
+  },
+  {
     to: '/admin/stock-categories',
     label: 'Stock par catégorie',
     d: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',

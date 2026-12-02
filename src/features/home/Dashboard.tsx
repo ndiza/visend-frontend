@@ -10,10 +10,13 @@ import { IconSticker, ParcelSticker } from '../public/Stickers';
 import type { Motion } from '../public/Stickers';
 import type { IconName } from '../public/icons';
 import { Icon } from '../public/icons';
-import { fetchSellerIndicators } from '../seller/api';
-import type { Access, SellerIndicators } from '../seller/api';
+import { fetchAnnouncements, fetchSellerIndicators } from '../seller/api';
+import type { Access, Announcement, SellerIndicators } from '../seller/api';
 import { subscriptionGate } from '../seller/ordering';
 import styles from './Dashboard.module.css';
+
+/** Derniers communiqués montrés sur l'accueil. */
+const NEWS_SHOWN = 3;
 
 const STATE_LABEL: Record<Access['subscription_state'], string> = {
   active: 'Actif',
@@ -45,6 +48,7 @@ export function Dashboard({
 }) {
   const [kpi, setKpi] = useState<SellerIndicators | null>(null);
   const [recent, setRecent] = useState<SellerOrder[] | null>(null);
+  const [news, setNews] = useState<Announcement[]>([]);
 
   useEffect(() => {
     fetchSellerIndicators()
@@ -53,6 +57,9 @@ export function Dashboard({
     fetchOrders({})
       .then((page) => setRecent(page.results.slice(0, 3)))
       .catch(() => setRecent([]));
+    fetchAnnouncements()
+      .then((rows) => setNews(rows.slice(0, NEWS_SHOWN)))
+      .catch(() => setNews([]));
   }, []);
 
   const orderTo = subscriptionGate(access) ?? '/app/commandes/nouvelle';
@@ -215,6 +222,22 @@ export function Dashboard({
       </div>
 
       <aside className={styles.side} aria-label="Mon abonnement et le catalogue">
+        {news.length > 0 && (
+          <section className={`${styles.panel} ${styles.news}`} aria-labelledby="news">
+            <h2 id="news" className={styles.cardTitle}>
+              <IconSticker name="megaphone" size="sm" motion="none" tone="soft" /> Communiqués ADG
+            </h2>
+            <ul className={styles.newsList}>
+              {news.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.title}</strong>
+                  <span className={styles.newsDate}>{formatDay(item.created_at)}</span>
+                  <p>{item.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section className={styles.panel} aria-labelledby="my-plan">
           <div className={styles.panelHead}>
             <h2 id="my-plan" className={styles.cardTitle}>
