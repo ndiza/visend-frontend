@@ -279,10 +279,9 @@ describe('Seuils de commission par niveau', () => {
     );
 
     await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
-    expect(
-      within(plan(1)).getByText(/commission minimale de 5\s000\sF\sCFA par vente/),
-    ).toBeVisible();
-    expect(within(plan(4)).getByText(/Tout le catalogue/)).toBeVisible();
+    expect(within(plan(1)).getByText(/commission minimale de/)).toBeVisible();
+    expect(within(plan(1)).getByText(/5\s000\sF\sCFA/)).toBeVisible();
+    expect(within(plan(4)).getByText(/Partenariat et investissement/)).toBeVisible();
   });
 });
 

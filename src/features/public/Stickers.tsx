@@ -115,15 +115,18 @@ export function Reveal({
   children,
   className = '',
   as: Tag = 'div',
+  label,
 }: {
   children: ReactNode;
   className?: string | undefined;
   as?: 'div' | 'section' | 'ul' | 'ol';
+  label?: string | undefined;
 }) {
   const [ref, visible] = useInView<HTMLElement>(0.15);
   return (
     <Tag
       ref={ref as never}
+      aria-label={label}
       className={`${styles.reveal} ${visible ? styles.revealed : ''} ${className}`}
     >
       {children}

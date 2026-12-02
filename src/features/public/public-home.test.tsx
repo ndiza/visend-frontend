@@ -47,8 +47,9 @@ describe('Page publique', () => {
       screen.getByRole('heading', { level: 1, name: 'Vous vendez. Nous gérons votre logistique.' }),
     ).toBeVisible();
     expect(await screen.findByRole('img', { name: 'Montre connectée' })).toBeVisible();
-    expect(text()).toMatch(/Rapporte 7\s?500 F.* par vente, dès le Niveau 1/);
-    expect(text()).toMatch(/De 7\s?500 F.* à 15\s?000 F.* de commission par vente/);
+    // La curiosité d'abord : photo et nom, ni niveau ni commission.
+    const products = screen.getByRole('region', { name: 'Quelques produits à vendre' });
+    expect(products.textContent).not.toMatch(/Rapporte|commission|Niveau/);
     expect(screen.getByRole('img', { name: 'Montre connectée' })).toHaveAttribute(
       'src',
       '/api/v1/public/products/p1/image',
@@ -92,7 +93,7 @@ describe('Page publique', () => {
     // Les copies qui rendent la boucle continue sont cachées.
     expect(screen.getAllByRole('img', { name: 'Montre connectée' })).toHaveLength(1);
     expect(screen.queryAllByRole('img', { name: 'Drone' })).toHaveLength(0); // pas de photo
-    const cards = screen.getAllByRole('link', { name: /Rapporte/ });
+    const cards = screen.getAllByRole('link', { name: /Montre connectée|Drone/ });
     expect(cards).toHaveLength(2);
     for (const card of cards) expect(card).toHaveAttribute('href', '/inscription');
   });

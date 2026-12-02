@@ -5,12 +5,9 @@ import { Link, useNavigate } from 'react-router';
 import { formatDate, formatDayTime } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
 import { Button } from '../../shared/ui';
-import { MANAGE } from '../../layouts/adminNav';
 import { fetchMe, logout } from '../auth/api';
 import dash from '../home/Dashboard.module.css';
 import { IconSticker, ParcelSticker } from '../public/Stickers';
-import type { Motion } from '../public/Stickers';
-import { Icon as PublicIcon } from '../public/icons';
 import type { IconName as PublicIconName } from '../public/icons';
 import { TimelineChart } from '../charts/TimelineChart';
 import { usePolling } from '../orders/usePolling';
@@ -58,34 +55,6 @@ const TODO: { key: QueueKey; label: string; to: string; icon: IconName }[] = [
   },
   { key: 'disputes_open', label: 'Litiges à traiter', to: '/admin/litiges', icon: 'alert' },
 ];
-
-/** « Actions rapides » : les écrans de gestion en tuiles, comme l'accueil vendeur. */
-const QUICK_INFO: Record<string, { icon: PublicIconName; motion: Motion; text: string }> = {
-  '/admin/messages': { icon: 'chat', motion: 'bounce', text: 'Discussions avec les vendeurs' },
-  '/admin/communiques': {
-    icon: 'megaphone',
-    motion: 'wiggle',
-    text: 'Message à tous les vendeurs',
-  },
-  '/admin/stock-categories': {
-    icon: 'layers',
-    motion: 'float',
-    text: 'Produits et stock par rayon',
-  },
-  '/admin/produits': { icon: 'box', motion: 'wiggle', text: 'Ajouter, modifier, réapprovisionner' },
-  '/admin/abonnements': { icon: 'crown', motion: 'float', text: 'Niveaux et paiements' },
-  '/admin/litiges': { icon: 'shield', motion: 'none', text: 'Problèmes signalés' },
-  '/admin/villes': { icon: 'map', motion: 'drive', text: 'Quartiers, villes et tarifs' },
-  '/admin/formations': { icon: 'cap', motion: 'float', text: 'Liens par niveau' },
-  '/admin/journal': { icon: 'receipt', motion: 'none', text: 'Historique des actions' },
-  '/admin/reglages': { icon: 'settings', motion: 'none', text: 'Comptes et seuils' },
-};
-
-const QUICK = MANAGE.map((item) => ({
-  to: item.to,
-  label: item.label,
-  ...(QUICK_INFO[item.to] ?? { icon: 'sparkles' as const, motion: 'none' as const, text: '' }),
-}));
 
 /** Couleurs des rayons dans l'anneau (même ordre que la liste). */
 const DONUT = ['#0b8a5c', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
@@ -260,26 +229,6 @@ export function AdminHomePage() {
               to="/admin/stock-categories"
             />
           </ul>
-
-          <section aria-labelledby="quick">
-            <h2 id="quick" className={dash.sectionTitle}>
-              Actions rapides
-            </h2>
-            <ul className={`${dash.actions} ${home.quick}`}>
-              {QUICK.map((item) => (
-                <li key={item.to}>
-                  <Link to={item.to} className={dash.action}>
-                    <IconSticker name={item.icon} motion={item.motion} tone="soft" />
-                    <strong>{item.label}</strong>
-                    <span>{item.text}</span>
-                    <span className={dash.actionArrow} aria-hidden="true">
-                      <PublicIcon name="arrowRight" size={18} />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
 
           {/* 2. Évolution et catégories */}
           <div className={home.rowWide}>

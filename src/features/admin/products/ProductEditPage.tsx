@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../../../shared/api/client';
 import { formatDayTime } from '../../../shared/lib/date';
 import { formatSize } from '../../../shared/lib/size';
-import { Button, Card, Checkbox, ChoiceGroup, Notice, TextField } from '../../../shared/ui';
+import { Button, Card, ChoiceGroup, Notice, TextField } from '../../../shared/ui';
 import {
   adjustStock,
   createProduct,
@@ -214,12 +214,6 @@ export function ProductEditPage() {
                 { value: 'archived', label: 'Archivé' },
               ]}
             />
-            <Checkbox
-              checked={form.preview}
-              onChange={(preview) => setForm((f) => ({ ...f, preview }))}
-            >
-              Montrer sur la page publique (photo, nom, commission et niveau, environ 6 produits)
-            </Checkbox>
             <Button arrow onClick={() => void save()}>
               {isNew ? 'Créer le produit' : 'Enregistrer'}
             </Button>

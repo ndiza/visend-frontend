@@ -21,7 +21,6 @@ const MIN_CARDS = 6;
 /** SC-01 : accueil public. Prix et produits viennent de l'API ; jamais de stock (DEC-81). */
 export function PublicHomePage() {
   const { data, failed } = usePublicHome();
-  const commissions = data?.products.map((p) => p.commission_xof) ?? [];
   const cheapest = data?.plans.length ? Math.min(...data.plans.map((p) => p.price_xof)) : null;
 
   return (
@@ -142,11 +141,7 @@ export function PublicHomePage() {
             id="products"
             eyebrow="Aperçu du catalogue"
             title="Quelques produits à vendre"
-            text={
-              commissions.length > 1
-                ? `De ${formatXof(Math.min(...commissions))} à ${formatXof(Math.max(...commissions))} de commission par vente.`
-                : `${formatXof(commissions[0] ?? 0)} de commission par vente.`
-            }
+            text="Des produits prêts à vendre : ADG les stocke, les livre et encaisse pour vous."
           />
           <ProductCarousel label="Produits à vendre">
             <ProductCards products={data.products} />
@@ -186,8 +181,8 @@ export function PublicHomePage() {
 }
 
 /**
- * Cartes du carrousel. Si l'admin a coché peu de produits, on les répète pour remplir la
- * bande ; les répétitions sont cachées aux lecteurs d'écran.
+ * Cartes du carrousel : photo et nom seulement, ni niveau ni commission (la curiosité d'abord).
+ * Peu de produits : on les répète pour remplir la bande, répétitions cachées aux lecteurs d'écran.
  */
 function ProductCards({ products }: { products: PublicHome['products'] }) {
   const rounds = Math.max(1, Math.ceil(MIN_CARDS / products.length));
@@ -216,13 +211,8 @@ function ProductCards({ products }: { products: PublicHome['products'] }) {
               ) : (
                 <span className={home.photo} />
               )}
-              <span className={home.level}>Niveau {p.required_level}</span>
             </span>
             <strong>{p.name}</strong>
-            <span>
-              Rapporte <b>{formatXof(p.commission_xof)}</b> par vente, dès le Niveau{' '}
-              {p.required_level}
-            </span>
           </Link>
         )),
       )}

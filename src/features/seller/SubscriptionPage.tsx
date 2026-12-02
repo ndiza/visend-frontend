@@ -5,6 +5,7 @@ import { formatDate, formatDay } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
 import { Card, Notice } from '../../shared/ui';
 import { fetchPublicHome } from '../public/api';
+import { PlanCards } from '../public/blocks';
 import type { PublicHome } from '../public/api';
 import { fetchLevelOptions, fetchSubscriptionHistory, startCheckout, syncPayments } from './api';
 import type { Access, LevelOption, SubscriptionRow } from './api';
@@ -123,9 +124,22 @@ export function SubscriptionPage() {
         </Notice>
       )}
 
+      {/* Mêmes cartes que la page publique « Tarifs », avec les boutons du vendeur. */}
       {plans && (
-        <ol className={styles.plans} aria-label="Niveaux d’abonnement">
-          {plans.map((plan) => {
+        <PlanCards
+          plans={plans}
+          label="Niveaux d’abonnement"
+          current={subscribed ? access.level : null}
+          extra={(plan) => {
+            const current = subscribed && plan.level === access.level;
+            return (
+              <>
+                {current && <span className={styles.badge}>Votre abonnement</span>}
+                <OptionLine option={options[plan.level]} />
+              </>
+            );
+          }}
+          action={(plan) => {
             const current = subscribed && plan.level === access.level;
             // DEC-120 : après la coupure, tous les niveaux se choisissent (descendre de niveau).
             const live =
@@ -134,77 +148,51 @@ export function SubscriptionPage() {
             const option = options[plan.level];
             const downgradeOn = option?.kind === 'downgrade' ? option.starts_at : null;
             return (
-              <li
-                key={plan.level}
-                className={[styles.plan, current && styles.current, included && styles.included]
-                  .filter(Boolean)
-                  .join(' ')}
-                aria-current={current ? 'true' : undefined}
-              >
-                {current && <span className={styles.badge}>Votre abonnement</span>}
-                <h2 className={styles.planName}>Niveau {plan.level}</h2>
-                <p className={styles.price}>
-                  <strong>{formatXof(plan.price_xof)}</strong>
-                  <span> / mois</span>
-                </p>
-                <ul className={styles.features}>
-                  <li>
-                    {plan.min_commission_xof
-                      ? `Produits avec une commission minimale de ${formatXof(plan.min_commission_xof)} par vente`
-                      : 'Tout le catalogue, partenariat et investissement'}
-                  </li>
-                  {plan.level === 2 && <li>Tous les produits du niveau 1</li>}
-                  {plan.level > 2 && <li>Tous les produits des niveaux 1 à {plan.level - 1}</li>}
-                  <li>Photos et vidéos prêtes à partager</li>
-                  <li>Aucun frais par commande</li>
-                </ul>
-                <OptionLine option={option} />
-                <PlanAction
-                  current={current}
-                  included={included && !downgradeOn}
-                  href={
-                    current
-                      ? renewUrl(me, plan.level)
-                      : chooseLevelUrl(
-                          me,
-                          plan.level,
-                          subscribed,
-                          option?.kind === 'upgrade'
-                            ? ` (${formatXof(option.amount_due_xof)} à payer aujourd’hui)`
-                            : '',
-                        )
-                  }
-                  label={
-                    current
-                      ? 'Renouveler'
-                      : downgradeOn
-                        ? `Passer au Niveau ${plan.level} le ${formatDay(downgradeOn)}`
-                        : subscribed
-                          ? `Passer au Niveau ${plan.level}`
-                          : 'Choisir ce niveau'
-                  }
-                  busy={paying === plan.level}
-                  onPay={
-                    access.online_payment
-                      ? () => {
-                          setPaying(plan.level);
-                          setPayError(undefined);
-                          startCheckout(plan.level)
-                            .then(({ checkout_url }) => window.location.assign(checkout_url))
-                            .catch(() => {
-                              setPaying(null);
-                              setPayError(
-                                'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
-                              );
-                            });
-                        }
-                      : undefined
-                  }
-                />
-              </li>
+              <PlanAction
+                current={current}
+                included={included && !downgradeOn}
+                href={
+                  current
+                    ? renewUrl(me, plan.level)
+                    : chooseLevelUrl(
+                        me,
+                        plan.level,
+                        subscribed,
+                        option?.kind === 'upgrade'
+                          ? ` (${formatXof(option.amount_due_xof)} à payer aujourd’hui)`
+                          : '',
+                      )
+                }
+                label={
+                  current
+                    ? 'Renouveler'
+                    : downgradeOn
+                      ? `Passer au Niveau ${plan.level} le ${formatDay(downgradeOn)}`
+                      : subscribed
+                        ? `Passer au Niveau ${plan.level}`
+                        : 'Choisir ce niveau'
+                }
+                busy={paying === plan.level}
+                onPay={
+                  access.online_payment
+                    ? () => {
+                        setPaying(plan.level);
+                        setPayError(undefined);
+                        startCheckout(plan.level)
+                          .then(({ checkout_url }) => window.location.assign(checkout_url))
+                          .catch(() => {
+                            setPaying(null);
+                            setPayError(
+                              'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
+                            );
+                          });
+                      }
+                    : undefined
+                }
+              />
             );
-          })}
-        </ol>
+          }}
+        />
       )}
 
       <History rows={history} />
@@ -268,8 +256,8 @@ function StatusLine({ access }: { access: Access }) {
   if (access.subscription_state === 'expired') {
     return (
       <p className={styles.muted}>
-        {access.ends_at ? `Terminé le ${formatDate(access.ends_at)}. ` : ''}Votre catalogue reste
-        visible, les commandes sont bloquées.
+        {access.ends_at ? `Terminé le ${formatDate(access.ends_at)}. ` : ''}Le catalogue et les
+        commandes sont fermés jusqu’au renouvellement.
       </p>
     );
   }

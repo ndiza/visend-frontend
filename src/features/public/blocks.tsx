@@ -135,10 +135,26 @@ export function IconStrip({ items, label }: { items: Tile[]; label: string }) {
   );
 }
 
-/** Les 4 niveaux : prix venant de l'API, avantages et seuils des images (DEC-136, DEC-140). */
-export function PlanCards({ plans }: { plans: PublicHome['plans'] }) {
+/**
+ * Les 4 niveaux : prix venant de l'API, avantages et seuils des images (DEC-136, DEC-140).
+ * Page publique : « Choisir ce niveau » mène à l'inscription. Espace vendeur : mêmes cartes,
+ * avec ses propres boutons (`action`) et une mention au-dessus (`extra`).
+ */
+export function PlanCards({
+  plans,
+  label,
+  current,
+  extra,
+  action,
+}: {
+  plans: PublicHome['plans'];
+  label?: string;
+  current?: number | null;
+  extra?: (plan: PublicHome['plans'][number]) => ReactNode;
+  action?: (plan: PublicHome['plans'][number], dark: boolean) => ReactNode;
+}) {
   return (
-    <Reveal as="ul" className={show.plans}>
+    <Reveal as="ul" className={show.plans} label={label}>
       {plans.map((plan) => {
         const detail = PLAN_DETAILS[plan.level];
         const crown = detail?.badge === 'crown';
@@ -147,6 +163,7 @@ export function PlanCards({ plans }: { plans: PublicHome['plans'] }) {
           <li
             key={plan.level}
             className={`${show.plan} ${popular ? show.planPopular : ''} ${crown ? show.planDark : ''}`}
+            aria-current={current === plan.level ? 'true' : undefined}
           >
             {popular && (
               <span className={show.ribbon}>
@@ -158,9 +175,9 @@ export function PlanCards({ plans }: { plans: PublicHome['plans'] }) {
                 <IconSticker name="crown" tone="gold" size="sm" motion="wiggle" />
               </span>
             )}
-            <span className={`${show.levelPill} ${crown ? show.levelPillGold : ''}`}>
+            <h2 className={`${show.levelPill} ${crown ? show.levelPillGold : ''}`}>
               Niveau {plan.level}
-            </span>
+            </h2>
             <span className={show.price}>
               {formatXof(plan.price_xof)}
               <small> / mois</small>
@@ -191,10 +208,15 @@ export function PlanCards({ plans }: { plans: PublicHome['plans'] }) {
                 </ul>
               </>
             )}
+            {extra?.(plan)}
             <span className={show.planCta}>
-              <CtaLink to="/inscription" variant={crown ? 'light' : 'dark'}>
-                Choisir ce niveau
-              </CtaLink>
+              {action ? (
+                action(plan, crown)
+              ) : (
+                <CtaLink to="/inscription" variant={crown ? 'light' : 'dark'}>
+                  Choisir ce niveau
+                </CtaLink>
+              )}
             </span>
           </li>
         );
