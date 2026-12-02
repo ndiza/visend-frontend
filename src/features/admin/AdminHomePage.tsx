@@ -191,12 +191,6 @@ export function AdminHomePage() {
               }
             />
             <Kpi
-              tone="amber"
-              icon="star"
-              label="Abonnements encaissés"
-              value={indicators ? formatXof(indicators.month.subscriptions_xof) : '…'}
-            />
-            <Kpi
               tone="teal"
               icon="coins"
               label="Commissions à verser"

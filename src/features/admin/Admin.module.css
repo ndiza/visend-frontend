@@ -762,3 +762,42 @@ button.textLink {
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
 }
+
+/* Chiffre mis en avant en haut d'une page (ex. abonnements encaissés du mois). */
+.stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: linear-gradient(160deg, rgb(255 211 92 / 30%), var(--glass-bg));
+  box-shadow: var(--glass-shadow);
+  font-weight: 600;
+}
+
+.stat strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.previewLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: 999px;
+  border: 1.5px solid var(--color-accent-strong);
+  color: var(--color-accent-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.previewLink:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}

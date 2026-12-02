@@ -5,6 +5,7 @@ import { AdminHomePage } from '../features/admin/AdminHomePage';
 import { CitiesPage } from '../features/admin/CitiesPage';
 import { AdminTrainingPage } from '../features/admin/TrainingPage';
 import { CatalogOverviewPage } from '../features/admin/CatalogOverviewPage';
+import { ProductPreviewPage } from '../features/admin/products/ProductPreviewPage';
 import { AdminMessagesPage } from '../features/messages/AdminMessagesPage';
 import { SellerMessagesPage } from '../features/messages/SellerMessagesPage';
 import { JournalPage } from '../features/admin/JournalPage';
@@ -110,6 +111,7 @@ export function AppRoutes() {
           <Route path="produits" element={<ProductsPage />} />
           <Route path="produits/nouveau" element={<ProductEditPage />} />
           <Route path="produits/:productId" element={<ProductEditPage />} />
+          <Route path="produits/:productId/apercu" element={<ProductPreviewPage />} />
           <Route path="abonnements" element={<SubscriptionsPage />} />
           <Route path="villes" element={<CitiesPage />} />
           <Route path="formations" element={<AdminTrainingPage />} />

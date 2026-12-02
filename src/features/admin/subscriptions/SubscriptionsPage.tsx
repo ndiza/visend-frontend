@@ -5,7 +5,7 @@ import { formatDate } from '../../../shared/lib/date';
 import { formatXof } from '../../../shared/lib/money';
 import { Button } from '../../../shared/ui';
 import { formatInternational } from '../../auth/phone';
-import { fetchSubscriptions } from '../api';
+import { fetchAdminIndicators, fetchSubscriptions } from '../api';
 import type { SubscriptionRow, SubscriptionState } from '../api';
 import styles from '../Admin.module.css';
 import { PAYMENT_METHODS, SUBSCRIPTION_STATES } from '../subscriptionText';
@@ -49,6 +49,14 @@ export function SubscriptionsPage() {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const request = useRef(0);
+  const [cashed, setCashed] = useState<number | null>(null);
+
+  // Abonnements encaissés ce mois-ci (déplacé depuis l'accueil admin).
+  useEffect(() => {
+    fetchAdminIndicators()
+      .then((data) => setCashed(data.month.subscriptions_xof))
+      .catch(() => setCashed(null));
+  }, []);
 
   useEffect(() => {
     const id = ++request.current;
@@ -67,6 +75,10 @@ export function SubscriptionsPage() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Abonnements</h1>
+      <div className={styles.stat} role="group" aria-label="Abonnements encaissés">
+        <span>Abonnements encaissés ce mois-ci</span>
+        <strong>{cashed === null ? '…' : formatXof(cashed)}</strong>
+      </div>
       <p className={styles.muted}>
         Pour activer ou prolonger un abonnement, ouvrez la fiche du vendeur.
       </p>

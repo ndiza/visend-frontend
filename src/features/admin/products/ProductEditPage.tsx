@@ -223,6 +223,11 @@ export function ProductEditPage() {
             <Button arrow onClick={() => void save()}>
               {isNew ? 'Créer le produit' : 'Enregistrer'}
             </Button>
+            {product && (
+              <Link to={`/admin/produits/${product.id}/apercu`} className={styles.previewLink}>
+                Voir l’aperçu vendeur
+              </Link>
+            )}
           </Card>
           {product && (
             <MediaCard

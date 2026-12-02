@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -235,5 +235,50 @@ describe('Produits (admin)', () => {
     click('Enregistrer');
     await screen.findByText(/Produit enregistré/);
     expect(sent(calls, 'PATCH /admin/products/p1')).toMatchObject({ in_public_preview: true });
+  });
+});
+
+describe('Aperçu vendeur', () => {
+  it('la fiche propose « Voir l’aperçu vendeur »', async () => {
+    renderAt('/admin/produits/p1', {
+      'GET /admin/products/p1': { status: 200, body: PRODUCT },
+    });
+    expect(await screen.findByRole('link', { name: 'Voir l’aperçu vendeur' })).toHaveAttribute(
+      'href',
+      '/admin/produits/p1/apercu',
+    );
+  });
+
+  it('montre la carte du catalogue et la fiche comme le vendeur les voit', async () => {
+    renderAt('/admin/produits/p1/apercu', {
+      'GET /admin/products/p1': {
+        status: 200,
+        body: {
+          ...PRODUCT,
+          media: [
+            {
+              id: 'm1',
+              kind: 'image',
+              url: '/api/v1/admin/products/p1/media/m1',
+              size_bytes: 10,
+              sort_order: 0,
+            },
+          ],
+        },
+      },
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Aperçu vendeur' })).toBeVisible();
+    expect(screen.getByText('Visible par les vendeurs dès le Niveau 1.')).toBeVisible();
+    const catalog = screen.getByRole('region', { name: 'Dans le catalogue' });
+    expect(within(catalog).getByText('Montre connectée')).toBeVisible();
+    const sheet = screen.getByRole('region', { name: 'Fiche produit' });
+    expect((sheet.textContent ?? '').replace(/\s+/g, ' ')).toMatch(
+      /Votre commission 5 000 F CFA.*12 en stock/,
+    );
+    expect(within(sheet).getByRole('img', { name: 'Montre connectée' })).toHaveAttribute(
+      'src',
+      '/api/v1/admin/products/p1/media/m1',
+    );
   });
 });
