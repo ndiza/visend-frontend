@@ -33,7 +33,10 @@
 .main {
   position: relative;
   aspect-ratio: 1;
-  max-width: 100%;
+  /* Jamais plus grande qu'une photo produit normale, même sur un grand écran. */
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
   border-radius: var(--radius-xl);
   overflow: hidden;
   background: radial-gradient(
@@ -187,7 +190,8 @@
 .video video {
   display: block;
   width: 100%;
-  max-width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
   /* Format d'origine (vertical ou horizontal), en entier, sans dépasser l'écran. */
   height: auto;
   max-height: 75vh;
