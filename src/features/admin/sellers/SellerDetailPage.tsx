@@ -8,15 +8,13 @@ import { formatInternational } from '../../auth/phone';
 import { fetchSeller, fetchSellerJournal, idDocumentUrl, sellerAction } from '../api';
 import type { AdminSellerDetail, JournalEntry } from '../api';
 import styles from '../Admin.module.css';
+import { holderDiffers } from './names';
 import { ConfirmAction } from '../Confirm';
 import { Journal } from '../Journal';
 import { SellerStatusPill } from './SellerStatusPill';
 import { SubscriptionCard } from './SubscriptionCard';
 
 const WALLETS: Record<string, string> = { wave: 'Wave', orange_money: 'Orange Money' };
-const normalize = (s: string) =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-
 /**
  * A2 : détail d'un vendeur (DEC-75). La CNI s'affiche ici seulement ; chaque affichage est
  * enregistré. Le nom du titulaire du compte est placé à côté du nom déclaré pour comparer.
@@ -79,7 +77,7 @@ export function SellerDetailPage() {
   }
 
   const holder = seller.payout.account_name;
-  const namesDiffer = Boolean(holder) && normalize(holder) !== normalize(seller.full_name);
+  const namesDiffer = holderDiffers(seller.full_name, holder);
 
   return (
     <div className={styles.page}>

@@ -408,7 +408,7 @@ describe('A3 File des commandes', () => {
       },
     });
     expect(await screen.findByText('Paiement confirmé')).toBeVisible();
-    expect(text()).toContain(`${xof(52_500)} · réf. WV-1 · wave`);
+    expect(text()).toContain(`${xof(52_500)} · réf. WV-1 · Wave`);
   });
 });
 

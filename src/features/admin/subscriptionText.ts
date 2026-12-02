@@ -13,3 +13,9 @@ export const PAYMENT_METHODS: Record<ActivationInput['method'], string> = {
   orange_money: 'Orange Money',
   cash: 'Espèces',
 };
+
+/** Paiement manuel enregistré « manual-wave » (DEC-71) : on affiche « Wave ». */
+export function paymentMethodLabel(provider: string): string {
+  const key = provider.replace(/^manual-/, '');
+  return (PAYMENT_METHODS as Record<string, string>)[key] ?? key;
+}

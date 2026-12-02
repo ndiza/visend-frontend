@@ -7,6 +7,11 @@
 const RULES: [method: string, pattern: RegExp, message: string | null][] = [
   ['*', /^\/auth\//, null],
   ['*', /^\/public\//, null],
+  // Calculs (aucun enregistrement) et écrans qui affichent déjà leur propre confirmation.
+  ['POST', /\/delivery-quote$/, null],
+  ['POST', /^\/seller\/orders\/quote$/, null],
+  ['*', /^\/(seller\/messages|admin\/conversations)/, null],
+  ['*', /^\/admin\/(announcements|training-links)/, null],
   ['POST', /^\/admin\/products$/, 'Produit créé. Ajoutez ses photos et son stock ci-dessous.'],
   ['PATCH', /^\/admin\/products\/[^/]+$/, 'Produit enregistré.'],
   ['POST', /^\/admin\/products\/[^/]+\/media$/, 'Photo ou vidéo ajoutée.'],

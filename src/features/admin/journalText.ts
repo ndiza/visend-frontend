@@ -1,5 +1,6 @@
 import { formatXof } from '../../shared/lib/money';
 import type { JournalEntry } from './api';
+import { paymentMethodLabel } from './subscriptionText';
 
 const CHOICES: Record<string, string> = {
   send_rest: 'envoyer le reste',
@@ -20,7 +21,7 @@ export function describeEntry(entry: JournalEntry): string[] {
   const amount = (a.amount_xof ?? a.amount_collected_xof) as number | undefined;
   if (typeof amount === 'number') out.push(formatXof(amount));
   if (typeof a.reference === 'string' && a.reference) out.push(`réf. ${a.reference}`);
-  if (typeof a.provider === 'string') out.push(a.provider.replace('manual-', '').replace('_', ' '));
+  if (typeof a.provider === 'string') out.push(paymentMethodLabel(a.provider));
   if (typeof a.outcome === 'string' && a.outcome) out.push(OUTCOMES[a.outcome] ?? a.outcome);
   for (const key of ['kept', 'returned', 'missing'] as const) {
     const map = a[key];

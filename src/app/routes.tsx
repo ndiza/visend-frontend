@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 
 import { AdminCommissionsPage } from '../features/admin/AdminCommissionsPage';
 import { AdminHomePage } from '../features/admin/AdminHomePage';
@@ -23,6 +23,7 @@ import { SellerDetailPage } from '../features/admin/sellers/SellerDetailPage';
 import { SellersPage } from '../features/admin/sellers/SellersPage';
 import { SettingsPage } from '../features/admin/SettingsPage';
 import { SubscriptionsPage } from '../features/admin/subscriptions/SubscriptionsPage';
+import { NotFoundPage } from '../features/public/NotFoundPage';
 import { AboutPage } from '../features/public/AboutPage';
 import { ContactPage } from '../features/public/ContactPage';
 import { HowItWorksPage } from '../features/public/HowItWorksPage';
@@ -124,7 +125,7 @@ export function AppRoutes() {
           <Route path="litiges" element={<AdminDisputesPage />} />
           <Route path="reglages" element={<SettingsPage />} />
         </Route>
-        <Route path="*" element={<Navigate to="/connexion" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   );

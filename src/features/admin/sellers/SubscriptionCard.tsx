@@ -8,7 +8,7 @@ import { activateSubscription, fetchPlans, fetchSellerSubscriptions } from '../a
 import type { ActivationInput, Plan, SellerSubscriptions } from '../api';
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
-import { PAYMENT_METHODS, SUBSCRIPTION_STATES } from '../subscriptionText';
+import { PAYMENT_METHODS, paymentMethodLabel, SUBSCRIPTION_STATES } from '../subscriptionText';
 
 /**
  * SC-39 : activer ou prolonger un abonnement à la main, en attendant Bictorys (DEC-71).
@@ -194,7 +194,7 @@ export function SubscriptionCard({
                 </span>
                 {h.payments.map((p) => (
                   <small key={p.reference}>
-                    {p.provider.replace('manual-', '').replace('_', ' ')} · réf. {p.reference}
+                    {paymentMethodLabel(p.provider)} · réf. {p.reference}
                   </small>
                 ))}
               </li>

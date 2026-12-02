@@ -8,7 +8,7 @@ import { formatInternational } from '../../auth/phone';
 import { fetchAdminIndicators, fetchSubscriptions } from '../api';
 import type { SubscriptionRow, SubscriptionState } from '../api';
 import styles from '../Admin.module.css';
-import { PAYMENT_METHODS, SUBSCRIPTION_STATES } from '../subscriptionText';
+import { paymentMethodLabel as method, SUBSCRIPTION_STATES } from '../subscriptionText';
 
 const TABS = [
   { value: '', label: 'Tous' },
@@ -24,12 +24,6 @@ const TONES: Record<SubscriptionState, string | undefined> = {
   expired: styles.bad,
   none: undefined,
 };
-
-/** Paiement manuel enregistré « manual-wave » (DEC-71) : on affiche « Wave ». */
-function method(provider: string): string {
-  const key = provider.replace(/^manual-/, '');
-  return (PAYMENT_METHODS as Record<string, string>)[key] ?? key;
-}
 
 function deadline(row: SubscriptionRow): string {
   if (row.state === 'active' && row.ends_at) return `Échéance le ${formatDate(row.ends_at)}`;

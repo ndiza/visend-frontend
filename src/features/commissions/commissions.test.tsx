@@ -147,6 +147,29 @@ describe('SC-38 Commissions à verser (admin)', () => {
     ).toBeVisible();
   });
 
+  it('avertit si le titulaire du compte n’a pas le nom du vendeur', async () => {
+    const other = { wallet: 'wave', phone: '+221770000001', account_name: 'Moussa Fall' };
+    renderAdmin({
+      'GET /admin/commissions?status=due&page_size=100': page([
+        commission(1, { seller: { ...commission(1).seller, payout: other } }),
+      ]),
+      'GET /admin/payouts': page([]),
+    });
+    expect(await screen.findByText(/n’a pas le nom du vendeur/)).toBeVisible();
+  });
+
+  it('pas d’avertissement quand seuls les accents ou la casse diffèrent', async () => {
+    const same = { wallet: 'wave', phone: '+221770000001', account_name: 'awa  DIÔP' };
+    renderAdmin({
+      'GET /admin/commissions?status=due&page_size=100': page([
+        commission(1, { seller: { ...commission(1).seller, payout: same } }),
+      ]),
+      'GET /admin/payouts': page([]),
+    });
+    await screen.findByRole('link', { name: 'Awa Diop' });
+    expect(screen.queryByText(/n’a pas le nom du vendeur/)).toBeNull();
+  });
+
   it('verse en une fois toutes les commissions dues du vendeur, après confirmation', async () => {
     const calls = renderAdmin({
       'GET /admin/commissions?status=due&page_size=100': page([commission(1), commission(2)]),

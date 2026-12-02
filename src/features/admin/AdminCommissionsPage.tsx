@@ -18,6 +18,7 @@ import {
 import type { Commission, Payout } from '../commissions/api';
 import styles from './Admin.module.css';
 import { ConfirmAction } from './Confirm';
+import { holderDiffers } from './sellers/names';
 
 type Tab = 'due' | 'pending' | 'history';
 
@@ -143,6 +144,11 @@ export function AdminCommissionsPage() {
                   {seller.payout.phone ? formatInternational(seller.payout.phone) : ''} · titulaire{' '}
                   <strong>{seller.payout.account_name || '—'}</strong>
                 </p>
+                {holderDiffers(seller.full_name, seller.payout.account_name) && (
+                  <p className={styles.late}>
+                    Le titulaire du compte n’a pas le nom du vendeur : vérifiez avant le virement.
+                  </p>
+                )}
                 <ul className={styles.rows}>
                   {commissions.map((c) => {
                     const late = new Date(c.due_at).getTime() < now;
@@ -211,6 +217,11 @@ export function AdminCommissionsPage() {
                 </strong>
                 , titulaire <strong>{p.seller.account_name || '—'}</strong>
               </p>
+              {holderDiffers(p.seller.full_name, p.seller.account_name) && (
+                <p className={styles.late}>
+                  Le titulaire du compte n’a pas le nom du vendeur : vérifiez avant le virement.
+                </p>
+              )}
               <ConfirmAction
                 label="Virement réussi"
                 question={<p>Le virement de {formatXof(p.amount_xof)} est-il bien arrivé ?</p>}
