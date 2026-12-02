@@ -121,7 +121,13 @@ export function ProductPreviewPage() {
               <h3>Vidéos</h3>
               {videos.map((video) => (
                 <figure key={video.id} className={sheet.video}>
-                  <video controls preload="none" src={video.download_url}>
+                  {/* Comme chez le vendeur : la photo du produit en attendant la lecture. */}
+                  <video
+                    controls
+                    preload="none"
+                    src={video.download_url}
+                    {...(images[0] ? { poster: images[0].download_url } : {})}
+                  >
                     <track kind="captions" />
                   </video>
                 </figure>

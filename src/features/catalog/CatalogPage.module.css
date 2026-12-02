@@ -160,7 +160,8 @@
 .thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* Photo entière, sans recadrage ni effet de zoom. */
+  object-fit: contain;
 }
 
 .noImage {
