@@ -1,4 +1,13 @@
 import { apiFetch } from '../../shared/api/client';
+import { formatShortDayTime } from '../../shared/lib/date';
+
+/** Commande jointe : le nom du client et la date aident à la reconnaître. */
+export interface AttachedOrder {
+  id: string;
+  code: string;
+  customer_name?: string;
+  created_at?: string;
+}
 
 /** Un message de la discussion vendeur ↔ équipe ADG. */
 export interface ChatMessage {
@@ -6,7 +15,7 @@ export interface ChatMessage {
   sender: 'seller' | 'admin';
   text: string;
   attachment: { kind: 'image' | 'video'; url: string } | null;
-  order: { id: string; code: string } | null;
+  order: AttachedOrder | null;
   created_at: string;
   read_at: string | null;
 }
@@ -49,3 +58,14 @@ export const sendToSeller = (sellerId: string, draft: Draft) =>
     body: form(draft),
   });
 export const fetchAdminUnread = () => apiFetch<{ unread: number }>('/admin/messages/unread');
+
+/** « Fatou Sall · 2 déc. à 14:05 · VS-9ZDKY9 » */
+export function orderLabel(order: AttachedOrder): string {
+  return [
+    order.customer_name,
+    order.created_at ? formatShortDayTime(order.created_at) : null,
+    order.code,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}

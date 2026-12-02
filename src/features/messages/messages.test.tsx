@@ -53,11 +53,31 @@ describe('Messages (vendeur)', () => {
       },
       'GET /seller/orders': {
         status: 200,
-        body: { count: 1, next: null, results: [{ id: 'o1', code: 'VS-44DGVD' }] },
+        body: {
+          count: 1,
+          next: null,
+          results: [
+            {
+              id: 'o1',
+              code: 'VS-44DGVD',
+              customer: { name: 'Fatou Sall' },
+              created_at: '2026-12-01T14:05:00Z',
+            },
+          ],
+        },
       },
       'POST /seller/messages': {
         status: 201,
-        body: MSG({ id: 'm3', text: 'Merci', order: { id: 'o1', code: 'VS-44DGVD' } }),
+        body: MSG({
+          id: 'm3',
+          text: 'Merci',
+          order: {
+            id: 'o1',
+            code: 'VS-44DGVD',
+            customer_name: 'Fatou Sall',
+            created_at: '2026-12-01T14:05:00Z',
+          },
+        }),
       },
     });
 
@@ -70,6 +90,9 @@ describe('Messages (vendeur)', () => {
       '/api/v1/messages/m2/file',
     );
 
+    expect(
+      await screen.findByRole('option', { name: 'Fatou Sall · 1 déc. à 14:05 · VS-44DGVD' }),
+    ).toBeInTheDocument();
     fireEvent.change(await screen.findByLabelText('Joindre une commande'), {
       target: { value: 'o1' },
     });
@@ -77,10 +100,11 @@ describe('Messages (vendeur)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
 
     expect(await within(log).findByText('Merci')).toBeVisible();
-    expect(within(log).getAllByRole('link', { name: 'Commande VS-44DGVD' })[0]).toHaveAttribute(
-      'href',
-      '/app/commandes/o1',
-    );
+    expect(
+      within(log).getAllByRole('link', {
+        name: 'Commande Fatou Sall · 1 déc. à 14:05 · VS-44DGVD',
+      })[0],
+    ).toHaveAttribute('href', '/app/commandes/o1');
     const sent = calls.find((c) => c.key === 'POST /seller/messages');
     const body = sent?.init.body as FormData;
     expect(body.get('text')).toBe('Merci');

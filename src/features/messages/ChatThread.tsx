@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
 import { formatDay } from '../../shared/lib/date';
-import type { ChatMessage, Draft } from './api';
+import { orderLabel } from './api';
+import type { AttachedOrder, ChatMessage, Draft } from './api';
 import styles from './Chat.module.css';
 
 const REFRESH_MS = 15_000; // nouveaux messages visibles en moins d'une minute (DEC-39)
@@ -29,7 +30,7 @@ export function ChatThread({
   load: () => Promise<ChatMessage[]>;
   send: (draft: Draft) => Promise<ChatMessage>;
   /** Commandes que l'on peut joindre (vendeur seulement). */
-  orders?: { id: string; code: string }[] | undefined;
+  orders?: AttachedOrder[] | undefined;
   orderLink: (orderId: string) => string;
   empty: string;
 }) {
@@ -113,7 +114,7 @@ export function ChatThread({
                   )}
                   {m.order && (
                     <Link to={orderLink(m.order.id)} className={styles.order}>
-                      Commande {m.order.code}
+                      Commande {orderLabel(m.order)}
                     </Link>
                   )}
                   {m.text && <p className={styles.text}>{m.text}</p>}
@@ -157,7 +158,7 @@ export function ChatThread({
             <option value="">Joindre une commande (facultatif)</option>
             {orders.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.code}
+                {orderLabel(o)}
               </option>
             ))}
           </select>

@@ -36,3 +36,13 @@ export const formatDayTime = (iso: string) => dayTime.format(new Date(iso));
 
 /** « 18 nov. » */
 export const formatShortDay = (iso: string) => shortDay.format(new Date(iso));
+
+const time = new Intl.DateTimeFormat('fr-FR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Africa/Dakar',
+});
+
+/** « 2 déc. à 14:05 » : court, pour une liste de choix sur téléphone. */
+export const formatShortDayTime = (iso: string) =>
+  `${shortDay.format(new Date(iso))} à ${time.format(new Date(iso))}`;
