@@ -35,6 +35,18 @@
   white-space: nowrap;
 }
 
+/* Déconnexion (téléphone) : discrète, sous la carte d'accueil. */
+.logout {
+  align-self: flex-end;
+}
+
+/* Actions rapides : 10 écrans de gestion, en tuiles comme l'accueil vendeur. */
+@media (width >= 1100px) {
+  .quick {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 /* ---------- Alertes ---------- */
 .alerts {
   display: flex;
@@ -109,8 +121,6 @@
   background: linear-gradient(135deg, var(--tone-soft), transparent 70%), var(--glass-bg);
   box-shadow: var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
-  /* Bandeau de couleur à gauche, comme les cartes des consoles de gestion. */
-  border-left: 4px solid var(--tone);
 }
 
 .kpiLink {

@@ -14,9 +14,11 @@
 
 .title {
   margin: 0;
-  font-size: 26px;
+  /* Même titre que l'espace vendeur. */
+  font-size: 28px;
   line-height: 1.2;
   font-weight: 800;
+  animation: visend-unblur 0.8s ease-out both;
 }
 
 .muted {
@@ -128,12 +130,14 @@
 .row {
   display: grid;
   gap: 4px var(--space-3);
-  padding: 14px var(--space-4);
+  /* Mêmes cartes que les listes de l'espace vendeur (commandes, commissions). */
+  padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-bg-surface);
   box-shadow: var(--shadow-card);
   color: inherit;
   text-decoration: none;
+  animation: visend-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .rowTop {

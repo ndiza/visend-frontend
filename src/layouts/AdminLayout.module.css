@@ -1,269 +1,32 @@
-/* Téléphone d'abord : barre en bas (sans effets coûteux pour un Android d'entrée de gamme). */
-.shell {
-  min-height: 100vh;
-  background: transparent;
-}
-
-.side {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 10;
-  /* Verre presque opaque, sans flou sur téléphone (coût sur Android d'entrée de gamme). */
-  background: rgb(248 249 246 / 94%);
-  border-top: 1px solid rgb(255 255 255 / 85%);
-  box-shadow: 0 -10px 30px -20px rgb(17 19 17 / 25%);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-.brand,
-.sideFoot {
-  display: none;
-}
-
-.phoneBrand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.nav {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-}
-
-.link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 56px;
-  margin: 4px 2px;
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
+/*
+ * Espace admin : il reprend la mise en page de l'espace vendeur (SellerLayout.module.css).
+ * Ici, seulement ce qui est propre à l'admin dans le menu vert de gauche (ordinateur).
+ */
+.sideLabel {
+  margin: var(--space-2) 0 var(--space-1) var(--space-2);
+  color: rgb(255 255 255 / 60%);
   font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-/* Élément actif : pastille de verre verte, comme le menu vendeur (DEC-112). */
-.active {
-  color: var(--color-text-primary);
-  background: var(--glass-green);
-  box-shadow: var(--glass-glow);
+.sideFoot {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid rgb(255 255 255 / 15%);
 }
 
-.link:focus-visible,
-.logout:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-.active svg {
-  color: var(--color-accent);
-}
-
-/* Toute la largeur de l'écran, quel qu'il soit (marges fluides). */
-.main {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-4) var(--page-gutter) calc(88px + env(safe-area-inset-bottom, 0px));
-}
-
-.state {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-7) 0;
-  text-align: center;
-  color: var(--color-text-secondary);
-}
-
-.small {
+.sideButton {
+  width: 100%;
   border: 0;
   background: transparent;
-  color: var(--color-text-secondary);
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  text-decoration: none;
   cursor: pointer;
-  padding: 8px 0;
+  text-align: left;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  margin-bottom: var(--space-3);
-  padding: 0 var(--space-4) 0 var(--space-3);
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  color: var(--color-text-primary);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.back:focus-visible {
+.sideButton:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 3px;
-}
-
-.tag {
-  padding: 2px 8px;
-  border-radius: 9999px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent-strong);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-/* Ordinateur : colonne de navigation à gauche. */
-@media (width >= 900px) {
-  .phoneBrand {
-    display: none;
-  }
-
-  .side {
-    top: 0;
-    right: auto;
-    width: 232px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-    overflow-y: auto;
-    padding: var(--space-5) var(--space-4);
-    border-top: 0;
-    border-right: 1px solid rgb(255 255 255 / 85%);
-    background: rgb(250 251 249 / 55%);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: 10px 0 40px -30px rgb(17 19 17 / 25%);
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .nav {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .link,
-  .logout {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: var(--space-3);
-    min-height: 46px;
-    margin: 0;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-md);
-    font-size: 15px;
-  }
-
-  .active {
-    background: var(--glass-green);
-    box-shadow: var(--glass-glow);
-  }
-
-  .link:hover:not(.active),
-  .logout:hover {
-    background: rgb(255 255 255 / 60%);
-    color: var(--color-text-primary);
-  }
-
-  .sideFoot {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: auto;
-    padding-top: var(--space-4);
-    border-top: 1px solid rgb(17 19 17 / 8%);
-  }
-
-  .sideLabel {
-    margin: 0 0 var(--space-1) var(--space-3);
-    color: var(--color-text-muted);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .logout {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    border: 0;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  /* Le contenu se centre dans l'espace à droite du menu, quelle que soit la largeur. */
-  .shell {
-    padding-left: 232px;
-  }
-
-  .main {
-    padding: var(--space-6) var(--page-gutter) var(--space-7);
-  }
-}
-
-/* Impression (étiquette du colis) : seule la page imprimée reste. */
-@media print {
-  .phoneBrand {
-    display: none;
-  }
-
-  .side {
-    display: none;
-  }
-
-  .shell {
-    padding-left: 0;
-    background: #fff;
-  }
-
-  .main {
-    max-width: none;
-    padding: 0;
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .link:hover:not(.active) {
-    transform: translateX(2px);
-  }
-}
-
-.count {
-  display: grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  margin-left: auto;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #25d366;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
 }

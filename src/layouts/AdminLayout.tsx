@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 
 import { fetchMe, logout, nextPathFor } from '../features/auth/api';
+import type { Me } from '../features/auth/api';
+import { fetchAdminUnread } from '../features/messages/api';
+import { Icon } from '../features/public/icons';
 import { ApiError } from '../shared/api/client';
 import { Button, LogoLink } from '../shared/ui';
-import styles from './AdminLayout.module.css';
+import extra from './AdminLayout.module.css';
 import { MANAGE } from './adminNav';
-import { fetchAdminUnread } from '../features/messages/api';
+import styles from './SellerLayout.module.css';
 
 const NAV = [
   {
@@ -50,17 +53,33 @@ const WITH_HOME_BACK = new Set<string>([
   ...MANAGE.map((item) => item.to),
 ]);
 
+function NavIcon({ d }: { d: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d={d}
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 /**
- * Espace admin (DEC-95) : barre en bas sur téléphone, colonne à gauche sur ordinateur.
+ * Espace admin (DEC-95), avec le même design que l'espace vendeur : barre du haut en verre,
+ * menu vert à gauche sur ordinateur, 5 onglets en bas sur téléphone.
  * Réservé au rôle admin : l'API refuse de toute façon tout le reste.
  */
 export function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const showBack = WITH_HOME_BACK.has(pathname.replace(/\/+$/, ''));
-  const [ready, setReady] = useState(false);
+  const [me, setMe] = useState<Me | null>(null);
   const [failed, setFailed] = useState(false);
   const [unread, setUnread] = useState(0);
+  const ready = me !== null;
 
   // Pastille « Messages » : messages des vendeurs pas encore lus (rafraîchie toutes les 30 s).
   useEffect(() => {
@@ -77,12 +96,12 @@ export function AdminLayout() {
 
   const load = useCallback(() => {
     fetchMe()
-      .then((me) => {
-        if (me.role !== 'admin') {
-          void navigate(nextPathFor(me), { replace: true });
+      .then((current) => {
+        if (current.role !== 'admin') {
+          void navigate(nextPathFor(current), { replace: true });
           return;
         }
-        setReady(true);
+        setMe(current);
       })
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 403) {
@@ -100,55 +119,38 @@ export function AdminLayout() {
     void navigate('/connexion');
   }
 
+  const name = me?.username ?? '';
+
   return (
     <div className={styles.shell}>
       <aside className={styles.side}>
-        <div className={styles.brand}>
-          <LogoLink size={32} />
-          <span className={styles.tag}>Admin</span>
-        </div>
-        <nav className={styles.nav} aria-label="Navigation admin">
+        <LogoLink size={32} tone="light" className={styles.sideBrand} />
+        <nav className={styles.sideNav} aria-label="Menu admin">
           {NAV.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                isActive ? `${styles.link} ${styles.active}` : styles.link
+                isActive ? `${styles.sideLink} ${styles.sideActive}` : styles.sideLink
               }
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d={item.d}
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <NavIcon d={item.d} />
               <span>{item.label}</span>
             </NavLink>
           ))}
         </nav>
-        <nav className={styles.sideFoot} aria-label="Menu de gestion">
-          <p className={styles.sideLabel}>Gestion</p>
+        <nav className={styles.sideNav} aria-label="Menu de gestion">
+          <p className={extra.sideLabel}>Gestion</p>
           {MANAGE.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                isActive ? `${styles.link} ${styles.active}` : styles.link
+                isActive ? `${styles.sideLink} ${styles.sideActive}` : styles.sideLink
               }
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d={item.d}
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <NavIcon d={item.d} />
               <span>{item.label}</span>
               {item.to === '/admin/messages' && unread > 0 && (
                 <span className={styles.count} aria-label={`${unread} non lus`}>
@@ -157,51 +159,78 @@ export function AdminLayout() {
               )}
             </NavLink>
           ))}
-          <Link to="/" className={styles.logout}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-            </svg>
+        </nav>
+        <div className={`${styles.sideNav} ${extra.sideFoot}`}>
+          <Link to="/" className={styles.sideLink}>
+            <NavIcon d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" />
             <span>Voir le site</span>
           </Link>
-          <button type="button" className={styles.logout} onClick={() => void onLogout()}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-            </svg>
+          <button
+            type="button"
+            className={`${styles.sideLink} ${extra.sideButton}`}
+            onClick={() => void onLogout()}
+          >
+            <NavIcon d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
             <span>Se déconnecter</span>
           </button>
-        </nav>
-      </aside>
-      <main className={styles.main}>
-        {/* Téléphone : logo en haut de chaque écran, comme dans l'espace vendeur. */}
-        <div className={styles.phoneBrand}>
-          <LogoLink size={26} />
-          <span className={styles.tag}>Admin</span>
         </div>
-        {ready && showBack && (
-          <Link to="/admin" className={styles.back} aria-label="Retour à l’accueil">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M19 12H6m5-6-6 6 6 6"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            Accueil
-          </Link>
-        )}
+      </aside>
+      <header className={styles.top}>
+        <div className={styles.topInner}>
+          <div className={styles.topLeft}>
+            {ready && showBack ? (
+              <Link to="/admin" className={styles.back} aria-label="Retour à l’accueil">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M19 12H6m5-6-6 6 6 6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span>Accueil</span>
+              </Link>
+            ) : (
+              <LogoLink size={30} className={styles.topLogo} />
+            )}
+            <span className={styles.spacePill}>
+              <Icon name="shield" size={18} /> Espace Admin
+            </span>
+          </div>
+          <div className={styles.topActions}>
+            <Link
+              to="/"
+              className={styles.site}
+              aria-label="Voir le site Access Digital Groupe"
+              title="Voir le site"
+            >
+              <NavIcon d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" />
+            </Link>
+            {ready && (
+              <Link
+                to="/admin/messages"
+                className={`${styles.site} ${styles.chatLink}`}
+                aria-label={unread > 0 ? `Messages, ${unread} non lus` : 'Messages'}
+                title="Messages"
+              >
+                <Icon name="chat" size={20} />
+                {unread > 0 && <span className={styles.dot}>{unread}</span>}
+              </Link>
+            )}
+            <span className={styles.profile}>
+              <span className={styles.avatar} aria-hidden="true">
+                {name.trim().charAt(0).toUpperCase() || 'A'}
+              </span>
+              <span className={styles.profileText}>
+                <strong>{name}</strong>
+                <small>Administrateur</small>
+              </span>
+            </span>
+          </div>
+        </div>
+      </header>
+      <main className={styles.main}>
         {ready ? (
           <Outlet />
         ) : failed ? (
@@ -223,6 +252,19 @@ export function AdminLayout() {
           </p>
         )}
       </main>
+      <nav className={styles.tabs} aria-label="Navigation admin">
+        {NAV.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) => (isActive ? `${styles.tab} ${styles.active}` : styles.tab)}
+          >
+            <NavIcon d={item.d} />
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

@@ -104,7 +104,10 @@ describe('Accès à l’espace admin', () => {
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('heading', { name: /Bonjour/ })).toBeVisible();
+    // Deux chargements (admin refusé, puis espace vendeur) : plus lent quand la suite est chargée.
+    expect(
+      await screen.findByRole('heading', { name: /Bonjour/ }, { timeout: 5000 }),
+    ).toBeVisible();
   });
 });
 

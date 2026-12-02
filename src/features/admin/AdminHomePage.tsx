@@ -6,7 +6,12 @@ import { formatDate, formatDayTime } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
 import { Button } from '../../shared/ui';
 import { MANAGE } from '../../layouts/adminNav';
-import { logout } from '../auth/api';
+import { fetchMe, logout } from '../auth/api';
+import dash from '../home/Dashboard.module.css';
+import { IconSticker, ParcelSticker } from '../public/Stickers';
+import type { Motion } from '../public/Stickers';
+import { Icon as PublicIcon } from '../public/icons';
+import type { IconName as PublicIconName } from '../public/icons';
 import { TimelineChart } from '../charts/TimelineChart';
 import { usePolling } from '../orders/usePolling';
 import { fetchAdminIndicators, fetchAdminTimeline, fetchAdminTop, fetchWorkQueues } from './api';
@@ -54,6 +59,34 @@ const TODO: { key: QueueKey; label: string; to: string; icon: IconName }[] = [
   { key: 'disputes_open', label: 'Litiges à traiter', to: '/admin/litiges', icon: 'alert' },
 ];
 
+/** « Actions rapides » : les écrans de gestion en tuiles, comme l'accueil vendeur. */
+const QUICK_INFO: Record<string, { icon: PublicIconName; motion: Motion; text: string }> = {
+  '/admin/messages': { icon: 'chat', motion: 'bounce', text: 'Discussions avec les vendeurs' },
+  '/admin/communiques': {
+    icon: 'megaphone',
+    motion: 'wiggle',
+    text: 'Message à tous les vendeurs',
+  },
+  '/admin/stock-categories': {
+    icon: 'layers',
+    motion: 'float',
+    text: 'Produits et stock par rayon',
+  },
+  '/admin/produits': { icon: 'box', motion: 'wiggle', text: 'Ajouter, modifier, réapprovisionner' },
+  '/admin/abonnements': { icon: 'crown', motion: 'float', text: 'Niveaux et paiements' },
+  '/admin/litiges': { icon: 'shield', motion: 'none', text: 'Problèmes signalés' },
+  '/admin/villes': { icon: 'map', motion: 'drive', text: 'Quartiers, villes et tarifs' },
+  '/admin/formations': { icon: 'cap', motion: 'float', text: 'Liens par niveau' },
+  '/admin/journal': { icon: 'receipt', motion: 'none', text: 'Historique des actions' },
+  '/admin/reglages': { icon: 'settings', motion: 'none', text: 'Comptes et seuils' },
+};
+
+const QUICK = MANAGE.map((item) => ({
+  to: item.to,
+  label: item.label,
+  ...(QUICK_INFO[item.to] ?? { icon: 'sparkles' as const, motion: 'none' as const, text: '' }),
+}));
+
 /** Couleurs des rayons dans l'anneau (même ordre que la liste). */
 const DONUT = ['#0b8a5c', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
 
@@ -71,6 +104,13 @@ export function AdminHomePage() {
   const [top, setTop] = useState<AdminTop | null>(null);
   const [metric, setMetric] = useState<'sales' | 'orders'>('sales');
   const [failed, setFailed] = useState(false);
+  const [name, setName] = useState('');
+
+  useEffect(() => {
+    fetchMe()
+      .then((me) => setName(me.username))
+      .catch(() => undefined);
+  }, []);
 
   const load = useCallback(() => {
     fetchWorkQueues()
@@ -105,28 +145,41 @@ export function AdminHomePage() {
 
   return (
     <div className={`${styles.page} ${home.page}`}>
-      <div className={home.top}>
+      {/* Accueil comme l'espace vendeur : carte « Bonjour » et le chiffre le plus urgent. */}
+      <section className={dash.hero} aria-labelledby="hello">
         <div>
-          <h1 className={styles.title}>Tableau de bord</h1>
-          <p className={styles.muted}>{today}</p>
+          <h1 id="hello" className={dash.hello}>
+            Bonjour <span className={dash.name}>{name}</span> !{' '}
+            <span className={dash.wave} aria-hidden="true">
+              👋
+            </span>
+          </h1>
+          <p className={dash.heroLead}>Bienvenue dans l’espace admin ADG.</p>
+          <p className={dash.heroText}>
+            Tableau de bord du {today} : commandes, livraisons, vendeurs et commissions.
+          </p>
+          {queues &&
+            (queues.cash_to_confirm > 0 ? (
+              <Link to="/admin/livraisons" className={dash.due}>
+                Espèces à confirmer <strong>{queues.cash_to_confirm}</strong>
+              </Link>
+            ) : (
+              <Link to="/admin/commissions" className={dash.due}>
+                Commissions à verser <strong>{formatXof(queues.commissions_due_xof)}</strong>
+              </Link>
+            ))}
         </div>
-        {/* Téléphone seulement : sur ordinateur, ces liens sont dans le menu de gauche. */}
-        <button
-          type="button"
-          className={`${styles.textLink} ${home.phoneOnly}`}
-          onClick={() => void logout().finally(() => void navigate('/connexion'))}
-        >
-          Se déconnecter
-        </button>
-      </div>
+        <ParcelSticker size={120} className={dash.heroArt} />
+      </section>
 
-      <nav className={`${styles.chips} ${home.phoneOnly}`} aria-label="Gestion">
-        {MANAGE.map((item) => (
-          <Link key={item.to} to={item.to} className={home.manageLink}>
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      {/* Téléphone seulement : sur ordinateur, la déconnexion est dans le menu de gauche. */}
+      <button
+        type="button"
+        className={`${styles.textLink} ${home.phoneOnly} ${home.logout}`}
+        onClick={() => void logout().finally(() => void navigate('/connexion'))}
+      >
+        Se déconnecter
+      </button>
 
       {failed && !queues ? (
         <div className={styles.state}>
@@ -207,6 +260,26 @@ export function AdminHomePage() {
               to="/admin/stock-categories"
             />
           </ul>
+
+          <section aria-labelledby="quick">
+            <h2 id="quick" className={dash.sectionTitle}>
+              Actions rapides
+            </h2>
+            <ul className={`${dash.actions} ${home.quick}`}>
+              {QUICK.map((item) => (
+                <li key={item.to}>
+                  <Link to={item.to} className={dash.action}>
+                    <IconSticker name={item.icon} motion={item.motion} tone="soft" />
+                    <strong>{item.label}</strong>
+                    <span>{item.text}</span>
+                    <span className={dash.actionArrow} aria-hidden="true">
+                      <PublicIcon name="arrowRight" size={18} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
 
           {/* 2. Évolution et catégories */}
           <div className={home.rowWide}>
@@ -504,9 +577,7 @@ function Kpi({
     <>
       <span className={home.kpiHead}>
         <span>{label}</span>
-        <span className={home.kpiIcon}>
-          <Icon name={icon} />
-        </span>
+        <IconSticker name={KPI_ICONS[icon] ?? 'chart'} size="sm" motion="none" tone="soft" />
       </span>
       <strong>{value}</strong>
       {compare && <small>{compare}</small>}
@@ -525,6 +596,14 @@ function Kpi({
     </li>
   );
 }
+
+/** Icônes des chiffres clés : les mêmes que l'espace vendeur. */
+const KPI_ICONS: Partial<Record<IconName, PublicIconName>> = {
+  cash: 'wallet',
+  box: 'box',
+  chart: 'chart',
+  coins: 'coins',
+};
 
 function Sparkline({ values }: { values: number[] }) {
   const max = Math.max(1, ...values);

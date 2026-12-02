@@ -263,7 +263,7 @@ describe('SC-05 Connexion', () => {
     type('Mot de passe', 'secret');
     submit();
 
-    expect(await screen.findByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /Bonjour fondateur/ })).toBeVisible();
   });
 
   it('affiche la page publique à la racine, avec un lien vers la connexion', () => {
