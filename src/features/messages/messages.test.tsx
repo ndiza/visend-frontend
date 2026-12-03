@@ -182,7 +182,7 @@ describe('Stock par catégorie (admin)', () => {
       },
     });
 
-    expect(await screen.findByText('High-Tech')).toBeVisible();
+    expect(await screen.findByText('High-Tech', { selector: 'strong' })).toBeVisible();
     expect(screen.getByText(/2/, { selector: 'b' })).toBeVisible();
     const drone = screen.getByRole('link', { name: 'Drone' }).closest('tr') as HTMLElement;
     expect(within(drone).getByText('0 · rupture')).toBeVisible();

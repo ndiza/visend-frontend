@@ -97,6 +97,20 @@ describe('SC-17 Mes commissions (vendeur)', () => {
     );
   }
 
+  it('filtre les commissions à recevoir et versées', async () => {
+    renderSeller();
+    await screen.findByText('Client 1');
+    expect(screen.getByText('Client 2')).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Versées' }));
+    expect(screen.queryByText('Client 1')).toBeNull();
+    expect(screen.getByText('Client 2')).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'À recevoir' }));
+    expect(screen.getByText('Client 1')).toBeVisible();
+    expect(screen.queryByText('Client 2')).toBeNull();
+  });
+
   it('montre le résumé, le détail par exemplaire gardé et la retenue, sans code interne', async () => {
     renderSeller();
 

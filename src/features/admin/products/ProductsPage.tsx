@@ -19,6 +19,7 @@ const PRODUCT_STATUS: Record<AdminProduct['status'], [string, string | undefined
 export function ProductsPage() {
   const isStaff = useIsStaff();
   const [status, setStatus] = useState('');
+  const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [products, setProducts] = useState<AdminProduct[] | null>(null);
@@ -43,14 +44,14 @@ export function ProductsPage() {
 
   useEffect(() => {
     const id = ++request.current;
-    fetchAdminProducts({ status, search })
+    fetchAdminProducts({ status, search, category })
       .then((p) => {
         if (id === request.current) setProducts(p.results);
       })
       .catch(() => {
         if (id === request.current) setProducts([]);
       });
-  }, [status, search, reload]);
+  }, [status, search, category, reload]);
 
   return (
     <div className={styles.page}>
@@ -79,6 +80,20 @@ export function ProductsPage() {
           <option value="published">Publiés</option>
           <option value="draft">Brouillons</option>
           <option value="archived">Archivés</option>
+        </select>
+        <select
+          className={styles.select}
+          aria-label="Catégorie"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          <option value="">Toutes les catégories</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+          <option value="none">Autres (sans catégorie)</option>
         </select>
       </div>
       {!isStaff && (

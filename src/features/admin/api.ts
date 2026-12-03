@@ -287,8 +287,12 @@ export type ProductInput = Pick<
   | 'status'
 > & { category?: string | null };
 
-export const fetchAdminProducts = (params: { search?: string; status?: string }) =>
-  apiFetch<Page<AdminProduct>>(`/admin/products${qs({ ...params, page_size: 100 })}`);
+export const fetchAdminProducts = (params: {
+  search?: string;
+  status?: string;
+  /** Identifiant de catégorie, ou « none » pour « Autres ». */
+  category?: string;
+}) => apiFetch<Page<AdminProduct>>(`/admin/products${qs({ ...params, page_size: 100 })}`);
 export const fetchAdminProduct = (id: string) => apiFetch<AdminProduct>(`/admin/products/${id}`);
 export const createProduct = (body: ProductInput) => post<AdminProduct>('/admin/products', body);
 export const updateProduct = (id: string, body: Partial<ProductInput>) =>

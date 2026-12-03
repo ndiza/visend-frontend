@@ -17,6 +17,7 @@ import {
 import type { Commission, Payout } from './api';
 import { ActivityOverview } from './ActivityOverview';
 import styles from './Commissions.module.css';
+import orders from '../orders/Orders.module.css';
 
 /**
  * SC-17 devenu « Mon activité » (DEC-114) : chiffres clés et graphique en haut, puis
@@ -28,6 +29,8 @@ export function MyCommissionsPage() {
   const [commissions, setCommissions] = useState<Commission[] | null>(null);
   const [payouts, setPayouts] = useState<Payout[] | null>(null);
   const [failed, setFailed] = useState(false);
+  // Filtre de la liste « Par commande » (affichage seulement).
+  const [show, setShow] = useState<'all' | 'waiting' | 'paid'>('all');
 
   const load = useCallback(() => {
     Promise.all([fetchCommissionSummary(), fetchMyCommissions(), fetchMyPayouts()])
@@ -104,43 +107,80 @@ export function MyCommissionsPage() {
                 Pas encore de commission : elle apparaît dès que le client a payé.
               </p>
             )}
+            {commissions && commissions.length > 0 && (
+              <div className={orders.chips} role="group" aria-label="Filtrer les commissions">
+                {(
+                  [
+                    ['all', 'Toutes'],
+                    ['waiting', 'À recevoir'],
+                    ['paid', 'Versées'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={show === value}
+                    onClick={() => setShow(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {commissions &&
+              commissions.length > 0 &&
+              commissions.every((c) =>
+                show === 'all'
+                  ? false
+                  : show === 'paid'
+                    ? c.status !== 'paid'
+                    : c.status === 'paid',
+              ) && <p className={styles.empty}>Aucune commission dans ce filtre.</p>}
             <ul className={styles.list}>
-              {commissions?.map((c) => (
-                <li key={c.id} className={styles.item}>
-                  <div className={styles.itemTop}>
-                    <strong>{c.order.customer_name}</strong>
-                    <span className={`${styles.pill} ${styles[c.status]}`}>
-                      {COMMISSION_LABELS[c.status]}
-                    </span>
-                  </div>
-                  <p className={styles.muted}>
-                    {c.order.city} · commande du {formatShortDay(c.order.created_at)}
-                  </p>
-                  <ul className={styles.lines}>
-                    {c.lines.map((l) => (
-                      <li key={l.product_name}>
-                        <span>
-                          {l.quantity_kept} × {l.product_name}
-                        </span>
-                        <span>{formatXof(l.commission_xof)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {c.deducted_xof > 0 && (
-                    <p className={styles.deduction}>
-                      Retenue : {formatXof(c.deducted_xof)} (colis refusés hors de Dakar)
+              {commissions
+                ?.filter((c) =>
+                  show === 'all'
+                    ? true
+                    : show === 'paid'
+                      ? c.status === 'paid'
+                      : c.status !== 'paid',
+                )
+                .map((c) => (
+                  <li key={c.id} className={styles.item}>
+                    <div className={styles.itemTop}>
+                      <strong>{c.order.customer_name}</strong>
+                      <span className={`${styles.pill} ${styles[c.status]}`}>
+                        {COMMISSION_LABELS[c.status]}
+                      </span>
+                    </div>
+                    <p className={styles.muted}>
+                      {c.order.city} · commande du {formatShortDay(c.order.created_at)}
                     </p>
-                  )}
-                  <div className={styles.itemFoot}>
-                    <span>
-                      {c.status === 'paid'
-                        ? 'Versée'
-                        : `Due au plus tard le ${formatDayTime(c.due_at)}`}
-                    </span>
-                    <strong>{formatXof(c.net_xof)}</strong>
-                  </div>
-                </li>
-              ))}
+                    <ul className={styles.lines}>
+                      {c.lines.map((l) => (
+                        <li key={l.product_name}>
+                          <span>
+                            {l.quantity_kept} × {l.product_name}
+                          </span>
+                          <span>{formatXof(l.commission_xof)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {c.deducted_xof > 0 && (
+                      <p className={styles.deduction}>
+                        Retenue : {formatXof(c.deducted_xof)} (colis refusés hors de Dakar)
+                      </p>
+                    )}
+                    <div className={styles.itemFoot}>
+                      <span>
+                        {c.status === 'paid'
+                          ? 'Versée'
+                          : `Due au plus tard le ${formatDayTime(c.due_at)}`}
+                      </span>
+                      <strong>{formatXof(c.net_xof)}</strong>
+                    </div>
+                  </li>
+                ))}
             </ul>
           </section>
 

@@ -19,6 +19,8 @@ export function AdminMessagesPage() {
   const isStaff = useIsStaff();
   const { sellerId } = useParams();
   const [rows, setRows] = useState<ConversationRow[] | null>(null);
+  const [query, setQuery] = useState('');
+  const [unreadOnly, setUnreadOnly] = useState(false);
 
   const refresh = useCallback(() => {
     fetchConversations()
@@ -33,6 +35,16 @@ export function AdminMessagesPage() {
   }, [refresh]);
 
   const current = rows?.find((r) => r.seller_id === sellerId);
+  // Recherche d'un vendeur (nom ou téléphone) et discussions non lues seulement.
+  const needle = query.trim().toLowerCase();
+  const digits = needle.replace(/\D/g, '');
+  const shown = (rows ?? []).filter(
+    (r) =>
+      (!unreadOnly || r.unread > 0) &&
+      (!needle ||
+        r.seller_name.toLowerCase().includes(needle) ||
+        (digits.length >= 3 && (r.seller_phone ?? '').replace(/\D/g, '').includes(digits))),
+  );
   const load = useCallback(() => {
     const promise = fetchThread(sellerId ?? '');
     void promise.then(refresh, () => undefined); // la pastille « non lus » se met à jour
@@ -43,14 +55,37 @@ export function AdminMessagesPage() {
   return (
     <div className={admin.page}>
       <h1 className={admin.title}>Messages</h1>
+      {rows && rows.length > 0 && (
+        <div className={admin.tools}>
+          <input
+            className={admin.search}
+            type="search"
+            aria-label="Rechercher un vendeur"
+            placeholder="Nom ou téléphone du vendeur"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <span className={admin.chips}>
+            <button
+              type="button"
+              aria-pressed={unreadOnly}
+              onClick={() => setUnreadOnly((v) => !v)}
+            >
+              Non lus seulement
+            </button>
+          </span>
+        </div>
+      )}
       <div className={styles.inbox}>
         <ul className={styles.list} aria-label="Discussions">
           {rows === null ? (
             <li className={styles.convo}>Chargement…</li>
           ) : rows.length === 0 ? (
             <li className={styles.convo}>Aucun message de vendeur pour le moment.</li>
+          ) : shown.length === 0 ? (
+            <li className={styles.convo}>Aucune discussion ne correspond.</li>
           ) : (
-            rows.map((row) => (
+            shown.map((row) => (
               <li key={row.seller_id}>
                 <Link
                   to={`/admin/messages/${row.seller_id}`}

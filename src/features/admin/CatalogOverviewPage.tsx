@@ -19,6 +19,9 @@ const STATUS: Record<string, string> = {
 export function CatalogOverviewPage() {
   const [rows, setRows] = useState<CatalogOverviewRow[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [category, setCategory] = useState('');
+  const [query, setQuery] = useState('');
+  const [lowOnly, setLowOnly] = useState(false);
 
   useEffect(() => {
     fetchCatalogOverview()
@@ -26,12 +29,59 @@ export function CatalogOverviewPage() {
       .catch(() => setFailed(true));
   }, []);
 
+  // Filtres de l'écran (affichage seulement) : rayon, nom du produit, stock bas.
+  const key = (row: CatalogOverviewRow) => row.category?.id ?? 'autres';
+  const needle = query.trim().toLowerCase();
+  const filtering = needle !== '' || lowOnly;
+  const shown = (rows ?? [])
+    .filter((row) => !category || key(row) === category)
+    .map((row) => ({
+      ...row,
+      products: row.products.filter(
+        (p) => (!needle || p.name.toLowerCase().includes(needle)) && (!lowOnly || p.low_stock),
+      ),
+    }))
+    .filter((row) => !filtering || row.products.length > 0);
+
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Stock par catégorie</h1>
+      {rows && rows.length > 0 && (
+        <div className={styles.tools}>
+          <input
+            className={styles.search}
+            type="search"
+            aria-label="Rechercher un produit"
+            placeholder="Nom du produit"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select
+            className={styles.select}
+            aria-label="Catégorie"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="">Toutes les catégories</option>
+            {rows.map((row) => (
+              <option key={key(row)} value={key(row)}>
+                {row.category?.name ?? 'Autres'}
+              </option>
+            ))}
+          </select>
+          <span className={styles.chips}>
+            <button type="button" aria-pressed={lowOnly} onClick={() => setLowOnly((v) => !v)}>
+              Stock bas seulement
+            </button>
+          </span>
+        </div>
+      )}
       {failed && <p className={styles.muted}>Impossible de charger les produits.</p>}
       {rows === null && !failed && <p className={styles.muted}>Chargement…</p>}
-      {rows?.map((row) => {
+      {rows && filtering && shown.length === 0 && (
+        <p className={styles.muted}>Aucun produit ne correspond à ces filtres.</p>
+      )}
+      {shown.map((row) => {
         const name = row.category?.name ?? 'Autres';
         return (
           <details key={row.category?.id ?? 'autres'} className={own.group} open>
