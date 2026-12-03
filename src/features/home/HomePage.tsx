@@ -15,6 +15,7 @@ import { resendEmailConfirmation } from '../auth/api';
 import { useSeller } from '../seller/SellerContext';
 import { notify } from '../../shared/ui/notify';
 import { Dashboard } from './Dashboard';
+import { WelcomeCard } from './WelcomeCard';
 import styles from './HomePage.module.css';
 
 /**
@@ -23,7 +24,7 @@ import styles from './HomePage.module.css';
  * chacun avec son bouton « Commander ». Les chiffres et le graphique sont dans « Activité ».
  */
 export function HomePage() {
-  const { me, access } = useSeller();
+  const { me, access, refreshAccess } = useSeller();
   const [money, setMoney] = useState<CommissionSummary | null>(null);
   const [awaiting, setAwaiting] = useState(0);
   const [orderTotal, setOrderTotal] = useState<number | null>(null);
@@ -55,6 +56,9 @@ export function HomePage() {
 
   return (
     <div className={styles.page}>
+      {access.show_welcome && (
+        <WelcomeCard firstName={firstName} access={access} onClose={() => void refreshAccess?.()} />
+      )}
       <Dashboard
         firstName={firstName}
         access={access}

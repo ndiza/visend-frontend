@@ -16,6 +16,8 @@ export interface Access {
   can_upgrade: boolean;
   /** DEC-124/DEC-154 : paiement en ligne disponible (SasPay ; sinon, demande par WhatsApp). */
   online_payment?: boolean;
+  /** DEC-157 : message de bienvenue du premier abonnement, pas encore fermé. */
+  show_welcome?: boolean;
 }
 
 export interface OrderCount {
@@ -114,6 +116,9 @@ export interface LevelOption {
 export const fetchLevelOptions = () => apiFetch<LevelOption[]>('/seller/subscriptions/options');
 
 /** DEC-133 : au retour du paiement, relit chez le prestataire les paiements en attente. */
+/** DEC-157 : le vendeur ferme le message de bienvenue. */
+export const markWelcomeSeen = () => apiFetch<void>('/seller/welcome/seen', { method: 'POST' });
+
 export const syncPayments = () => apiFetch<void>('/seller/subscriptions/sync', { method: 'POST' });
 
 export const startCheckout = (level: number) =>
