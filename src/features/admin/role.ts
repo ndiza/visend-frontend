@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 
 /**
- * DEC-153 : rôle de la personne connectée dans l'espace admin. Un employé fait les tâches du
+ * DEC-156 : rôle de la personne connectée dans l'espace admin. Un employé fait les tâches du
  * quotidien, sans chiffre financier ni action sur l'argent. Confort d'affichage seulement :
  * le serveur refuse de toute façon ce qui est réservé à l'admin.
  */

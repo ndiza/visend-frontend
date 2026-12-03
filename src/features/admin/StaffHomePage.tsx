@@ -12,7 +12,7 @@ import type { WorkQueues } from './api';
 import styles from './Admin.module.css';
 import home from './AdminHome.module.css';
 
-/** Travail d'un employé (DEC-153) : des nombres de tâches, jamais de montant. */
+/** Travail d'un employé (DEC-156) : des nombres de tâches, jamais de montant. */
 const TASKS: { key: keyof WorkQueues; label: string; to: string; icon: IconName }[] = [
   {
     key: 'orders_to_confirm',

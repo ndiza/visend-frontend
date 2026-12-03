@@ -98,6 +98,6 @@ export function submitDocuments(input: DocumentsInput) {
  * actif tout de suite ; e-mail et compte de versement sont rappelés dans l'espace vendeur.
  */
 export function nextPathFor(me: Me): string {
-  // DEC-153 : les employés travaillent dans l'espace admin, avec un accès réduit.
+  // DEC-156 : les employés travaillent dans l'espace admin, avec un accès réduit.
   return me.role === 'admin' || me.role === 'staff' ? '/admin' : '/app';
 }

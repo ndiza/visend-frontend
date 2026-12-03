@@ -45,7 +45,7 @@ const NAV = [
   },
 ] as const;
 
-/** DEC-153 : onglets d'un employé (pas de Commissions ni de Vendeurs). */
+/** DEC-156 : onglets d'un employé (pas de Commissions ni de Vendeurs). */
 const STAFF_NAV = [
   NAV[0],
   NAV[1],

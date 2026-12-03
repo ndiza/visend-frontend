@@ -74,7 +74,7 @@ export function ProductEditPage() {
     fetchStockMovements(productId)
       .then(setMovements)
       .catch(() => setMovements([]));
-    // DEC-153 : le journal du produit montre des prix, il reste à l'admin.
+    // DEC-156 : le journal du produit montre des prix, il reste à l'admin.
     if (isStaff) return;
     fetchProductJournal(productId)
       .then(setJournal)
@@ -131,7 +131,7 @@ export function ProductEditPage() {
       visible_in_trial: form.trial,
       category: form.category || null,
     };
-    // DEC-153 : l'employé ne change aucun montant (refusé aussi par le serveur).
+    // DEC-156 : l'employé ne change aucun montant (refusé aussi par le serveur).
     const staffBody: Partial<ProductInput> = {
       name: body.name,
       description: body.description,

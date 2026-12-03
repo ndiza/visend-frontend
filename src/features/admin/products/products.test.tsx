@@ -269,7 +269,7 @@ describe('Aperçu vendeur', () => {
   });
 });
 
-describe('Produits vus par un employé (DEC-153)', () => {
+describe('Produits vus par un employé (DEC-156)', () => {
   const STAFF = { id: 'e1', role: 'staff', username: 'employe-awa', full_name: 'Awa' };
 
   it('modifie le texte sans voir ni changer aucun montant', async () => {

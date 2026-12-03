@@ -68,7 +68,7 @@ const DONUT = ['#0b8a5c', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6',
  * Tous les montants viennent de l'API.
  */
 export function AdminHomePage() {
-  // DEC-153 : un employé a son propre accueil, sans aucun chiffre financier.
+  // DEC-156 : un employé a son propre accueil, sans aucun chiffre financier.
   return useIsStaff() ? <StaffHomePage /> : <AdminDashboard />;
 }
 

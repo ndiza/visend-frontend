@@ -9,7 +9,7 @@ import styles from './Admin.module.css';
 import { ConfirmAction } from './Confirm';
 
 /**
- * Employés (DEC-153) : l'admin les ajoute ; chacun reçoit un e-mail pour choisir son mot de
+ * Employés (DEC-156) : l'admin les ajoute ; chacun reçoit un e-mail pour choisir son mot de
  * passe, puis se connecte. Ils font les tâches du quotidien sans voir aucun chiffre financier.
  */
 export function StaffPage() {

@@ -864,7 +864,7 @@ describe('Retour client après paiement (DEC-126)', () => {
   });
 });
 
-describe('Employés (DEC-153)', () => {
+describe('Employés (DEC-156)', () => {
   const STAFF = { id: 'e1', role: 'staff', username: 'employe-awa', full_name: 'Awa' };
   const asStaff = { 'GET /auth/me': { status: 200, body: STAFF } };
 

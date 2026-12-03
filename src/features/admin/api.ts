@@ -584,7 +584,7 @@ export const updateAnnouncement = (id: number, body: Partial<AnnouncementInput>)
 export const deleteAnnouncement = (id: number) =>
   apiFetch<null>(`/admin/announcements/${id}`, { method: 'DELETE' });
 
-/** Employés (DEC-153) : ajoutés par l'admin, ils se connectent sans s'inscrire. */
+/** Employés (DEC-156) : ajoutés par l'admin, ils se connectent sans s'inscrire. */
 export interface StaffMember {
   id: string;
   full_name: string;
