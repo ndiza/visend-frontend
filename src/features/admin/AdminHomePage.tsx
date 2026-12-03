@@ -16,6 +16,8 @@ import type { AdminIndicators, AdminTimeline, AdminTop, WorkQueues } from './api
 import styles from './Admin.module.css';
 import home from './AdminHome.module.css';
 import { MonthCard } from './MonthCard';
+import { useIsStaff } from './role';
+import { StaffHomePage } from './StaffHomePage';
 
 type QueueKey = Exclude<keyof WorkQueues, 'commissions_due_xof' | 'awaiting_seller_overdue'>;
 type Tone = 'green' | 'blue' | 'violet' | 'amber' | 'teal' | 'rose';
@@ -66,6 +68,11 @@ const DONUT = ['#0b8a5c', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6',
  * Tous les montants viennent de l'API.
  */
 export function AdminHomePage() {
+  // DEC-153 : un employé a son propre accueil, sans aucun chiffre financier.
+  return useIsStaff() ? <StaffHomePage /> : <AdminDashboard />;
+}
+
+function AdminDashboard() {
   const navigate = useNavigate();
   const [queues, setQueues] = useState<WorkQueues | null>(null);
   const [indicators, setIndicators] = useState<AdminIndicators | null>(null);

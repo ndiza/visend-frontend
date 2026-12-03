@@ -100,8 +100,8 @@ export function SubscriptionPage() {
 
       {payment === 'ok' && (
         <Notice tone="success" title="Paiement reçu">
-          Votre abonnement s’active dès que le paiement est confirmé, en général en
-          quelques secondes. Rechargez la page si votre niveau n’apparaît pas encore.
+          Votre abonnement s’active dès que le paiement est confirmé, en général en quelques
+          secondes. Rechargez la page si votre niveau n’apparaît pas encore.
         </Notice>
       )}
       {payment === 'echec' && (

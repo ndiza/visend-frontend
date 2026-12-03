@@ -9,6 +9,7 @@ import { confirmCash, confirmRefusedReturn, fetchAdminOrders } from '../api';
 import type { AdminOrder } from '../api';
 import { toDeliver } from '../../orders/orderText';
 import styles from '../Admin.module.css';
+import { useIsStaff } from '../role';
 import { ConfirmAction } from '../Confirm';
 
 type Lists = { shipping: AdminOrder[]; cash: AdminOrder[]; returns: AdminOrder[] };
@@ -18,6 +19,7 @@ type Lists = { shipping: AdminOrder[]; cash: AdminOrder[]; returns: AdminOrder[]
  * 24 h, DEC-47), produits refusés attendus au dépôt (DEC-91). Pensé pour le téléphone.
  */
 export function DeliveriesPage() {
+  const isStaff = useIsStaff();
   const [lists, setLists] = useState<Lists | null>(null);
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState<string>();
@@ -105,18 +107,22 @@ export function DeliveriesPage() {
                   {order.cash ? formatXof(order.cash.amount_xof) : '—'} encaissés le{' '}
                   {order.cash ? formatDayTime(order.cash.collected_at) : '—'}
                 </span>
-                <ConfirmAction
-                  label="Espèces reçues"
-                  question={
-                    <p>
-                      Confirmer la remise de {order.cash ? formatXof(order.cash.amount_xof) : ''}{' '}
-                      par {order.carrier.name || 'le livreur'} ? Le délai de 24 h ouvrées pour
-                      verser la commission démarre maintenant.
-                    </p>
-                  }
-                  confirmLabel="Oui, espèces reçues"
-                  onConfirm={() => cashReceived(order)}
-                />
+                {isStaff ? (
+                  <p className={styles.muted}>Remise à confirmer par l’administrateur.</p>
+                ) : (
+                  <ConfirmAction
+                    label="Espèces reçues"
+                    question={
+                      <p>
+                        Confirmer la remise de {order.cash ? formatXof(order.cash.amount_xof) : ''}{' '}
+                        par {order.carrier.name || 'le livreur'} ? Le délai de 24 h ouvrées pour
+                        verser la commission démarre maintenant.
+                      </p>
+                    }
+                    confirmLabel="Oui, espèces reçues"
+                    onConfirm={() => cashReceived(order)}
+                  />
+                )}
               </div>
             ))}
           </section>

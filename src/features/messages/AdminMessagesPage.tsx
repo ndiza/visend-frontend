@@ -7,6 +7,7 @@ import { fetchConversations, fetchThread, sendToSeller } from './api';
 import type { ConversationRow, Draft } from './api';
 import styles from './Chat.module.css';
 import { ChatThread } from './ChatThread';
+import { useIsStaff } from '../admin/role';
 
 const REFRESH_MS = 15_000;
 
@@ -15,6 +16,7 @@ const REFRESH_MS = 15_000;
  * récente en haut, pastille des non-lus) et la discussion ouverte, où l'admin répond.
  */
 export function AdminMessagesPage() {
+  const isStaff = useIsStaff();
   const { sellerId } = useParams();
   const [rows, setRows] = useState<ConversationRow[] | null>(null);
 
@@ -82,7 +84,7 @@ export function AdminMessagesPage() {
             <div className={styles.threadHead}>
               <strong>{current?.seller_name ?? 'Vendeur'}</strong>
               {current?.seller_phone && <span>{current.seller_phone}</span>}
-              <Link to={`/admin/vendeurs/${sellerId}`}>Fiche vendeur</Link>
+              {!isStaff && <Link to={`/admin/vendeurs/${sellerId}`}>Fiche vendeur</Link>}
             </div>
             <ChatThread
               key={sellerId}

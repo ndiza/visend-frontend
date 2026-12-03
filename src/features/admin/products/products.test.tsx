@@ -268,3 +268,44 @@ describe('Aperçu vendeur', () => {
     );
   });
 });
+
+describe('Produits vus par un employé (DEC-153)', () => {
+  const STAFF = { id: 'e1', role: 'staff', username: 'employe-awa', full_name: 'Awa' };
+
+  it('modifie le texte sans voir ni changer aucun montant', async () => {
+    const calls = renderAt(
+      '/admin/produits/p1',
+      detailRoutes({
+        'GET /auth/me': { status: 200, body: STAFF },
+        'PATCH /admin/products/p1': {
+          status: 200,
+          body: { ...PRODUCT, description: 'Bracelet noir' },
+        },
+      }),
+    );
+    await screen.findByDisplayValue('Écran couleur.');
+    expect(screen.queryByLabelText(/Prix d’achat/)).toBeNull();
+    expect(screen.queryByLabelText(/Prix de vente/)).toBeNull();
+    expect(screen.getByText(/modifiés par l’administrateur/)).toBeVisible();
+
+    type('Description', 'Bracelet noir');
+    click('Enregistrer');
+    await screen.findByText(/Produit enregistré/);
+    const body = sent(calls, 'PATCH /admin/products/p1');
+    expect(body).toMatchObject({ description: 'Bracelet noir' });
+    for (const key of ['price_xof', 'commission_xof', 'purchase_price_xof']) {
+      expect(body).not.toHaveProperty(key);
+    }
+    expect(calls.some((c) => c.key === 'GET /admin/products/p1/journal')).toBe(false);
+  });
+
+  it('ne propose ni « Nouveau produit » ni la gestion des catégories', async () => {
+    renderAt('/admin/produits', {
+      'GET /auth/me': { status: 200, body: STAFF },
+      'GET /admin/products': { status: 200, body: { count: 0, next: null, results: [] } },
+      'GET /admin/categories': { status: 200, body: [] },
+    });
+    await screen.findByRole('heading', { name: 'Produits' });
+    expect(screen.queryByRole('link', { name: /Nouveau produit/ })).toBeNull();
+  });
+});

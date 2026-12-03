@@ -5,6 +5,7 @@ import { formatXof } from '../../../shared/lib/money';
 import { fetchAdminProducts, fetchCategories } from '../api';
 import type { AdminCategory, AdminProduct } from '../api';
 import styles from '../Admin.module.css';
+import { useIsStaff } from '../role';
 import { CategoriesPanel } from './CategoriesPanel';
 import list from './ProductList.module.css';
 
@@ -16,6 +17,7 @@ const PRODUCT_STATUS: Record<AdminProduct['status'], [string, string | undefined
 
 /** SC-32 : produits du catalogue, avec stock et niveau à partir duquel ils sont visibles. */
 export function ProductsPage() {
+  const isStaff = useIsStaff();
   const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
@@ -54,9 +56,11 @@ export function ProductsPage() {
     <div className={styles.page}>
       <div className={styles.head}>
         <h1 className={styles.title}>Produits</h1>
-        <Link className={styles.textLink} to="/admin/produits/nouveau">
-          + Nouveau produit
-        </Link>
+        {!isStaff && (
+          <Link className={styles.textLink} to="/admin/produits/nouveau">
+            + Nouveau produit
+          </Link>
+        )}
       </div>
       <div className={styles.tools}>
         <input
@@ -79,13 +83,15 @@ export function ProductsPage() {
           <option value="archived">Archivés</option>
         </select>
       </div>
-      <CategoriesPanel
-        categories={categories}
-        onChange={() => {
-          loadCategories();
-          setReload((n) => n + 1);
-        }}
-      />
+      {!isStaff && (
+        <CategoriesPanel
+          categories={categories}
+          onChange={() => {
+            loadCategories();
+            setReload((n) => n + 1);
+          }}
+        />
+      )}
       {products === null ? (
         <p className={styles.muted}>Chargement…</p>
       ) : products.length === 0 ? (

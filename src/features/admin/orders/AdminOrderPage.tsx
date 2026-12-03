@@ -12,6 +12,7 @@ import type { AdminOrder, JournalEntry } from '../api';
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
 import { CustomerReturnCard } from './CustomerReturnCard';
+import { useIsStaff } from '../role';
 import { Journal } from '../Journal';
 import { MissingCard } from './MissingCard';
 
@@ -23,6 +24,7 @@ const STEP_BUTTONS: Record<string, string> = {
 
 /** A3 : détail admin d'une commande. Les boutons d'étape viennent du serveur (next_steps). */
 export function AdminOrderPage() {
+  const isStaff = useIsStaff();
   const { orderId = '' } = useParams();
   const [order, setOrder] = useState<AdminOrder | null>(null);
   const [journal, setJournal] = useState<JournalEntry[] | null>(null);
@@ -273,7 +275,7 @@ export function AdminOrderPage() {
               }}
             />
           )}
-          {order.commission && (
+          {order.commission && !isStaff && (
             <CustomerReturnCard
               order={order}
               onDone={(updated) => {

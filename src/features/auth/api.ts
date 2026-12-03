@@ -5,8 +5,10 @@ export type SellerStatus = 'pending_review' | 'approved' | 'rejected' | 'suspend
 
 export interface Me {
   id: string;
-  role: 'seller' | 'admin';
+  role: 'seller' | 'admin' | 'staff';
   username: string;
+  /** Admin et employés : nom affiché dans l'en-tête. */
+  full_name?: string;
   email?: string;
   seller?: {
     full_name: string;
@@ -96,5 +98,6 @@ export function submitDocuments(input: DocumentsInput) {
  * actif tout de suite ; e-mail et compte de versement sont rappelés dans l'espace vendeur.
  */
 export function nextPathFor(me: Me): string {
-  return me.role === 'admin' ? '/admin' : '/app';
+  // DEC-153 : les employés travaillent dans l'espace admin, avec un accès réduit.
+  return me.role === 'admin' || me.role === 'staff' ? '/admin' : '/app';
 }

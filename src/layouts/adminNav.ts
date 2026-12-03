@@ -41,6 +41,11 @@ export const MANAGE = [
     d: 'M2 9.5 12 5l10 4.5L12 14 2 9.5Zm4 2v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9.5v5',
   },
   {
+    to: '/admin/employes',
+    label: 'Employés',
+    d: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20a6.5 6.5 0 0 1 13 0M17 8v6M14 11h6',
+  },
+  {
     to: '/admin/journal',
     label: 'Journal',
     d: 'M6 4h10l3 3v13H6zM9 10h7M9 14h7M9 18h4',

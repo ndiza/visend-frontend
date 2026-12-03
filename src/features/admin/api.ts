@@ -583,3 +583,23 @@ export const updateAnnouncement = (id: number, body: Partial<AnnouncementInput>)
   });
 export const deleteAnnouncement = (id: number) =>
   apiFetch<null>(`/admin/announcements/${id}`, { method: 'DELETE' });
+
+/** Employés (DEC-153) : ajoutés par l'admin, ils se connectent sans s'inscrire. */
+export interface StaffMember {
+  id: string;
+  full_name: string;
+  email: string;
+  is_active: boolean;
+  /** Mot de passe pas encore choisi : le lien reçu par e-mail n'a pas servi. */
+  invitation_pending: boolean;
+  date_joined: string;
+  last_login: string | null;
+}
+
+export const fetchStaff = () => apiFetch<StaffMember[]>('/admin/staff');
+export const createStaff = (body: { full_name: string; email: string }) =>
+  post<StaffMember & { email_sent: boolean }>('/admin/staff', body);
+export const setStaffActive = (id: string, isActive: boolean) =>
+  post<StaffMember>(`/admin/staff/${id}/active`, { is_active: isActive });
+export const resendStaffInvitation = (id: string) =>
+  post<{ email_sent: boolean }>(`/admin/staff/${id}/invitation`, {});

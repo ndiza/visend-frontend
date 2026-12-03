@@ -9,6 +9,7 @@ import { ApiError } from '../shared/api/client';
 import { Button, LogoLink } from '../shared/ui';
 import extra from './AdminLayout.module.css';
 import { MANAGE } from './adminNav';
+import { staffCanOpen, TeamRoleContext } from '../features/admin/role';
 import styles from './SellerLayout.module.css';
 
 const NAV = [
@@ -42,6 +43,20 @@ const NAV = [
     end: false,
     d: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20a6.5 6.5 0 0 1 13 0M16 11a3 3 0 1 0 0-6M18 20a5.5 5.5 0 0 0-2.5-4.6',
   },
+] as const;
+
+/** DEC-153 : onglets d'un employé (pas de Commissions ni de Vendeurs). */
+const STAFF_NAV = [
+  NAV[0],
+  NAV[1],
+  NAV[2],
+  {
+    to: '/admin/produits',
+    label: 'Produits',
+    end: false,
+    d: 'M4 7.5 12 4l8 3.5v9L12 20l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v9',
+  },
+  { to: '/admin/messages', label: 'Messages', end: false, d: 'M4 5h16v11H9l-5 4V5Z' },
 ] as const;
 
 /**
@@ -97,7 +112,7 @@ export function AdminLayout() {
   const load = useCallback(() => {
     fetchMe()
       .then((current) => {
-        if (current.role !== 'admin') {
+        if (current.role !== 'admin' && current.role !== 'staff') {
           void navigate(nextPathFor(current), { replace: true });
           return;
         }
@@ -119,14 +134,19 @@ export function AdminLayout() {
     void navigate('/connexion');
   }
 
-  const name = me?.username ?? '';
+  const staff = me?.role === 'staff';
+  const name = me?.full_name || me?.username || '';
+  // Rien tant que le rôle n'est pas connu : un employé ne voit jamais, même un instant, les
+  // onglets réservés à l'admin.
+  const nav = !me ? [] : staff ? STAFF_NAV : NAV;
+  const manage = !me ? [] : staff ? MANAGE.filter((item) => staffCanOpen(item.to)) : MANAGE;
 
   return (
     <div className={styles.shell}>
       <aside className={styles.side}>
         <LogoLink size={32} tone="light" className={styles.sideBrand} />
         <nav className={styles.sideNav} aria-label="Menu admin">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -142,7 +162,7 @@ export function AdminLayout() {
         </nav>
         <nav className={styles.sideNav} aria-label="Menu de gestion">
           <p className={extra.sideLabel}>Gestion</p>
-          {MANAGE.map((item) => (
+          {manage.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -224,7 +244,7 @@ export function AdminLayout() {
               </span>
               <span className={styles.profileText}>
                 <strong>{name}</strong>
-                <small>Administrateur</small>
+                <small>{staff ? 'Employé' : 'Administrateur'}</small>
               </span>
             </span>
           </div>
@@ -232,7 +252,16 @@ export function AdminLayout() {
       </header>
       <main className={styles.main}>
         {ready ? (
-          <Outlet />
+          <TeamRoleContext.Provider value={staff ? 'staff' : 'admin'}>
+            {staff && !staffCanOpen(pathname) ? (
+              <div className={styles.state}>
+                <p>Cet écran est réservé à l’administrateur.</p>
+                <Link to="/admin">Retour à l’accueil</Link>
+              </div>
+            ) : (
+              <Outlet />
+            )}
+          </TeamRoleContext.Provider>
         ) : failed ? (
           <div className={styles.state}>
             <p>Impossible de charger l’espace admin.</p>
@@ -253,7 +282,7 @@ export function AdminLayout() {
         )}
       </main>
       <nav className={styles.tabs} aria-label="Navigation admin">
-        {NAV.map((item) => (
+        {nav.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

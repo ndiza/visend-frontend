@@ -15,6 +15,7 @@ import {
 } from '../api';
 import type { AdminOrder, DeliveryQuote, ReceivingAccounts } from '../api';
 import styles from '../Admin.module.css';
+import { useIsStaff } from '../role';
 import { ConfirmAction } from '../Confirm';
 import { keptList } from '../kept';
 import { KeptEditor } from '../KeptEditor';
@@ -28,6 +29,7 @@ type Wallet = 'wave' | 'orange_money';
  * transporteur. Le colis n'est jamais remis sur la foi de l'écran du client.
  */
 export function OutsideDeliveryPage() {
+  const isStaff = useIsStaff();
   const { orderId = '' } = useParams();
   const [order, setOrder] = useState<AdminOrder | null>(null);
   const [accounts, setAccounts] = useState<ReceivingAccounts | null>(null);
@@ -231,44 +233,46 @@ export function OutsideDeliveryPage() {
             )}
           </Card>
 
-          <Card>
-            <h2 className={styles.cardTitle}>
-              3. Paiement reçu sur le compte d’Access Digital Groupe
-            </h2>
-            <ChoiceGroup
-              legend="Reçu sur"
-              name="wallet"
-              value={wallet}
-              onChange={setWallet}
-              options={[
-                { value: 'wave', label: 'Wave' },
-                { value: 'orange_money', label: 'Orange Money' },
-              ]}
-            />
-            <TextField
-              label="Montant reçu (F CFA)"
-              inputMode="numeric"
-              hint="Tapez le montant de la notification Wave ou Orange Money : la plateforme vérifie l’écart."
-              value={received}
-              error={errors.received}
-              onChange={(e) => {
-                setReceived(e.target.value);
-                setErrors((x) => omit(x, 'received'));
-              }}
-            />
-            <TextField
-              label="Référence de la transaction"
-              value={reference}
-              error={errors.reference}
-              onChange={(e) => {
-                setReference(e.target.value);
-                setErrors((x) => omit(x, 'reference'));
-              }}
-            />
-            <Button arrow aria-busy={busy} onClick={() => void confirmPayment()}>
-              {busy ? 'Vérification…' : 'Confirmer le paiement reçu'}
-            </Button>
-          </Card>
+          {!isStaff && (
+            <Card>
+              <h2 className={styles.cardTitle}>
+                3. Paiement reçu sur le compte d’Access Digital Groupe
+              </h2>
+              <ChoiceGroup
+                legend="Reçu sur"
+                name="wallet"
+                value={wallet}
+                onChange={setWallet}
+                options={[
+                  { value: 'wave', label: 'Wave' },
+                  { value: 'orange_money', label: 'Orange Money' },
+                ]}
+              />
+              <TextField
+                label="Montant reçu (F CFA)"
+                inputMode="numeric"
+                hint="Tapez le montant de la notification Wave ou Orange Money : la plateforme vérifie l’écart."
+                value={received}
+                error={errors.received}
+                onChange={(e) => {
+                  setReceived(e.target.value);
+                  setErrors((x) => omit(x, 'received'));
+                }}
+              />
+              <TextField
+                label="Référence de la transaction"
+                value={reference}
+                error={errors.reference}
+                onChange={(e) => {
+                  setReference(e.target.value);
+                  setErrors((x) => omit(x, 'reference'));
+                }}
+              />
+              <Button arrow aria-busy={busy} onClick={() => void confirmPayment()}>
+                {busy ? 'Vérification…' : 'Confirmer le paiement reçu'}
+              </Button>
+            </Card>
+          )}
         </>
       )}
 

@@ -863,3 +863,84 @@ describe('Retour client après paiement (DEC-126)', () => {
     });
   });
 });
+
+describe('Employés (DEC-153)', () => {
+  const STAFF = { id: 'e1', role: 'staff', username: 'employe-awa', full_name: 'Awa' };
+  const asStaff = { 'GET /auth/me': { status: 200, body: STAFF } };
+
+  it('l’admin ajoute un employé, qui reçoit un lien pour choisir son mot de passe', async () => {
+    const calls = renderAt('/admin/employes', {
+      'GET /admin/staff': { status: 200, body: [] },
+      'POST /admin/staff': {
+        status: 201,
+        body: {
+          id: 'e1',
+          full_name: 'Awa Ndiaye',
+          email: 'awa@example.com',
+          is_active: true,
+          invitation_pending: true,
+          date_joined: '2026-12-03T10:00:00Z',
+          last_login: null,
+          email_sent: true,
+        },
+      },
+    });
+    await screen.findByText('Aucun employé pour le moment.');
+    type('Nom complet', 'Awa Ndiaye');
+    type('Adresse e-mail', 'awa@example.com');
+    click('Ajouter');
+
+    expect(await screen.findByText(/Un e-mail lui a été envoyé/)).toBeVisible();
+    expect(sent(calls, 'POST /admin/staff')).toEqual({
+      full_name: 'Awa Ndiaye',
+      email: 'awa@example.com',
+    });
+  });
+
+  it('l’employé arrive sur ses tâches, sans aucun montant', async () => {
+    renderAt('/admin', {
+      ...asStaff,
+      'GET /admin/dashboard': {
+        status: 200,
+        body: { orders_to_confirm: 3, orders_to_prepare: 0, disputes_open: 1 },
+      },
+    });
+
+    expect(await screen.findByRole('heading', { name: /Bonjour Awa/ })).toBeVisible();
+    expect(await screen.findByText('Commandes à confirmer')).toBeVisible();
+    expect(screen.getByText('Litiges à traiter')).toBeVisible();
+    expect(text()).not.toMatch(/F\s?CFA|Commissions|Ventes|Marge/);
+    // Ni Commissions ni Vendeurs dans ses onglets.
+    const tabs = screen.getByRole('navigation', { name: 'Navigation admin' });
+    expect(tabs.textContent).not.toMatch(/Commissions|Vendeurs/);
+    expect(tabs.textContent).toMatch(/Produits/);
+  });
+
+  it('un écran réservé à l’admin reste fermé à l’employé', async () => {
+    renderAt('/admin/commissions', asStaff);
+    expect(await screen.findByText('Cet écran est réservé à l’administrateur.')).toBeVisible();
+  });
+
+  it('l’employé saisit les livraisons mais ne confirme pas les espèces', async () => {
+    const delivered = adminOrder({
+      status: 'delivered',
+      delivery: { city: 'Dakar', is_dakar: true, transport_fee_xof: 0 },
+      carrier: { kind: 'visend_courier', name: 'Ibrahima' },
+      cash: {
+        amount_xof: 25_000,
+        collected_at: '2026-11-16T08:00:00Z',
+        remitted_at: null,
+        overdue: false,
+      },
+    });
+    renderAt('/admin/livraisons', {
+      ...asStaff,
+      'GET /admin/orders?zone=dakar&status=shipping': page([]),
+      'GET /admin/orders?zone=dakar&status=delivered': page([delivered]),
+      'GET /admin/orders?refused_return_pending=true': page([]),
+    });
+
+    expect(await screen.findByText('Remise à confirmer par l’administrateur.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Espèces reçues' })).toBeNull();
+  });
+});
