@@ -28,7 +28,7 @@ type Plan = PublicHome['plans'][number];
  * Mon abonnement : tous les niveaux, celui du vendeur mis en avant (comme les autres SaaS).
  * Prix et niveau viennent de l'API ; aucune règle côté client (DEC-21, DEC-23 : un niveau
  * ouvre les produits dont la commission va jusqu'à son prix, et ceux des niveaux inférieurs).
- * Paiement en ligne Bictorys quand il est configuré (DEC-124), sinon WhatsApp (DEC-94).
+ * Paiement en ligne (SasPay, DEC-154) quand il est configuré, sinon WhatsApp (DEC-94).
  * Changer de niveau (DEC-130, comme les autres SaaS) : monter prend effet tout de suite et se
  * paie au prorata jusqu'à l'échéance ; descendre prend effet à l'échéance. Les montants
  * viennent du serveur (/seller/subscriptions/options), jamais d'un calcul à l'écran.
@@ -100,7 +100,7 @@ export function SubscriptionPage() {
 
       {payment === 'ok' && (
         <Notice tone="success" title="Paiement reçu">
-          Votre abonnement s’active dès que Bictorys nous confirme le paiement, en général en
+          Votre abonnement s’active dès que le paiement est confirmé, en général en
           quelques secondes. Rechargez la page si votre niveau n’apparaît pas encore.
         </Notice>
       )}
@@ -199,7 +199,7 @@ export function SubscriptionPage() {
 
       <p className={styles.note}>
         {access.online_payment
-          ? 'Paiement sécurisé par Bictorys : Wave, Orange Money ou carte. Votre abonnement s’active dès le paiement confirmé.'
+          ? 'Paiement en ligne sécurisé : Wave, Orange Money ou carte. Les frais de paiement s’ajoutent au prix. Votre abonnement s’active dès le paiement confirmé.'
           : 'Pour l’instant, votre abonnement est activé par notre équipe : le bouton vous ouvre une conversation WhatsApp avec votre demande.'}
       </p>
     </div>

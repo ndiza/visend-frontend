@@ -14,7 +14,7 @@ export interface Access {
   reason: string;
   renewal_reminder: 'soon' | 'today' | null;
   can_upgrade: boolean;
-  /** DEC-124 : paiement en ligne Bictorys disponible (sinon, demande par WhatsApp). */
+  /** DEC-124/DEC-154 : paiement en ligne disponible (SasPay ; sinon, demande par WhatsApp). */
   online_payment?: boolean;
 }
 
@@ -96,7 +96,7 @@ export interface SellerNotification {
 
 export const fetchNotifications = () => apiFetch<SellerNotification[]>('/seller/notifications');
 
-/** DEC-124 : démarre le paiement en ligne d'un mois au niveau choisi (lien Bictorys). */
+/** DEC-124/DEC-154 : démarre le paiement en ligne au niveau choisi (lien du prestataire). */
 /** DEC-130 : prix de chaque niveau pour ce vendeur, maintenant (calculé par le serveur). */
 export interface LevelOption {
   level: number;

@@ -134,7 +134,7 @@ describe('Reçu de paiement (DEC-125)', () => {
 });
 
 describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
-  it('« Passer au Niveau 3 » ouvre le paiement Bictorys quand il est disponible', async () => {
+  it('« Passer au Niveau 3 » ouvre le paiement en ligne quand il est disponible', async () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign });
     const calls = mockApi({
