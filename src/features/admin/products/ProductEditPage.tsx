@@ -27,9 +27,7 @@ import type {
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
 import { Journal } from '../Journal';
-import { formatXof } from '../../../shared/lib/money';
 import { notify } from '../../../shared/ui/notify';
-import { useIsStaff } from '../role';
 
 type Form = {
   name: string;
@@ -49,7 +47,6 @@ const toInt = (v: string) => Number(v.replace(/\D/g, ''));
 export function ProductEditPage() {
   const { productId } = useParams();
   const isNew = !productId;
-  const isStaff = useIsStaff();
   const navigate = useNavigate();
   const [product, setProduct] = useState<AdminProduct | null>(null);
   const [form, setForm] = useState<Form>({
@@ -74,12 +71,10 @@ export function ProductEditPage() {
     fetchStockMovements(productId)
       .then(setMovements)
       .catch(() => setMovements([]));
-    // DEC-156 : le journal du produit montre des prix, il reste à l'admin.
-    if (isStaff) return;
     fetchProductJournal(productId)
       .then(setJournal)
       .catch(() => setJournal([]));
-  }, [productId, isStaff]);
+  }, [productId]);
 
   useEffect(() => {
     fetchCategories()
@@ -112,12 +107,9 @@ export function ProductEditPage() {
     const found: typeof errors = {};
     if (!form.name.trim()) found.name = 'Indiquez le nom.';
     if (!form.description.trim()) found.description = 'Indiquez une description.';
-    if (!isStaff) {
-      if (!toInt(form.price)) found.price = 'Indiquez le prix de vente, en F CFA.';
-      if (!toInt(form.commission))
-        found.commission = 'Indiquez la commission du vendeur, en F CFA.';
-      if (!toInt(form.purchase)) found.purchase = 'Indiquez le prix d’achat, en F CFA.';
-    }
+    if (!toInt(form.price)) found.price = 'Indiquez le prix de vente, en F CFA.';
+    if (!toInt(form.commission)) found.commission = 'Indiquez la commission du vendeur, en F CFA.';
+    if (!toInt(form.purchase)) found.purchase = 'Indiquez le prix d’achat, en F CFA.';
     setErrors(found);
     if (Object.keys(found).length) return;
     const body: ProductInput = {
@@ -131,19 +123,12 @@ export function ProductEditPage() {
       visible_in_trial: form.trial,
       category: form.category || null,
     };
-    // DEC-156 : l'employé ne change aucun montant (refusé aussi par le serveur).
-    const staffBody: Partial<ProductInput> = {
-      name: body.name,
-      description: body.description,
-      status: body.status,
-      category: body.category ?? null,
-    };
     try {
       if (isNew) {
         const created = await createProduct(body);
         void navigate(`/admin/produits/${created.id}`, { replace: true });
       } else if (productId) {
-        setProduct(await updateProduct(productId, isStaff ? staffBody : body));
+        setProduct(await updateProduct(productId, body));
         setNotice(undefined); // la confirmation s'affiche en notification
         reloadSide();
       }
@@ -187,33 +172,23 @@ export function ProductEditPage() {
             <h2 className={styles.cardTitle}>Fiche</h2>
             <TextField label="Nom" {...field('name')} />
             <TextField label="Description" {...field('description')} />
-            {isStaff ? (
-              <p className={styles.muted}>
-                Prix de vente : <strong>{product ? formatXof(product.price_xof) : '…'}</strong> ·
-                commission : <strong>{product ? formatXof(product.commission_xof) : '…'}</strong>.
-                Les montants sont modifiés par l’administrateur.
-              </p>
-            ) : (
-              <>
-                <TextField
-                  label="Prix de vente au client (F CFA)"
-                  inputMode="numeric"
-                  {...field('price')}
-                />
-                <TextField
-                  label="Commission du vendeur (F CFA)"
-                  inputMode="numeric"
-                  hint="Elle décide aussi des niveaux qui voient le produit."
-                  {...field('commission')}
-                />
-                <TextField
-                  label="Prix d’achat (F CFA)"
-                  inputMode="numeric"
-                  hint="Obligatoire. Visible par l’admin seulement, sert au calcul de la marge."
-                  {...field('purchase')}
-                />
-              </>
-            )}
+            <TextField
+              label="Prix de vente au client (F CFA)"
+              inputMode="numeric"
+              {...field('price')}
+            />
+            <TextField
+              label="Commission du vendeur (F CFA)"
+              inputMode="numeric"
+              hint="Elle décide aussi des niveaux qui voient le produit."
+              {...field('commission')}
+            />
+            <TextField
+              label="Prix d’achat (F CFA)"
+              inputMode="numeric"
+              hint="Obligatoire. Visible par l’admin seulement, sert au calcul de la marge."
+              {...field('purchase')}
+            />
             <label className={styles.selectField}>
               <span>Catégorie</span>
               <select
@@ -268,7 +243,7 @@ export function ProductEditPage() {
                 reloadSide();
               }}
             />
-            {!isStaff && <Journal entries={journal} />}
+            <Journal entries={journal} />
           </div>
         )}
       </div>

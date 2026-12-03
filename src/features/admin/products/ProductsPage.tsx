@@ -56,11 +56,9 @@ export function ProductsPage() {
     <div className={styles.page}>
       <div className={styles.head}>
         <h1 className={styles.title}>Produits</h1>
-        {!isStaff && (
-          <Link className={styles.textLink} to="/admin/produits/nouveau">
-            + Nouveau produit
-          </Link>
-        )}
+        <Link className={styles.textLink} to="/admin/produits/nouveau">
+          + Nouveau produit
+        </Link>
       </div>
       <div className={styles.tools}>
         <input
