@@ -145,41 +145,45 @@ export function AdminLayout() {
     <div className={styles.shell}>
       <aside className={styles.side}>
         <LogoLink size={32} tone="light" className={styles.sideBrand} />
-        <nav className={styles.sideNav} aria-label="Menu admin">
-          {nav.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                isActive ? `${styles.sideLink} ${styles.sideActive}` : styles.sideLink
-              }
-            >
-              <NavIcon d={item.d} />
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
-        </nav>
-        <nav className={styles.sideNav} aria-label="Menu de gestion">
-          <p className={extra.sideLabel}>Gestion</p>
-          {manage.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                isActive ? `${styles.sideLink} ${styles.sideActive}` : styles.sideLink
-              }
-            >
-              <NavIcon d={item.d} />
-              <span>{item.label}</span>
-              {item.to === '/admin/messages' && unread > 0 && (
-                <span className={styles.count} aria-label={`${unread} non lus`}>
-                  {unread}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+        {ready && (
+          <>
+            <nav className={styles.sideNav} aria-label="Menu admin">
+              {nav.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    isActive ? `${styles.sideLink} ${styles.sideActive}` : styles.sideLink
+                  }
+                >
+                  <NavIcon d={item.d} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </nav>
+            <nav className={styles.sideNav} aria-label="Menu de gestion">
+              <p className={extra.sideLabel}>Gestion</p>
+              {manage.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    isActive ? `${styles.sideLink} ${styles.sideActive}` : styles.sideLink
+                  }
+                >
+                  <NavIcon d={item.d} />
+                  <span>{item.label}</span>
+                  {item.to === '/admin/messages' && unread > 0 && (
+                    <span className={styles.count} aria-label={`${unread} non lus`}>
+                      {unread}
+                    </span>
+                  )}
+                </NavLink>
+              ))}
+            </nav>
+          </>
+        )}
         <div className={`${styles.sideNav} ${extra.sideFoot}`}>
           <Link to="/" className={styles.sideLink}>
             <NavIcon d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" />
@@ -260,6 +264,19 @@ export function AdminLayout() {
               </div>
             ) : (
               <Outlet />
+            )}
+            {pathname.replace(/\/+$/, '') === '/admin' && (
+              <nav className={extra.quickManage} aria-label="Gestion rapide">
+                <p className={extra.sideLabel}>Gestion</p>
+                <div className={extra.quickManageGrid}>
+                  {manage.map((item) => (
+                    <Link key={item.to} to={item.to} className={extra.quickManageItem}>
+                      <NavIcon d={item.d} />
+                      <span>{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </nav>
             )}
           </TeamRoleContext.Provider>
         ) : failed ? (

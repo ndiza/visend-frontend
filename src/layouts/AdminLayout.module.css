@@ -30,3 +30,51 @@
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 3px;
 }
+
+/*
+ * B8 : point d'accès mobile aux pages de gestion. Sur ordinateur, le menu « Gestion » de la
+ * colonne de gauche suffit déjà (voir SellerLayout.module.css) : cette section est inutile et
+ * masquée à partir de 900px, pour ne pas dupliquer la navigation.
+ */
+.quickManage {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--glass-border);
+}
+
+.quickManage .sideLabel {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.quickManageGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.quickManageItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.quickManageItem:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+@media (width >= 900px) {
+  .quickManage {
+    display: none;
+  }
+}
