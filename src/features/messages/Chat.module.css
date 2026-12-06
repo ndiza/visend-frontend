@@ -77,8 +77,8 @@
   max-width: 320px;
   max-height: 320px;
   border-radius: 10px;
-  object-fit: cover;
-  background: #000;
+  object-fit: contain;
+  background: var(--color-brand-primary-subtle);
 }
 
 .order {

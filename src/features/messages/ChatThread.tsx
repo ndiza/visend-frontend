@@ -178,7 +178,7 @@ export function ChatThread({
             <input
               ref={fileInput}
               type="file"
-              accept="image/jpeg,image/png,image/webp,video/mp4"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
           </label>
