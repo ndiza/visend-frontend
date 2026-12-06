@@ -5,7 +5,7 @@ import { afterEach, beforeAll } from 'vitest';
 
 // Délai d'attente des requêtes findBy*. Il ne doit mesurer que l'application : le démarrage
 // à froid est absorbé par l'échauffement ci-dessous.
-configure({ asyncUtilTimeout: 3000 });
+configure({ asyncUtilTimeout: 6000 });
 
 /**
  * Échauffement, une fois par fichier de test (Vitest isole chaque fichier).

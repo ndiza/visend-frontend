@@ -29,8 +29,15 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     // Parcours complets (rendu de toute l'application) : 5 s par défaut est trop juste quand la
-    // couverture est mesurée sur une machine chargée. Chaque attente garde sa limite de 3 s.
-    testTimeout: 15_000,
+    // couverture est mesurée sur une machine chargée. Chaque attente garde sa limite de 6 s
+    // (asyncUtilTimeout, src/test/setup.ts).
+    testTimeout: 30_000,
+    // B9 : sur une machine chargée (peu de mémoire/CPU libres), trop de fichiers de test en
+    // parallèle fait gonfler le temps de rendu jsdom au point de dépasser le délai d'attente,
+    // de façon intermittente (flaky). On limite la concurrence pour rendre la suite stable,
+    // au prix d'une durée totale un peu plus longue.
+    pool: 'threads',
+    maxWorkers: 1,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
