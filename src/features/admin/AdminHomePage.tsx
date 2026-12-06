@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { formatDate, formatDayTime } from '../../shared/lib/date';
-import { formatXof } from '../../shared/lib/money';
+import { formatXof, formatXofParts } from '../../shared/lib/money';
 import { Button } from '../../shared/ui';
 import { fetchMe, logout } from '../auth/api';
 import dash from '../home/Dashboard.module.css';
@@ -118,6 +118,14 @@ function AdminDashboard() {
     month: 'long',
     year: 'numeric',
   }).format(new Date());
+  // B7 : nombre et unité (« F CFA ») séparés, pour que le retour à la ligne se fasse entre les
+  // deux sur un petit écran, jamais au milieu du nombre ou de l'unité.
+  const salesParts = indicators ? formatXofParts(indicators.month.sales_xof) : null;
+  const marginParts =
+    indicators && indicators.month.margin_xof !== null
+      ? formatXofParts(indicators.month.margin_xof)
+      : null;
+  const commissionsParts = queues ? formatXofParts(queues.commissions_due_xof) : null;
 
   return (
     <div className={`${styles.page} ${home.page}`}>
@@ -195,7 +203,8 @@ function AdminDashboard() {
               tone="green"
               icon="cash"
               label="Ventes de produits payées"
-              value={indicators ? formatXof(indicators.month.sales_xof) : '…'}
+              value={salesParts ? salesParts.amount : '…'}
+              unit={salesParts?.unit}
               compare={lastMonth ? `Mois dernier : ${formatXof(lastMonth.sales_xof)}` : undefined}
               trend={months?.map((m) => m.sales_xof)}
             />
@@ -211,19 +220,17 @@ function AdminDashboard() {
               tone="violet"
               icon="chart"
               label="Marge du mois"
-              value={
-                indicators
-                  ? indicators.month.margin_xof === null
-                    ? 'Prix d’achat manquant'
-                    : formatXof(indicators.month.margin_xof)
-                  : '…'
-              }
+              value={!indicators ? '…' : marginParts ? marginParts.amount : 'Prix d’achat manquant'}
+              unit={marginParts?.unit}
             />
             <Kpi
               tone="teal"
               icon="coins"
               label="Commissions à verser"
-              value={formatXof(queues.commissions_due_xof)}
+              value={
+                commissionsParts ? commissionsParts.amount : formatXof(queues.commissions_due_xof)
+              }
+              unit={commissionsParts?.unit}
               compare={`${queues.commissions_due} vendeur${queues.commissions_due > 1 ? 's' : ''}`}
               to="/admin/commissions"
             />
@@ -517,6 +524,7 @@ function Kpi({
   icon,
   label,
   value,
+  unit,
   compare,
   trend,
   to,
@@ -525,6 +533,7 @@ function Kpi({
   icon: IconName;
   label: string;
   value: string;
+  unit?: string | undefined;
   compare?: string | undefined;
   trend?: number[] | undefined;
   to?: string;
@@ -535,7 +544,13 @@ function Kpi({
         <span>{label}</span>
         <IconSticker name={KPI_ICONS[icon] ?? 'chart'} size="sm" motion="none" tone="soft" />
       </span>
-      <strong>{value}</strong>
+      {/* B7 : l'unité est un élément à part (espace normal avant), pour que le retour à la
+          ligne se fasse entre le nombre et l'unité, jamais au milieu de l'un ou de l'autre. */}
+      <strong>
+        {value}
+        {unit && ' '}
+        {unit && <span className={home.kpiUnit}>{unit}</span>}
+      </strong>
       {compare && <small>{compare}</small>}
       {trend && trend.length > 1 && <Sparkline values={trend} />}
     </>

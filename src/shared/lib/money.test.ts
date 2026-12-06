@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatXof } from './money';
+import { formatXof, formatXofParts } from './money';
 
 // Intl utilise des espaces insécables : on les normalise pour comparer.
 const normalize = (value: string) => value.replace(/[\u00a0\u202f]/g, ' ');
@@ -23,5 +23,18 @@ describe('formatXof', () => {
 
   it('refuse NaN', () => {
     expect(() => formatXof(Number.NaN)).toThrow(TypeError);
+  });
+});
+
+describe('formatXofParts', () => {
+  it('sépare le nombre et l’unité (B7, retour à la ligne entre les deux, jamais au milieu)', () => {
+    const { amount, unit } = formatXofParts(124_500_000);
+    expect(normalize(amount)).toBe('124 500 000');
+    expect(normalize(unit)).toMatch(/CFA|XOF/);
+    expect(unit).not.toMatch(/\d/);
+  });
+
+  it('refuse un montant décimal', () => {
+    expect(() => formatXofParts(99.5)).toThrow(TypeError);
   });
 });

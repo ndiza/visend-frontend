@@ -99,18 +99,24 @@
 }
 
 /* ---------- Chiffres clés ---------- */
+/*
+ * B7 : largeur de carte fixe (pas un nombre de colonnes fixe) grâce à `auto-fit`, pour que la
+ * taille du texte (clamp en `cqw`, ci-dessous) reste lisible quelle que soit la largeur de
+ * l'écran — environ 1 carte sur petit téléphone, 3 sur ordinateur (1280 px), jamais 5 cartes
+ * étroites de 16 px de police.
+ */
 .kpis {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-3);
 }
 
 .kpi {
+  container-type: inline-size;
   position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -154,10 +160,19 @@
 }
 
 .kpi strong {
-  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-size: clamp(1.25rem, 7cqw, 1.65rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * B7 : l'unité (« F CFA ») est un élément à part, en `inline-block` : le navigateur peut
+ * revenir à la ligne avant elle (espace normal dans le JSX), mais jamais au milieu du nombre
+ * (espaces insécables d'Intl) ni au milieu de l'unité elle-même.
+ */
+.kpiUnit {
+  display: inline-block;
 }
 
 .kpi small {
@@ -422,10 +437,6 @@
 }
 
 @media (width >= 720px) {
-  .kpis {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .row4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -439,10 +450,6 @@
 }
 
 @media (width >= 1200px) {
-  .kpis {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
   .rowWide {
     grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
   }
