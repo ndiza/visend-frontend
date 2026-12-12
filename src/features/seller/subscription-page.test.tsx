@@ -208,25 +208,22 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
   });
 });
 
-describe('Changement de niveau (DEC-161, DEC-165-1) : prix plein, effet immédiat', () => {
+describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’échéance', () => {
   function optionsBody() {
-    // Relecture du 08/12 (bloquant 1) : `ends_at` (fin du nouveau mois, retourné par le
-    // serveur dès la confirmation) et `lost_until` (fin de la période payée la plus
-    // lointaine, perdue) sont deux dates distinctes : l'« upgrade »/« downgrade » du
-    // vendeur commence aujourd'hui (06/12) pour un mois, mais perd un mois déjà payé
-    // d'avance qui allait jusqu'au 12/01.
+    // Le vendeur est au niveau 2, échéance le 12 décembre. Une montée paie la différence
+    // jusqu'à cette même échéance (effet immédiat) ; une descente commence à cette échéance
+    // (niveau actuel gardé jusque-là).
     const now = '2026-12-06T10:00:00Z';
-    const lost = '2027-01-12T10:00:00Z'; // fin du mois déjà payé d'avance, perdu
+    const dueDate = '2026-12-12T10:00:00Z';
     return [
       {
         level: 1,
         kind: 'downgrade',
         monthly_price_xof: 9_900,
         amount_due_xof: 9_900,
-        starts_at: now,
-        ends_at: '2027-01-06T10:00:00Z',
+        starts_at: dueDate,
+        ends_at: '2027-01-12T10:00:00Z',
         current_level: 2,
-        lost_until: lost,
         allowed: true,
         available_from: null,
       },
@@ -235,10 +232,9 @@ describe('Changement de niveau (DEC-161, DEC-165-1) : prix plein, effet immédia
         kind: 'renew',
         monthly_price_xof: 14_900,
         amount_due_xof: 14_900,
-        starts_at: '2026-12-12T10:00:00Z',
+        starts_at: dueDate,
         ends_at: '2027-01-12T10:00:00Z',
         current_level: 2,
-        lost_until: null,
         allowed: true,
         available_from: null,
       },
@@ -246,11 +242,10 @@ describe('Changement de niveau (DEC-161, DEC-165-1) : prix plein, effet immédia
         level: 3,
         kind: 'upgrade',
         monthly_price_xof: 19_900,
-        amount_due_xof: 19_900,
+        amount_due_xof: 3_200, // différence au prorata, jamais le prix plein
         starts_at: now,
-        ends_at: '2027-01-06T10:00:00Z',
+        ends_at: dueDate,
         current_level: 2,
-        lost_until: lost,
         allowed: true,
         available_from: null,
       },
@@ -258,53 +253,17 @@ describe('Changement de niveau (DEC-161, DEC-165-1) : prix plein, effet immédia
         level: 4,
         kind: 'upgrade',
         monthly_price_xof: 24_900,
-        amount_due_xof: 24_900,
+        amount_due_xof: 6_700,
         starts_at: now,
-        ends_at: '2027-01-06T10:00:00Z',
+        ends_at: dueDate,
         current_level: 2,
-        lost_until: lost,
         allowed: true,
         available_from: null,
       },
     ];
   }
 
-  // --- L2-F-01 : montée, prix plein, jours restants perdus, mois d'avance aussi perdu (L2-F-03)
-  it('L2-F-01/03 : une montée affiche le prix plein, jamais un calcul de différence', async () => {
-    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
-    mockApi({
-      'GET /auth/me': {
-        status: 200,
-        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
-      },
-      'GET /public/home': { status: 200, body: { plans: PLANS } },
-      'GET /seller/subscriptions': { status: 200, body: [] },
-      'GET /seller/subscriptions/options': { status: 200, body: optionsBody() },
-      ...sellerSpace({ access: {} }),
-    });
-    render(
-      <MemoryRouter initialEntries={['/app/abonnement']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
-
-    await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
-    expect(within(plan(3)).getByText(/Prix ?: ?19\s?900\sF\sCFA/)).toBeVisible();
-    // Bloquant 1 (relecture du 08/12) : la date « jusqu'au » vient de `ends_at` (fin du
-    // nouveau mois), jamais de `lost_until` (fin du mois d'avance perdu, le 12 janvier).
-    expect(
-      within(plan(3)).getByText(/commence dès le paiement.*pour un mois.*jusqu.*6 janvier 2027/i),
-    ).toBeVisible();
-    expect(within(plan(3)).queryByText(/jusqu.*12 janvier 2027/i)).toBeNull();
-    expect(
-      within(plan(3)).getByText(/Les jours restants de votre niveau actuel sont perdus/i),
-    ).toBeVisible();
-    expect(within(plan(3)).getByText(/y compris le mois déjà payé d.avance/i)).toBeVisible();
-    expect(within(plan(3)).queryByText(/la différence/i)).toBeNull();
-  });
-
-  // --- L2-F-02 : avertissement de descente -----------------------------------------------------
-  it('L2-F-02 : une descente avertit que l’accès au niveau actuel s’arrête dès le paiement', async () => {
+  it('une montée affiche seulement la différence à payer, jusqu’à l’échéance actuelle', async () => {
     vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
     mockApi({
       'GET /auth/me': {
@@ -324,20 +283,20 @@ describe('Changement de niveau (DEC-161, DEC-165-1) : prix plein, effet immédia
 
     await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
     expect(
-      within(plan(1)).getByText(/Votre accès aux produits du Niveau 2 s.arrête dès le paiement/i),
+      within(plan(3)).getByText(/Vous payez seulement la différence.*12 décembre 2026.*3\s?200/i),
     ).toBeVisible();
+    expect(within(plan(3)).queryByText(/jours restants/i)).toBeNull();
+    expect(within(plan(3)).queryByText(/commence dès le paiement/i)).toBeNull();
+    expect(within(plan(3)).queryByText(/perdus?/i)).toBeNull();
   });
 
-  // --- Relecture G : comparer les dates, pas les chaînes ISO ------------------------------------
-  it('G : compare `lost_until` et `access.ends_at` comme des dates, pas comme des chaînes ISO', async () => {
+  // Relecture du 12/12 (important 6) : tant que l'abonnement est actif, un niveau inférieur
+  // reste « Inclus dans votre niveau » (DEC-120), sans bouton — il n'existe donc aujourd'hui
+  // aucune action sur cet écran pour lancer une descente. La ligne d'information sur la
+  // descente (« reste actif jusqu'au… ») ne doit donc jamais s'afficher ici : elle laisserait
+  // croire à une action possible qui n'existe pas (signalé à l'équipe, aucun bouton ajouté).
+  it('une descente n’affiche aucune ligne d’information : aucune action ne la propose ici', async () => {
     vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
-    // `access.ends_at` est écrit avec un décalage horaire explicite (+01:00) : son instant
-    // réel est 2026-12-31T23:30:00Z. `lost_until` (2026-12-31T23:45:00Z) est réellement 15
-    // minutes PLUS TARD. En comparaison de chaînes, « 2026-...45...Z » < « 2027-...+01:00 »
-    // (l'année suffit à inverser l'ordre) : le mois d'avance perdu ne serait jamais signalé.
-    const options = optionsBody().map((o) =>
-      o.level === 3 ? { ...o, lost_until: '2026-12-31T23:45:00Z' } : o,
-    );
     mockApi({
       'GET /auth/me': {
         status: 200,
@@ -345,8 +304,8 @@ describe('Changement de niveau (DEC-161, DEC-165-1) : prix plein, effet immédia
       },
       'GET /public/home': { status: 200, body: { plans: PLANS } },
       'GET /seller/subscriptions': { status: 200, body: [] },
-      'GET /seller/subscriptions/options': { status: 200, body: options },
-      ...sellerSpace({ access: { ends_at: '2027-01-01T00:30:00+01:00' } }),
+      'GET /seller/subscriptions/options': { status: 200, body: optionsBody() },
+      ...sellerSpace({ access: {} }),
     });
     render(
       <MemoryRouter initialEntries={['/app/abonnement']}>
@@ -355,7 +314,11 @@ describe('Changement de niveau (DEC-161, DEC-165-1) : prix plein, effet immédia
     );
 
     await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
-    expect(within(plan(3)).getByText(/y compris le mois déjà payé d.avance/i)).toBeVisible();
+    expect(within(plan(1)).getByText('Inclus dans votre niveau')).toBeVisible();
+    expect(within(plan(1)).queryByRole('link')).toBeNull();
+    expect(within(plan(1)).queryByText(/reste actif jusqu/i)).toBeNull();
+    expect(within(plan(1)).queryByText(/s.arrête dès le paiement/i)).toBeNull();
+    expect(within(plan(1)).queryByText(/jours restants/i)).toBeNull();
   });
 });
 

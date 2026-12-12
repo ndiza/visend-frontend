@@ -30,11 +30,16 @@ type Plan = PublicHome['plans'][number];
  * Prix et niveau viennent de l'API ; aucune règle côté client (DEC-21, DEC-23 : un niveau
  * ouvre les produits dont la commission va jusqu'à son prix, et ceux des niveaux inférieurs).
  * Paiement en ligne (SasPay, DEC-154) quand il est configuré, sinon WhatsApp (DEC-94).
- * Changer de niveau (DEC-161, DEC-165-1) : monter ou descendre se paie toujours au prix plein du
- * niveau choisi et prend effet dès le paiement, pour un mois. Les jours restants du niveau
- * actuel (et un mois déjà payé d'avance au même niveau) sont perdus, sans remboursement. Les
- * montants et dates viennent du serveur (/seller/subscriptions/options), jamais d'un calcul à
- * l'écran.
+ * Changer de niveau (DEC-168, comme les abonnements Claude d'Anthropic) : monter prend effet
+ * tout de suite, jusqu'à la même échéance ; on ne paie que la différence pour le temps restant.
+ * Descendre prend effet à la fin de la période déjà payée : le niveau actuel est gardé
+ * jusque-là, jamais de jours perdus. Les montants et dates viennent du serveur
+ * (/seller/subscriptions/options), jamais d'un calcul à l'écran.
+ * Relecture du 12/12 : tant que l'abonnement est actif, chaque niveau inférieur est marqué
+ * « Inclus dans votre niveau » (``isIncluded``, inchangé) et n'affiche donc aucun bouton —
+ * il n'existe aujourd'hui aucune action sur cet écran pour lancer une descente (signalé à
+ * l'équipe, aucun bouton ajouté ici sans décision). L'information de descente n'est donc
+ * affichée que si elle correspond à une action réellement proposée.
  */
 export function SubscriptionPage() {
   const { me, access, refreshAccess } = useSeller();
@@ -82,6 +87,14 @@ export function SubscriptionPage() {
     access.subscription_state !== 'none' &&
     access.subscription_state !== 'trial' &&
     access.level !== null;
+
+  // DEC-120 : après la coupure, tous les niveaux se choisissent (descendre de niveau). Pendant
+  // que l'abonnement est actif ou en grâce, un niveau inférieur reste « inclus » : aucun bouton
+  // (relecture du 12/12) — utilisé à la fois par la carte (`extra`) et par l'action (`action`).
+  const isIncluded = (level: number) => {
+    const live = access.subscription_state === 'active' || access.subscription_state === 'grace';
+    return live && access.level !== null && level < access.level;
+  };
 
   return (
     <div className={styles.page}>
@@ -140,18 +153,17 @@ export function SubscriptionPage() {
             return (
               <>
                 {current && <span className={styles.badge}>Votre abonnement</span>}
-                <OptionLine option={options[plan.level]} access={access} />
+                <OptionLine option={options[plan.level]} included={isIncluded(plan.level)} />
               </>
             );
           }}
           action={(plan) => {
             const current = subscribed && plan.level === access.level;
-            // DEC-120 : après la coupure, tous les niveaux se choisissent (descendre de niveau).
-            const live =
-              access.subscription_state === 'active' || access.subscription_state === 'grace';
-            const included = live && access.level !== null && plan.level < access.level;
+            const included = isIncluded(plan.level);
             const option = options[plan.level];
-            const changesLevel = option?.kind === 'upgrade' || option?.kind === 'downgrade';
+            // DEC-168 : seule une montée se paie tout de suite ; une descente se paie plus
+            // tard, à l'échéance (aucun montant à annoncer aujourd'hui).
+            const payingToday = option?.kind === 'upgrade';
             return (
               <PlanAction
                 current={current}
@@ -163,7 +175,7 @@ export function SubscriptionPage() {
                         me,
                         plan.level,
                         subscribed,
-                        changesLevel && option
+                        payingToday && option
                           ? ` (${formatXof(option.amount_due_xof)} à payer aujourd’hui)`
                           : '',
                       )
@@ -211,32 +223,32 @@ export function SubscriptionPage() {
   );
 }
 
-/** DEC-161, DEC-165-1 : prix plein, effet immédiat, jours restants (et mois d'avance) perdus. */
-function OptionLine({ option, access }: { option: LevelOption | undefined; access: Access }) {
+/** DEC-168 : montée au prorata, effet immédiat ; descente au prix plein, à l'échéance (jamais
+ * de jours perdus, dans un sens comme dans l'autre). */
+function OptionLine({
+  option,
+  included,
+}: {
+  option: LevelOption | undefined;
+  /** Relecture du 12/12 : une descente n'est affichée que si une action la propose vraiment
+   * (sinon « Inclus dans votre niveau » l'emporte, sans bouton — voir `PlanAction`). */
+  included: boolean;
+}) {
   if (!option) return null;
-  if (option.kind === 'upgrade' || option.kind === 'downgrade') {
-    const advance = Boolean(
-      option.lost_until && access.ends_at && new Date(option.lost_until) > new Date(access.ends_at),
-    );
+  if (option.kind === 'upgrade' && option.ends_at) {
     return (
-      <>
-        <p className={styles.due}>Prix : {formatXof(option.monthly_price_xof)}</p>
-        <p className={styles.due}>
-          Le changement commence dès le paiement, pour un mois
-          {option.ends_at ? `, jusqu’au ${formatDate(option.ends_at)}` : ''}.
-        </p>
-        {option.lost_until && (
-          <p className={styles.due}>
-            Les jours restants de votre niveau actuel sont perdus
-            {advance ? ', y compris le mois déjà payé d’avance' : ''}.
-          </p>
-        )}
-        {option.kind === 'downgrade' && access.level !== null && (
-          <p className={styles.due}>
-            Votre accès aux produits du Niveau {access.level} s’arrête dès le paiement.
-          </p>
-        )}
-      </>
+      <p className={styles.due}>
+        Vous payez seulement la différence jusqu’au {formatDate(option.ends_at)} :{' '}
+        {formatXof(option.amount_due_xof)}.
+      </p>
+    );
+  }
+  if (option.kind === 'downgrade' && option.starts_at && !included) {
+    return (
+      <p className={styles.due}>
+        Votre niveau actuel reste actif jusqu’au {formatDate(option.starts_at)}, puis le Niveau{' '}
+        {option.level} commence. Vous payez {formatXof(option.amount_due_xof)} aujourd’hui.
+      </p>
     );
   }
   if (option.kind === 'renew' && option.starts_at) {
@@ -327,7 +339,7 @@ const ROW_STATUS: Record<SubscriptionRow['status'], string> = {
   expired: 'Terminé',
   pending: 'En attente de paiement',
   cancelled: 'Annulé',
-  // DEC-165-1 : période payée perdue par un changement de niveau (jamais remboursée).
+  // DEC-168 : période absorbée par une montée de niveau (même durée reprise, rien perdu).
   replaced: 'Remplacée',
 };
 

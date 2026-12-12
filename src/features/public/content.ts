@@ -327,8 +327,8 @@ export const PRICING_FAQ = [
     a: 'Chaque mois, en ligne, par Wave, Orange Money ou carte, depuis votre espace.',
   },
   {
-    q: 'Puis-je monter de niveau ?',
-    a: 'Oui, à tout moment : vous payez le prix du nouveau niveau, qui commence tout de suite pour un mois. Les jours restants de votre niveau actuel ne sont pas remboursés.',
+    q: 'Puis-je changer de niveau ?',
+    a: 'Oui, à tout moment. Monter prend effet tout de suite : vous ne payez que la différence pour le temps restant jusqu’à votre prochaine échéance. Descendre démarre à la fin de votre période déjà payée : votre niveau actuel reste actif jusque-là, sans perdre un seul jour.',
   },
 ];
 

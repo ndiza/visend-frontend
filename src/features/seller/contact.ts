@@ -42,7 +42,7 @@ export function chooseLevelUrl(
   me: Me,
   level: number,
   hasSubscription: boolean,
-  /** DEC-161 : montant calculé par la plateforme (prix plein du niveau choisi). */
+  /** DEC-168 : montant calculé par la plateforme (prorata pour une montée, prix plein sinon). */
   amountText = '',
 ): string | null {
   const verb = hasSubscription ? 'passer au' : 'choisir le';

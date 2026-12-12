@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -133,7 +133,7 @@ describe('Abonnement activé à la main (admin)', () => {
   });
 });
 
-describe('Changement de niveau (DEC-161) : plus de montée au prorata', () => {
+describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’échéance', () => {
   const end = '2026-12-12T10:00:00Z';
 
   function withCurrentLevel1() {
@@ -156,10 +156,9 @@ describe('Changement de niveau (DEC-161) : plus de montée au prorata', () => {
               level: 3,
               kind: 'upgrade',
               monthly_price_xof: 19_900,
-              amount_due_xof: 19_900,
-              starts_at: null,
-              ends_at: null,
-              lost_until: end,
+              amount_due_xof: 3_200,
+              starts_at: '2026-12-06T10:00:00Z',
+              ends_at: end,
             },
           ],
         },
@@ -167,39 +166,116 @@ describe('Changement de niveau (DEC-161) : plus de montée au prorata', () => {
     };
   }
 
-  // --- L2-F-05 : l'option « Montée de niveau » (prorata) a disparu -----------------------------
-  it('L2-F-05 : aucune option « Montée de niveau » dans les choix de début', async () => {
-    renderDetail(withCurrentLevel1());
-    await screen.findByDisplayValue(/Niveau 1/);
-
-    expect(screen.queryByLabelText('Montée de niveau')).toBeNull();
-    expect(screen.queryByText(/Montée de niveau/)).toBeNull();
-  });
-
-  // --- L2-F-06 : le début est forcé à « aujourd'hui » dès qu'un niveau différent est choisi ----
-  it('L2-F-06 : choisir un niveau différent force le début à aujourd’hui', async () => {
+  // --- Une montée se fait tout de suite, au prorata : plus de choix de début ni de durée -------
+  it('une montée force « Montée immédiate » et affiche la différence à payer', async () => {
     renderDetail(withCurrentLevel1());
     await screen.findByDisplayValue(/Niveau 1/);
 
     fireEvent.change(screen.getByDisplayValue(/Niveau 1/), { target: { value: '3' } });
+
+    expect(screen.queryByLabelText('Aujourd’hui')).toBeNull();
+    expect(screen.queryByLabelText('À la suite')).toBeNull();
+    expect(screen.queryByLabelText('Durée')).toBeNull(); // la durée ne s'applique pas
+    const notice = screen.getByText('Montée immédiate').closest('div') as HTMLElement;
+    expect(within(notice).getByText(/12 décembre 2026/)).toBeVisible();
+    expect(within(notice).getByText(/3\s?200/)).toBeVisible();
+    expect(screen.queryByText(/jours restants/i)).toBeNull();
+    expect(screen.queryByText(/perdus?/i)).toBeNull();
+  });
+
+  it('envoie start="upgrade" sans mois pour une montée', async () => {
+    const calls = renderDetail({
+      ...withCurrentLevel1(),
+      'POST /admin/sellers/s1/subscriptions': {
+        status: 201,
+        body: {
+          current: { level: 3, state: 'active', ends_at: end, grace_until: null },
+          history: [
+            {
+              level: 3,
+              price_xof: 3_200,
+              starts_at: '2026-12-06T10:00:00Z',
+              ends_at: end,
+              status: 'active',
+              created_at: '2026-12-06T10:00:00Z',
+              payments: [
+                { amount_xof: 3_200, provider: 'manual-wave', reference: 'WV-UP-1', paid_at: null },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    await screen.findByDisplayValue(/Niveau 1/);
+    fireEvent.change(screen.getByDisplayValue(/Niveau 1/), { target: { value: '3' } });
+    fireEvent.click(screen.getByLabelText('Wave'));
+    click('Activer ou prolonger');
+    fireEvent.change(screen.getByLabelText('Référence du paiement'), {
+      target: { value: 'WV-UP-1' },
+    });
+    click('Oui, enregistrer');
+
+    await screen.findByText(/Abonnement niveau 3 enregistré/);
+    expect(
+      JSON.parse(
+        calls.find((c) => c.key === 'POST /admin/sellers/s1/subscriptions')?.init.body as string,
+      ),
+    ).toEqual({ level: 3, months: 1, start: 'upgrade', method: 'wave', reference: 'WV-UP-1' });
+  });
+
+  // --- Relecture du 12/12 (bloquant 5) : un renouvellement au même niveau en cours ne doit --
+  // --- plus proposer « Aujourd'hui » (jours perdus ou double paiement côté serveur) ---------
+  it('retire « Aujourd’hui » pour un renouvellement au même niveau déjà en cours', async () => {
+    renderDetail(withCurrentLevel1());
+    await screen.findByDisplayValue(/Niveau 1/);
+
+    expect(screen.queryByLabelText('Aujourd’hui')).toBeNull();
+    expect(screen.getByLabelText('À la suite')).toBeChecked();
+  });
+
+  // --- Relecture du 12/12 (bloquant 4) : pendant le délai de grâce, un changement de niveau --
+  // --- ne doit plus proposer « À la suite » (le serveur l'exige « Aujourd'hui ») ------------
+  it('retire « À la suite » pour un changement de niveau pendant le délai de grâce', async () => {
+    renderDetail({
+      'GET /admin/sellers/s1/subscriptions': {
+        status: 200,
+        body: {
+          current: { level: 2, state: 'grace', ends_at: end, grace_until: '2026-12-17T10:00:00Z' },
+          history: [],
+          options: [
+            {
+              level: 2,
+              kind: 'new',
+              monthly_price_xof: 14_900,
+              amount_due_xof: 14_900,
+              starts_at: null,
+              ends_at: null,
+            },
+            {
+              level: 3,
+              kind: 'new',
+              monthly_price_xof: 19_900,
+              amount_due_xof: 19_900,
+              starts_at: null,
+              ends_at: null,
+            },
+          ],
+        },
+      },
+    });
+    await screen.findByDisplayValue(/Niveau 2/);
+
+    // Même niveau pendant la grâce : « À la suite » reste proposée (renouvellement).
+    expect(screen.getByLabelText('À la suite')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByDisplayValue(/Niveau 2/), { target: { value: '3' } });
 
     expect(screen.queryByLabelText('À la suite')).toBeNull();
-    expect(screen.getByLabelText(/Aujourd.hui/i)).toBeChecked();
+    expect(screen.getByLabelText('Aujourd’hui')).toBeChecked();
   });
 
-  // --- L2-F-07 : récapitulatif « jours perdus » avant validation -------------------------------
-  it('L2-F-07 : affiche « jours restants perdus » avant de valider un changement de niveau', async () => {
-    renderDetail(withCurrentLevel1());
-    await screen.findByDisplayValue(/Niveau 1/);
-
-    fireEvent.change(screen.getByDisplayValue(/Niveau 1/), { target: { value: '3' } });
-
-    expect(screen.getByText(/jours restants du niveau actuel sont perdus/i)).toBeVisible();
-  });
-
-  // --- Relecture du 08/12 (bloquant 3) : le niveau en cours est présélectionné, jamais le
-  // Niveau 1 par défaut (qui déclenchait une descente accidentelle sans retour possible). ------
-  it('présélectionne le niveau en cours du vendeur (jamais une descente par défaut)', async () => {
+  // --- Une descente est forcée à « À la suite » : le niveau actuel est gardé jusque-là --------
+  it('présélectionne le niveau en cours du vendeur et force « À la suite » pour une descente', async () => {
     renderDetail({
       'GET /admin/sellers/s1/subscriptions': {
         status: 200,
@@ -212,9 +288,8 @@ describe('Changement de niveau (DEC-161) : plus de montée au prorata', () => {
               kind: 'downgrade',
               monthly_price_xof: 9_900,
               amount_due_xof: 9_900,
-              starts_at: null,
-              ends_at: null,
-              lost_until: end,
+              starts_at: end,
+              ends_at: '2027-01-12T10:00:00Z',
             },
             {
               level: 2,
@@ -230,8 +305,14 @@ describe('Changement de niveau (DEC-161) : plus de montée au prorata', () => {
     });
 
     await screen.findByDisplayValue(/Niveau 2/);
-    expect(screen.queryByText(/jours restants du niveau actuel sont perdus/i)).toBeNull();
-    expect(screen.getByLabelText('À la suite')).toBeInTheDocument();
+    fireEvent.change(screen.getByDisplayValue(/Niveau 2/), { target: { value: '1' } });
+
+    expect(screen.queryByLabelText('Aujourd’hui')).toBeNull();
+    expect(screen.queryByLabelText('À la suite')).toBeNull();
+    expect(screen.getByText(/Descente de niveau/)).toBeVisible();
+    expect(screen.getByText(/reste actif jusqu.*12 décembre 2026/i)).toBeVisible();
+    expect(screen.queryByText(/jours restants/i)).toBeNull();
+    expect(screen.queryByText(/sans remboursement/i)).toBeNull();
   });
 
   // --- Relecture du 08/12 (important 8) : l'historique admin montre aussi « Remplacée » --------
@@ -261,8 +342,8 @@ describe('Changement de niveau (DEC-161) : plus de montée au prorata', () => {
     expect(await screen.findByText(/Remplacée le 6 décembre 2026/)).toBeVisible();
   });
 
-  // --- Relecture du 08/12 (aller-retour 2, important 3) : rien à perdre pour un vendeur coupé --
-  it('n’avertit pas de « jours perdus » pour un vendeur coupé (rien à perdre)', async () => {
+  // --- Un vendeur coupé (kind="new" pour tout niveau) n'a aucun avertissement -------------------
+  it('n’affiche aucun avertissement de changement de niveau pour un vendeur coupé (kind=new)', async () => {
     renderDetail({
       'GET /admin/sellers/s1/subscriptions': {
         status: 200,
@@ -287,12 +368,13 @@ describe('Changement de niveau (DEC-161) : plus de montée au prorata', () => {
     await screen.findByDisplayValue(/Niveau 2/);
     fireEvent.change(screen.getByDisplayValue(/Niveau 2/), { target: { value: '1' } });
 
-    expect(screen.queryByText('Changement de niveau')).toBeNull();
-    expect(screen.queryByText(/jours restants du niveau actuel sont perdus/i)).toBeNull();
+    expect(screen.queryByText('Montée immédiate')).toBeNull();
+    expect(screen.queryByText('Descente de niveau')).toBeNull();
+    expect(screen.getByLabelText('Aujourd’hui')).toBeChecked();
   });
 
   // --- Relecture I : idem pendant le délai de grâce, rien de payé à perdre ---------------------
-  it('n’avertit pas de « jours perdus » pendant le délai de grâce (aucune période active, kind=new)', async () => {
+  it('n’affiche aucun avertissement pendant le délai de grâce (aucune période active, kind=new)', async () => {
     renderDetail({
       'GET /admin/sellers/s1/subscriptions': {
         status: 200,
@@ -318,7 +400,7 @@ describe('Changement de niveau (DEC-161) : plus de montée au prorata', () => {
     await screen.findByDisplayValue(/Niveau 2/);
     fireEvent.change(screen.getByDisplayValue(/Niveau 2/), { target: { value: '1' } });
 
-    expect(screen.queryByText('Changement de niveau')).toBeNull();
-    expect(screen.queryByText(/jours restants du niveau actuel sont perdus/i)).toBeNull();
+    expect(screen.queryByText('Montée immédiate')).toBeNull();
+    expect(screen.queryByText('Descente de niveau')).toBeNull();
   });
 });

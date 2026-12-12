@@ -200,15 +200,13 @@ describe('Pages publiques', () => {
     );
   });
 
-  // --- L2-F-04 (DEC-161, US-161.6) : FAQ « Puis-je monter de niveau ? », plus de prorata --------
-  it('la FAQ « Puis-je monter de niveau ? » ne parle plus de différence au prorata', () => {
+  // --- DEC-168 : FAQ « Puis-je changer de niveau ? », montée au prorata, descente à l'échéance -
+  it('la FAQ « Puis-je changer de niveau ? » décrit le prorata d’une montée et l’échéance d’une descente', () => {
     renderAt('/tarifs');
-    const question = screen.getByRole('button', { name: /Puis-je monter de niveau/i });
+    const question = screen.getByRole('button', { name: /Puis-je changer de niveau/i });
     fireEvent.click(question);
-    expect(text()).toMatch(
-      /payez le prix du nouveau niveau.*commence tout de suite.*pour un mois/i,
-    );
-    expect(text()).toMatch(/jours restants.*ne sont pas remboursés/i);
-    expect(text()).not.toMatch(/la différence/i);
+    expect(text()).toMatch(/monter prend effet tout de suite.*différence/i);
+    expect(text()).toMatch(/descendre démarre à la fin de votre période déjà payée/i);
+    expect(text()).not.toMatch(/jours restants.*ne sont pas remboursés/i);
   });
 });
