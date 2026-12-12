@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { ApiError } from '../../shared/api/client';
 import { formatDate } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
 import { Card, Notice } from '../../shared/ui';
@@ -182,10 +183,12 @@ export function SubscriptionPage() {
                         setPayError(undefined);
                         startCheckout(plan.level)
                           .then(({ checkout_url }) => window.location.assign(checkout_url))
-                          .catch(() => {
+                          .catch((err: unknown) => {
                             setPaying(null);
                             setPayError(
-                              'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
+                              err instanceof ApiError && err.code === 'payment_pending'
+                                ? err.message
+                                : 'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
                             );
                           });
                       }

@@ -165,6 +165,39 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
     expect(JSON.parse(sent?.init.body as string)).toEqual({ level: 3 });
   });
 
+  it('paiement déjà en cours : affiche le message du serveur, pas « indisponible »', async () => {
+    mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'POST /seller/subscriptions/checkout': {
+        status: 409,
+        body: {
+          error: {
+            code: 'payment_pending',
+            message:
+              'Un paiement d’abonnement est déjà en cours. Terminez-le sur la page de paiement ou attendez son expiration avant d’en lancer un autre.',
+            details: {},
+          },
+        },
+      },
+      ...sellerSpace({ access: { online_payment: true } }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Passer au Niveau 3' }));
+
+    expect(await screen.findByText(/Un paiement d’abonnement est déjà en cours/)).toBeVisible();
+    expect(screen.queryByText(/indisponible pour le moment/)).toBeNull();
+  });
+
   it('abonnement coupé : tous les niveaux peuvent être choisis, même inférieurs', async () => {
     vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
     renderPage({ subscription_state: 'expired', level: 3, can_order: false });
