@@ -13,8 +13,9 @@ import { PAYMENT_METHODS, paymentMethodLabel, SUBSCRIPTION_STATES } from '../sub
 /**
  * SC-39 : activer ou prolonger un abonnement à la main, en attendant Bictorys (DEC-71).
  * Le montant (prix du niveau × mois) est calculé par la plateforme, jamais à l'écran.
- * DEC-130 : « Montée de niveau » = tout de suite jusqu'à la même échéance, au prorata ; le
- * montant à encaisser vient du serveur (options).
+ * DEC-161, DEC-165-1 : un changement de niveau commence toujours aujourd'hui, au prix plein ;
+ * les jours restants du niveau actuel sont perdus. Le montant et la date perdue viennent du
+ * serveur (options).
  */
 export function SubscriptionCard({
   sellerId,
@@ -34,7 +35,12 @@ export function SubscriptionCard({
 
   const load = useCallback(() => {
     fetchSellerSubscriptions(sellerId)
-      .then(setData)
+      .then((result) => {
+        setData(result);
+        // Relecture du 08/12 (bloquant 3) : le renouvellement du niveau en cours est le cas
+        // par défaut, jamais une descente accidentelle vers le Niveau 1.
+        setLevel(String(result.current.level ?? 1));
+      })
       .catch(() => setData(null));
   }, [sellerId]);
 
@@ -47,7 +53,14 @@ export function SubscriptionCard({
 
   const plan = plans.find((p) => String(p.level) === level);
   const canExtend = data?.current.state === 'active' || data?.current.state === 'grace';
-  const upgrade = data?.options?.find((o) => String(o.level) === level && o.kind === 'upgrade');
+  const currentLevel = data?.current.level ?? null;
+  const levelChanged = currentLevel !== null && Number(level) !== currentLevel;
+  const option = data?.options?.find((o) => String(o.level) === level);
+  // Relecture I : s'aligne directement sur ce que renvoie le serveur (`option.kind`), plutôt
+  // que de déduire une perte depuis l'état local (`canExtend`) — pendant le délai de grâce
+  // (DEC-124), l'état est « grace » mais aucune période payée n'est en cours : le serveur
+  // renvoie alors `kind: "new"` pour tout niveau (rien à perdre), comme pour un vendeur coupé.
+  const losesCurrentPeriod = option?.kind === 'upgrade' || option?.kind === 'downgrade';
 
   async function activate(reference = '') {
     setError(undefined);
@@ -91,7 +104,13 @@ export function SubscriptionCard({
           <select
             className={styles.select}
             value={level}
-            onChange={(e) => setLevel(e.target.value)}
+            onChange={(e) => {
+              const newLevel = e.target.value;
+              setLevel(newLevel);
+              if (currentLevel !== null && Number(newLevel) !== currentLevel) {
+                setStart('now');
+              }
+            }}
           >
             {plans.map((p) => (
               <option key={p.level} value={p.level}>
@@ -100,22 +119,20 @@ export function SubscriptionCard({
             ))}
           </select>
         </label>
-        {start !== 'upgrade' && (
-          <label className={styles.group}>
-            <span className={styles.muted}>Durée</span>
-            <select
-              className={styles.select}
-              value={months}
-              onChange={(e) => setMonths(e.target.value)}
-            >
-              {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>
-                  {n} mois
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <label className={styles.group}>
+          <span className={styles.muted}>Durée</span>
+          <select
+            className={styles.select}
+            value={months}
+            onChange={(e) => setMonths(e.target.value)}
+          >
+            {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {n} mois
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <ChoiceGroup
         legend="Début"
@@ -124,21 +141,17 @@ export function SubscriptionCard({
         onChange={setStart}
         options={[
           { value: 'now', label: 'Aujourd’hui' },
-          { value: 'after_current', label: 'À la suite' },
-          { value: 'upgrade', label: 'Montée de niveau' },
+          ...(levelChanged ? [] : [{ value: 'after_current' as const, label: 'À la suite' }]),
         ]}
       />
-      {start === 'upgrade' &&
-        (upgrade ? (
-          <p className={styles.muted}>
-            À encaisser : <strong>{formatXof(upgrade.amount_due_xof)}</strong>, la différence
-            jusqu’au {upgrade.ends_at ? formatDate(upgrade.ends_at) : '—'} (même échéance).
-          </p>
-        ) : (
-          <p className={styles.late}>
-            Montée impossible : il faut un abonnement en cours à un niveau inférieur.
-          </p>
-        ))}
+      {losesCurrentPeriod && (
+        <Notice tone="warning" title="Changement de niveau">
+          Un changement de niveau commence aujourd’hui. Les jours restants du niveau actuel sont
+          perdus
+          {option?.lost_until ? `, jusqu’au ${formatDate(option.lost_until)}` : ''}, sans
+          remboursement. Le montant à encaisser est le prix du niveau choisi × le nombre de mois.
+        </Notice>
+      )}
       {start === 'after_current' && !canExtend && (
         <p className={styles.late}>
           Aucune période en cours à prolonger : choisissez « Aujourd’hui ».
@@ -157,21 +170,14 @@ export function SubscriptionCard({
       <ConfirmAction
         label="Activer ou prolonger"
         question={
-          start === 'upgrade' ? (
-            <p>
-              Montée au niveau {level} tout de suite, jusqu’à l’échéance actuelle :{' '}
-              {upgrade ? formatXof(upgrade.amount_due_xof) : '—'}, payé par{' '}
-              {PAYMENT_METHODS[method]}.
-            </p>
-          ) : (
-            <p>
-              {months} mois au niveau {level}
-              {plan ? ` (${formatXof(plan.price_xof)} par mois)` : ''}, payé par{' '}
-              {PAYMENT_METHODS[method]}, début :{' '}
-              {start === 'now' ? 'aujourd’hui' : 'à la suite de la période en cours'}. Le montant
-              total est calculé par la plateforme.
-            </p>
-          )
+          <p>
+            {months} mois au niveau {level}
+            {plan ? ` (${formatXof(plan.price_xof)} par mois)` : ''}, payé par{' '}
+            {PAYMENT_METHODS[method]}, début :{' '}
+            {start === 'now' ? 'aujourd’hui' : 'à la suite de la période en cours'}.
+            {losesCurrentPeriod && ' Les jours restants du niveau actuel sont perdus.'} Le montant
+            total est calculé par la plateforme.
+          </p>
         }
         reasonLabel="Référence du paiement"
         reasonError="Recopiez la référence du paiement."
@@ -189,8 +195,9 @@ export function SubscriptionCard({
                   Niveau {h.level} · {formatXof(h.price_xof)}
                 </strong>
                 <span>
-                  {h.starts_at ? formatDate(h.starts_at) : '—'} →{' '}
-                  {h.ends_at ? formatDate(h.ends_at) : '—'}
+                  {h.status === 'replaced'
+                    ? `Remplacée${h.replaced_at ? ` le ${formatDate(h.replaced_at)}` : ''}`
+                    : `${h.starts_at ? formatDate(h.starts_at) : '—'} → ${h.ends_at ? formatDate(h.ends_at) : '—'}`}
                 </span>
                 {h.payments.map((p) => (
                   <small key={p.reference}>

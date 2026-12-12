@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import {
   Accent,
   DeliveryRates,
@@ -14,6 +16,26 @@ import {
 import { INCLUDED, LEVEL_RULES, PLAN_STRIP, PRICING_FAQ } from './content';
 import { usePublicHome } from './usePublicHome';
 import styles from './Public.module.css';
+
+/**
+ * Relecture du 08/12 (aller-retour 2, important 4) : la réponse « Y a-t-il des frais par
+ * commande ? » renvoie vers un vrai lien cliquable (pas seulement un nom de page en texte).
+ * `content.ts` garde la version texte (recherche de l'aide vendeur, `HelpPage`).
+ */
+const PRICING_FAQ_WITH_LINK = PRICING_FAQ.map((item) =>
+  item.q === 'Y a-t-il des frais par commande ?'
+    ? {
+        q: item.q,
+        a: (
+          <>
+            Non : 0 F, hors abonnement mensuel. Seule exception : un refus hors de Dakar — voir les
+            cas particuliers, sur la page{' '}
+            <Link to="/comment-ca-marche#cases">Comment ça marche</Link>.
+          </>
+        ),
+      }
+    : item,
+);
 
 /** Tarifs : prix des niveaux venant de l'API, avantages et livraison d'après les images (DEC-143). */
 export function PricingPage() {
@@ -83,7 +105,7 @@ export function PricingPage() {
 
       <section className={styles.section} aria-labelledby="pricing-faq">
         <SectionHead id="pricing-faq" title="Questions sur l’abonnement" />
-        <Faq items={PRICING_FAQ} />
+        <Faq items={PRICING_FAQ_WITH_LINK} />
       </section>
 
       <FinalBand title="Je choisis mon niveau" text="Après votre inscription, en quelques clics." />

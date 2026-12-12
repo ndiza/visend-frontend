@@ -17,7 +17,6 @@ const PRODUCT = {
   price_xof: 22_000,
   commission_xof: 5_500,
   purchase_price_xof: 12_000,
-  in_public_preview: false,
   visible_in_trial: false,
   category: 'c1',
   stock_available: 5,

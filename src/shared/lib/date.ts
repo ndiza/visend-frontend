@@ -43,6 +43,9 @@ const time = new Intl.DateTimeFormat('fr-FR', {
   timeZone: 'Africa/Dakar',
 });
 
+/** « 14:05 » */
+export const formatTime = (iso: string) => time.format(new Date(iso));
+
 /** « 2 déc. à 14:05 » : court, pour une liste de choix sur téléphone. */
 export const formatShortDayTime = (iso: string) =>
   `${shortDay.format(new Date(iso))} à ${time.format(new Date(iso))}`;

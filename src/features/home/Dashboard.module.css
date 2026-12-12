@@ -60,16 +60,23 @@
 }
 
 /* ---------- Chiffres du mois ---------- */
+/*
+ * Relecture du 08/12 (bloquant 2) : largeur de carte fixe (`auto-fit`), pas un nombre de
+ * colonnes fixe, pour que la taille du montant (`cqw` ci-dessous) reste lisible sans jamais
+ * déborder sur la carte voisine, quelle que soit la largeur de l'écran (même solution que B7
+ * côté admin).
+ */
 .kpis {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-3);
 }
 
 .kpi {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: auto 1fr;
   column-gap: var(--space-2);
@@ -95,10 +102,17 @@
 .kpiValue {
   grid-column: 1 / -1;
   margin-top: var(--space-2);
-  font-size: clamp(1.15rem, 4.6vw, 1.5rem);
+  /* `cqw` (largeur de la carte, pas de l'écran) : le texte ne grandit jamais plus que sa carte. */
+  font-size: clamp(1.05rem, 11cqw, 1.4rem);
   font-weight: 800;
   letter-spacing: -0.02em;
-  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* L'unité est un élément à part (espace normal avant) : le retour à la ligne se fait entre le
+   nombre et l'unité, jamais au milieu de l'un ou de l'autre. */
+.kpiUnit {
+  display: inline-block;
 }
 
 .trend {
@@ -367,7 +381,6 @@
 
 /* ---------- Grands écrans : colonne de droite ---------- */
 @media (width >= 720px) {
-  .kpis,
   .actions {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

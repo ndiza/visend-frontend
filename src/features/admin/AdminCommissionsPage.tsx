@@ -122,6 +122,10 @@ export function AdminCommissionsPage() {
         ) : (
           [...bySeller.values()].map((commissions) => {
             const seller = commissions[0]!.seller;
+            // DEC-158 : versement bloqué 72 h après un changement de compte de versement.
+            const payoutHold = Boolean(
+              seller.payout.hold_until && new Date(seller.payout.hold_until) > new Date(),
+            );
             return (
               <Card key={seller.id}>
                 <div className={styles.head}>
@@ -135,7 +139,12 @@ export function AdminCommissionsPage() {
                       Gelées : vendeur suspendu
                     </span>
                   )}
-                  {!seller.frozen && seller.paid_today && (
+                  {!seller.frozen && payoutHold && (
+                    <span className={`${styles.pill} ${styles.bad}`}>
+                      Compte modifié il y a moins de 72 h
+                    </span>
+                  )}
+                  {!seller.frozen && !payoutHold && seller.paid_today && (
                     <span className={styles.pill}>Déjà versé aujourd’hui</span>
                   )}
                 </div>
@@ -169,7 +178,7 @@ export function AdminCommissionsPage() {
                     );
                   })}
                 </ul>
-                {!seller.frozen && seller.paid_today && (
+                {!seller.frozen && !payoutHold && seller.paid_today && (
                   <p className={styles.muted}>
                     Un versement par jour et par vendeur : ces commissions partiront demain.
                   </p>
@@ -188,6 +197,12 @@ export function AdminCommissionsPage() {
                     }
                     confirmLabel="Oui, valider"
                     onConfirm={() => approve(commissions)}
+                    disabled={payoutHold}
+                    disabledReason={
+                      payoutHold
+                        ? `Compte modifié il y a moins de 72 h : versement possible à partir du ${formatDayTime(seller.payout.hold_until!)}.`
+                        : undefined
+                    }
                   />
                 )}
               </Card>
@@ -220,6 +235,12 @@ export function AdminCommissionsPage() {
               {holderDiffers(p.seller.full_name, p.seller.account_name) && (
                 <p className={styles.late}>
                   Le titulaire du compte n’a pas le nom du vendeur : vérifiez avant le virement.
+                </p>
+              )}
+              {p.account_changed_after_approval && (
+                <p className={styles.late}>
+                  Le compte de versement a changé depuis la validation de ce versement : vérifiez
+                  les coordonnées ci-dessus avant le virement.
                 </p>
               )}
               <ConfirmAction

@@ -3,10 +3,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { formatDay, formatDayTime, formatShortDay } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
 import { Button, Card } from '../../shared/ui';
-import { formatInternational } from '../auth/phone';
 import { usePolling } from '../orders/usePolling';
 import { fetchCommissionSummary } from '../seller/api';
 import type { CommissionSummary } from '../seller/api';
+import { useSeller } from '../seller/SellerContext';
 import {
   COMMISSION_LABELS,
   fetchMyCommissions,
@@ -25,6 +25,7 @@ import orders from '../orders/Orders.module.css';
  * détail par commande (par exemplaire gardé, DEC-45) et historique des versements.
  */
 export function MyCommissionsPage() {
+  const { me } = useSeller();
   const [summary, setSummary] = useState<CommissionSummary | null>(null);
   const [commissions, setCommissions] = useState<Commission[] | null>(null);
   const [payouts, setPayouts] = useState<Payout[] | null>(null);
@@ -45,6 +46,12 @@ export function MyCommissionsPage() {
 
   useEffect(load, [load]);
   usePolling(load);
+
+  // DEC-158 : versement bloqué 72 h après un changement de compte de versement. Vient du
+  // vendeur connecté (`auth/me`), pas du résumé des commissions, qui ne porte pas ce champ
+  // (relecture du 08/12, important 5).
+  const holdUntil = me.seller?.payout_hold_until;
+  const payoutHold = Boolean(holdUntil && new Date(holdUntil) > new Date());
 
   if (failed && !summary) {
     return (
@@ -84,6 +91,20 @@ export function MyCommissionsPage() {
                 <dt>Déjà versé</dt>
                 <dd>{formatXof(summary.paid_xof)}</dd>
               </div>
+              {payoutHold && holdUntil ? (
+                <div>
+                  <dt>Versement</dt>
+                  <dd>
+                    Versement possible à partir du {formatDayTime(holdUntil)} (changement de compte
+                    récent).
+                  </dd>
+                </div>
+              ) : (
+                <div>
+                  <dt>Versement</dt>
+                  <dd>Sous 24 h ouvrées après l’encaissement.</dd>
+                </div>
+              )}
               {summary.outstanding_charges_xof > 0 && (
                 <div>
                   <dt>Montant restant dû</dt>
@@ -202,8 +223,8 @@ export function MyCommissionsPage() {
                   </div>
                   <p className={styles.muted}>
                     {formatDayTime(p.completed_at ?? p.created_at)} ·{' '}
-                    {WALLETS[p.payout_wallet] ?? p.payout_wallet}{' '}
-                    {formatInternational(p.payout_phone)}
+                    {WALLETS[p.payout_wallet] ?? p.payout_wallet} {p.payout_phone}
+                    {/* Numéro déjà masqué par le serveur (DEC-158) : affiché tel quel. */}
                     {p.provider_reference && ` · réf. ${p.provider_reference}`}
                   </p>
                 </li>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { formatXof } from '../../shared/lib/money';
+import { formatXof, formatXofParts } from '../../shared/lib/money';
 import type { PublicHome } from './api';
 import {
   DELIVERY_PERKS,
@@ -82,12 +82,13 @@ export function SectionHead({
   );
 }
 
-export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
+export function Faq({ items }: { items: readonly { q: string; a: ReactNode }[] }) {
   return (
     <div className={styles.faq}>
       {items.map((item) => (
         <details key={item.q}>
-          <summary>{item.q}</summary>
+          {/* Rôle explicite : <summary> agit comme un bouton (ouvre/ferme la réponse). */}
+          <summary role="button">{item.q}</summary>
           <p>{item.a}</p>
         </details>
       ))}
@@ -159,6 +160,10 @@ export function PlanCards({
         const detail = PLAN_DETAILS[plan.level];
         const crown = detail?.badge === 'crown';
         const popular = detail?.badge === 'popular';
+        // Relecture du 08/12 (lot L1-L3) : nombre et unité séparés (comme le Dashboard, B7), pour
+        // qu'un retour à la ligne à 1280 px se fasse entre le montant et « / mois », jamais au
+        // milieu du nombre ou de l'unité (`show.priceAmount`/`show.priceUnit` en `nowrap`).
+        const { amount, unit } = formatXofParts(plan.price_xof);
         return (
           <li
             key={plan.level}
@@ -179,8 +184,9 @@ export function PlanCards({
               Niveau {plan.level}
             </h2>
             <span className={show.price}>
-              {formatXof(plan.price_xof)}
-              <small> / mois</small>
+              <span className={show.priceAmount}>{amount}</span>{' '}
+              <span className={show.priceUnit}>{unit}</span>
+              <small className={show.priceMonth}> / mois</small>
             </span>
             {detail && (
               <>

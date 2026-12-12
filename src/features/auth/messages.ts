@@ -22,12 +22,28 @@ const MESSAGES: Record<string, string> = {
   documents_locked:
     'Votre compte a déjà été examiné : contactez Access Digital Groupe pour modifier ces informations.',
   throttled: 'Trop de tentatives. Patientez une minute avant de réessayer.',
+  // DEC-158 : compte de versement.
+  invalid_password: 'Mot de passe incorrect.',
+  account_name_required: 'Indiquez le nom du titulaire du compte.',
+  no_payout_account: 'Aucun compte enregistré : utilisez le formulaire ci-dessus.',
+  no_pending_change: 'Cette demande n’est plus valable : recommencez.',
+  account_suspended: 'Votre compte est suspendu.',
+  // Relecture du 08/12 (aller-retour 2, important 2) : des verrous précis, pas le message
+  // générique « Patientez une minute » — `describeError` y ajoute la date de fin (available_from).
+  payout_change_locked: 'Changement de compte bloqué temporairement pour votre sécurité.',
+  payout_password_locked: 'Changement de compte bloqué temporairement pour votre sécurité.',
 };
+
+/** Codes 429 avec un message propre : jamais remplacés par le message générique « throttled ». */
+const KEEP_OWN_MESSAGE = new Set([
+  'code_resend_too_soon',
+  'payout_change_locked',
+  'payout_password_locked',
+]);
 
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
-    if (error.status === 429 && error.code !== 'code_resend_too_soon')
-      return MESSAGES.throttled ?? '';
+    if (error.status === 429 && !KEEP_OWN_MESSAGE.has(error.code)) return MESSAGES.throttled ?? '';
     return MESSAGES[error.code] ?? error.message;
   }
   return 'Connexion impossible. Vérifiez votre réseau et réessayez.';

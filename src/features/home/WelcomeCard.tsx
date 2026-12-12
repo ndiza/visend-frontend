@@ -38,9 +38,9 @@ export function WelcomeCard({
         produits dans le catalogue, partagez-les sur WhatsApp et passez vos commandes.
       </p>
       <p>
-        Vous vendez <strong>sans limite de commandes et sans frais par commande</strong>. Nous
-        stockons, livrons et encaissons pour vous, et votre commission vous est versée 24 h ouvrées
-        après la livraison payée.
+        Vous vendez <strong>sans limite de commandes et sans frais par commande</strong> (hors
+        abonnement mensuel ; refus hors de Dakar : voir conditions). Nous stockons, livrons et
+        encaissons pour vous, et votre commission vous est versée 24 h ouvrées après l’encaissement.
       </p>
       <p>
         <strong>Vos formations sont aussi disponibles dès maintenant.</strong>

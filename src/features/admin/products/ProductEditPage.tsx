@@ -36,7 +36,6 @@ type Form = {
   commission: string;
   purchase: string;
   status: AdminProduct['status'];
-  preview: boolean;
   trial: boolean;
   /** Identifiant de catégorie ; chaîne vide = « Autres ». */
   category: string;
@@ -56,7 +55,6 @@ export function ProductEditPage() {
     commission: '',
     purchase: '',
     status: 'draft',
-    preview: false,
     trial: false,
     category: '',
   });
@@ -94,7 +92,6 @@ export function ProductEditPage() {
           commission: String(p.commission_xof),
           purchase: p.purchase_price_xof === null ? '' : String(p.purchase_price_xof),
           status: p.status,
-          preview: p.in_public_preview,
           trial: p.visible_in_trial,
           category: p.category ?? '',
         });
@@ -119,7 +116,6 @@ export function ProductEditPage() {
       commission_xof: toInt(form.commission),
       purchase_price_xof: toInt(form.purchase), // obligatoire (vérifié aussi par le serveur)
       status: form.status,
-      in_public_preview: form.preview,
       visible_in_trial: form.trial,
       category: form.category || null,
     };
@@ -140,7 +136,7 @@ export function ProductEditPage() {
     }
   }
 
-  const field = (key: Exclude<keyof Form, 'status' | 'preview' | 'trial' | 'category'>) => ({
+  const field = (key: Exclude<keyof Form, 'status' | 'trial' | 'category'>) => ({
     value: form[key],
     error: errors[key],
     onChange: (e: { target: { value: string } }) =>
@@ -414,7 +410,7 @@ function MediaCard({
     setError(undefined);
     try {
       onChange(await moveMedia(url, 0));
-      notify('Photo principale changée : elle s’affiche sur la carte et la page publique.');
+      notify('Photo principale changée : elle s’affiche sur la carte du catalogue.');
     } catch (err) {
       fail(err);
     } finally {
@@ -426,8 +422,7 @@ function MediaCard({
     <Card>
       <h2 className={styles.cardTitle}>Photos et vidéos</h2>
       <p className={styles.muted}>
-        La <strong>photo principale</strong> s’affiche sur la carte du catalogue et sur la page
-        publique.
+        La <strong>photo principale</strong> s’affiche sur la carte du catalogue.
       </p>
       {error && <Notice tone="danger" title={error} />}
       {product.media.length === 0 ? (

@@ -2,23 +2,18 @@ import { Link } from 'react-router';
 
 import { formatXof } from '../../shared/lib/money';
 import { AccessPillars, BrandTag, FactsBand, HeroGrid } from './AccessSection';
-import type { PublicHome } from './api';
 import { Accent, Faq, FinalBand, MoreLink, SectionHead, Tracks, Unavailable } from './blocks';
 import { ARGUMENTS, FAQ, HERO_POINTS, ROLES } from './content';
 import { CtaLink } from './CtaLink';
 import { HeroScene } from './HeroScene';
 import { Icon } from './icons';
 import { Marquee } from './Marquee';
-import { ProductCarousel } from './ProductCarousel';
 import { Burst, IconSticker, ParcelSticker, Reveal } from './Stickers';
 import { usePublicHome } from './usePublicHome';
 import styles from './Public.module.css';
 import home from './PublicHome.module.css';
 
-/** Nombre minimal de cartes dans le carrousel, pour qu'il remplisse l'écran. */
-const MIN_CARDS = 6;
-
-/** SC-01 : accueil public. Prix et produits viennent de l'API ; jamais de stock (DEC-81). */
+/** SC-01 : accueil public. DEC-164 : aucune donnée produit ici (jamais de stock, DEC-81). */
 export function PublicHomePage() {
   const { data, failed } = usePublicHome();
   const cheapest = data?.plans.length ? Math.min(...data.plans.map((p) => p.price_xof)) : null;
@@ -55,11 +50,17 @@ export function PublicHomePage() {
         </h2>
         <Marquee label="Pourquoi Access Digital Groupe" speed={30}>
           {ARGUMENTS.map((arg) => (
-            <div key={arg.title} className={home.chip}>
+            <div
+              key={arg.title}
+              className={arg.text ? `${home.chip} ${home.chipWithNote}` : home.chip}
+            >
               <span className={home.chipIcon}>
                 <Icon name={arg.icon} />
               </span>
-              <strong>{arg.title}</strong>
+              <span>
+                <strong>{arg.title}</strong>
+                {arg.text && <span className={home.chipNote}>{arg.text}</span>}
+              </span>
             </div>
           ))}
         </Marquee>
@@ -135,23 +136,6 @@ export function PublicHomePage() {
 
       {failed && <Unavailable />}
 
-      {data && data.products.length > 0 && (
-        <section className={styles.section} aria-labelledby="products">
-          <SectionHead
-            id="products"
-            eyebrow="Aperçu du catalogue"
-            title="Quelques produits à vendre"
-            text="Des produits prêts à vendre : ADG les stocke, les livre et encaisse pour vous."
-          />
-          <ProductCarousel label="Produits à vendre">
-            <ProductCards products={data.products} />
-          </ProductCarousel>
-          <div>
-            <CtaLink to="/inscription">Voir tout le catalogue</CtaLink>
-          </div>
-        </section>
-      )}
-
       {cheapest !== null && data && (
         <section className={styles.section} aria-labelledby="plans">
           <div className={home.pricing}>
@@ -176,46 +160,6 @@ export function PublicHomePage() {
       </section>
 
       <FinalBand />
-    </>
-  );
-}
-
-/**
- * Cartes du carrousel : photo et nom seulement, ni niveau ni commission (la curiosité d'abord).
- * Peu de produits : on les répète pour remplir la bande, répétitions cachées aux lecteurs d'écran.
- */
-function ProductCards({ products }: { products: PublicHome['products'] }) {
-  const rounds = Math.max(1, Math.ceil(MIN_CARDS / products.length));
-  return (
-    <>
-      {Array.from({ length: rounds }, (_, round) =>
-        products.map((p) => (
-          <Link
-            key={`${round}-${p.id}`}
-            to="/inscription"
-            className={home.product}
-            data-card
-            draggable={false}
-            aria-hidden={round > 0 || undefined}
-            tabIndex={round > 0 ? -1 : undefined}
-          >
-            <span className={home.photoWrap}>
-              {p.image_url ? (
-                <img
-                  src={p.image_url}
-                  alt={p.name}
-                  loading="lazy"
-                  draggable={false}
-                  className={home.photo}
-                />
-              ) : (
-                <span className={home.photo} />
-              )}
-            </span>
-            <strong>{p.name}</strong>
-          </Link>
-        )),
-      )}
     </>
   );
 }

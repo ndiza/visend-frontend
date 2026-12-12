@@ -33,6 +33,22 @@
   font-size: 1.02rem;
 }
 
+/* Relecture : « 0 F de frais par commande » porte son exception (DEC-139/DEC-160), sur deux
+   lignes dans la bande défilante au lieu du « nowrap » habituel d'un seul mot. */
+.chipWithNote {
+  white-space: normal;
+  align-items: flex-start;
+}
+
+.chipNote {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: normal;
+}
+
 .chipIcon {
   display: grid;
   place-items: center;

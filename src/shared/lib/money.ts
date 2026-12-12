@@ -9,11 +9,18 @@ const xofFormatter = new Intl.NumberFormat('fr-SN', {
   maximumFractionDigits: 0,
 });
 
+/**
+ * Relecture du 03/12 et du 08/12 : l'espace fine (U+202F) que `Intl` choisit comme séparateur
+ * de milliers (et à l'intérieur de « F CFA ») est presque invisible dans plusieurs polices
+ * (« 9900 FCFA »). Une espace normale reste un vrai séparateur visible, sans changer le montant.
+ */
+const NARROW_SPACE = /\u202f/g;
+
 export function formatXof(amountXof: number): string {
   if (!Number.isSafeInteger(amountXof)) {
     throw new TypeError(`Montant XOF invalide (entier attendu) : ${amountXof}`);
   }
-  return xofFormatter.format(amountXof);
+  return xofFormatter.format(amountXof).replace(NARROW_SPACE, ' ');
 }
 
 /**
@@ -29,11 +36,13 @@ export function formatXofParts(amountXof: number): { amount: string; unit: strin
   const amount = parts
     .filter((p) => p.type !== 'currency' && p.type !== 'literal')
     .map((p) => p.value)
-    .join('');
+    .join('')
+    .replace(NARROW_SPACE, ' ');
   const unit = parts
     .filter((p) => p.type === 'currency')
     .map((p) => p.value)
     .join('')
-    .trim();
+    .trim()
+    .replace(NARROW_SPACE, ' ');
   return { amount, unit };
 }

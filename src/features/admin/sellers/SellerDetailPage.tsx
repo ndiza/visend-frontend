@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { ApiError } from '../../../shared/api/client';
-import { formatDate } from '../../../shared/lib/date';
+import { formatDate, formatDayTime } from '../../../shared/lib/date';
 import { Card, Notice } from '../../../shared/ui';
 import { formatInternational } from '../../auth/phone';
 import { fetchSeller, fetchSellerJournal, idDocumentUrl, sellerAction } from '../api';
@@ -78,6 +78,9 @@ export function SellerDetailPage() {
 
   const holder = seller.payout.account_name;
   const namesDiffer = holderDiffers(seller.full_name, holder);
+  // DEC-158 : blocage de 72 h après un changement de compte de versement.
+  const payoutHoldUntil = seller.payout.hold_until;
+  const payoutOnHold = Boolean(payoutHoldUntil && new Date(payoutHoldUntil) > new Date());
 
   return (
     <div className={styles.page}>
@@ -155,6 +158,15 @@ export function SellerDetailPage() {
                 <dd>{seller.payout.phone ? formatInternational(seller.payout.phone) : '—'}</dd>
               </div>
             </dl>
+            {payoutOnHold && payoutHoldUntil && (
+              <Notice tone="warning" title="Compte modifié il y a moins de 72 h">
+                {seller.payout.changed_at && (
+                  <>Compte modifié le {formatDayTime(seller.payout.changed_at)}. </>
+                )}
+                Les versements sont en attente de vérification jusqu’au{' '}
+                {formatDayTime(payoutHoldUntil)}.
+              </Notice>
+            )}
           </Card>
         </div>
 

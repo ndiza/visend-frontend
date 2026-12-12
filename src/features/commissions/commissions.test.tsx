@@ -86,6 +86,8 @@ describe('SC-17 Mes commissions (vendeur)', () => {
           amount_xof: 10_000,
           provider_reference: 'WV-9',
           completed_at: '2026-11-18T10:00:00Z',
+          // DEC-158 : le numéro est déjà masqué par le serveur (relecture du 08/12, important 6).
+          payout_phone: '77 ••• •• 01',
         }),
       ]),
       ...(routes as Record<string, never>),
@@ -129,9 +131,53 @@ describe('SC-17 Mes commissions (vendeur)', () => {
     expect(screen.getByText('Réussi')).toBeVisible();
   });
 
+  // --- Relecture du 08/12 (important 6) : numéro déjà masqué par le serveur, affiché tel quel -
+  it('affiche le numéro de versement déjà masqué par le serveur, sans le reformater', async () => {
+    renderSeller();
+    expect(await screen.findByText(/77 ••• •• 01/)).toBeVisible();
+  });
+
   it('explique l’absence de commission', async () => {
     renderSeller({ 'GET /seller/commissions': page([]), 'GET /seller/payouts': page([]) });
     expect(await screen.findByText(/elle apparaît dès que le client a payé/)).toBeVisible();
+  });
+
+  // --- L3-F-07 (DEC-158) : délai affiché à la place de la promesse de 24 h ---------------------
+  // Relecture du 08/12 (important 5) : `payout_hold_until` vient de `auth/me` (le vendeur
+  // connecté), pas du résumé des commissions.
+  it('L3-F-07 : compte de versement modifié récemment : délai affiché, pas « 24 h ouvrées »', async () => {
+    renderSeller({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({
+          phone_verified: true,
+          documents_submitted: true,
+          status: 'approved',
+          payout_hold_until: new Date(Date.now() + 48 * 3600e3).toISOString(),
+        }),
+      },
+    });
+    expect(
+      await screen.findByText(/Versement possible à partir du .* \(changement de compte récent\)/),
+    ).toBeVisible();
+    expect(screen.queryByText(/24 h ouvrées/)).toBeNull();
+  });
+
+  // --- L3-F-08 (DEC-158) : la mention disparaît une fois les 72 h écoulées ---------------------
+  it('L3-F-08 : 72 h écoulées (ou aucun changement) : promesse normale de 24 h ouvrées', async () => {
+    renderSeller({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({
+          phone_verified: true,
+          documents_submitted: true,
+          status: 'approved',
+          payout_hold_until: '2020-01-01T10:00:00Z',
+        }),
+      },
+    });
+    expect(await screen.findByText(/24 h ouvrées après l.encaissement/)).toBeVisible();
+    expect(screen.queryByText(/changement de compte récent/)).toBeNull();
   });
 });
 
@@ -275,6 +321,82 @@ describe('SC-38 Commissions à verser (admin)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Virement échoué' }));
     click('Oui, échoué');
     expect(await screen.findByText(/de nouveau à verser/)).toBeVisible();
+  });
+
+  // --- Relecture F (DEC-158, Q-3) : avertissement si le compte a changé après validation -------
+  it('signale un versement en attente dont le compte a changé depuis la validation', async () => {
+    renderAdmin({
+      'GET /admin/commissions?status=due&page_size=100': page([]),
+      'GET /admin/payouts': page([payout('p1', { account_changed_after_approval: true })]),
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Virements à faire \(1\)/ }));
+
+    expect(
+      await screen.findByText(/compte de versement a changé depuis la validation/),
+    ).toBeVisible();
+  });
+
+  it('ne signale rien quand le compte n’a pas changé depuis la validation', async () => {
+    renderAdmin({
+      'GET /admin/commissions?status=due&page_size=100': page([]),
+      'GET /admin/payouts': page([payout('p1', { account_changed_after_approval: false })]),
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Virements à faire \(1\)/ }));
+
+    await screen.findByText('Awa Diop');
+    expect(screen.queryByText(/compte de versement a changé/)).toBeNull();
+  });
+
+  // --- L3-F-09 (DEC-158) : étiquette texte, bouton désactivé pendant le blocage de 72 h --------
+  it('L3-F-09 : compte modifié il y a moins de 72 h : étiquette texte, bouton désactivé', async () => {
+    const other = {
+      wallet: 'wave',
+      phone: '+221770000001',
+      account_name: 'Awa Diop',
+      hold_until: new Date(Date.now() + 48 * 3600e3).toISOString(),
+    };
+    renderAdmin({
+      'GET /admin/commissions?status=due&page_size=100': page([
+        commission(1, { seller: { ...commission(1).seller, payout: other } }),
+      ]),
+      'GET /admin/payouts': page([]),
+    });
+
+    expect(await screen.findByText('Compte modifié il y a moins de 72 h')).toBeVisible();
+    const button = screen.getByRole('button', { name: /Valider le versement du jour/ });
+    expect(button).toBeDisabled();
+    expect(screen.getByText(/versement possible à partir du/i)).toBeVisible();
+  });
+
+  // --- L3-F-10 (DEC-158) : refus serveur traduit, bouton redevenu disponible après 72 h --------
+  it('L3-F-10 : passé 72 h, le versement redevient possible ; sinon le refus serveur est traduit', async () => {
+    const past = {
+      wallet: 'wave',
+      phone: '+221770000001',
+      account_name: 'Awa Diop',
+      hold_until: '2020-01-01T10:00:00Z',
+    };
+    const calls = renderAdmin({
+      'GET /admin/commissions?status=due&page_size=100': page([
+        commission(1, { seller: { ...commission(1).seller, payout: past } }),
+      ]),
+      'GET /admin/payouts': page([]),
+      'POST /admin/payouts': apiError(
+        409,
+        'Compte de versement modifié récemment : versement possible à partir du 9 décembre 2026.',
+      ),
+    });
+
+    expect(screen.queryByText('Compte modifié il y a moins de 72 h')).toBeNull();
+    const button = await screen.findByRole('button', { name: /Valider le versement du jour/ });
+    expect(button).not.toBeDisabled();
+    fireEvent.click(button);
+    click('Oui, valider');
+
+    expect(
+      await screen.findByText(/versement possible à partir du 9 décembre 2026/i),
+    ).toBeVisible();
+    expect(calls.some((c) => c.key === 'POST /admin/payouts')).toBe(true);
   });
 
   it('affiche le refus du serveur (vendeur sans compte de versement)', async () => {

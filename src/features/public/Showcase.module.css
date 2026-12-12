@@ -130,6 +130,10 @@
 }
 
 .plan {
+  /* Relecture du 08/12 (aller-retour 2, bloquant 1) : la taille du prix suit la largeur de la
+     carte (`cqw`), pas celle de l'écran (`vw`) — la carte est plus étroite ici (page « Mon
+     abonnement », menu latéral) que sur la page publique « Tarifs ». */
+  container-type: inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -198,18 +202,33 @@
 }
 
 .price {
-  font-size: clamp(1.8rem, 2.6vw, 2.2rem);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  font-size: clamp(1.4rem, 11cqw, 2.2rem);
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.15;
   letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Relecture du 08/12 (lot L1-L3) : le montant et l'unité (« F CFA ») sont dans des éléments à
+   part, en `nowrap` — un retour à la ligne à 1280 px (menu latéral vendeur) reste possible entre
+   le montant, l'unité et « / mois », mais jamais au milieu du nombre ou de l'unité. */
+.priceAmount,
+.priceUnit {
+  display: inline-block;
   white-space: nowrap;
 }
 
-.price small {
+.priceMonth {
+  display: inline-block;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0;
   opacity: 0.7;
+  white-space: nowrap;
 }
 
 .highlight {

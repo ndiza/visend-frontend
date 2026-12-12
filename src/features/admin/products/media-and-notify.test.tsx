@@ -21,7 +21,6 @@ const PRODUCT = {
   price_xof: 25_000,
   commission_xof: 5_000,
   purchase_price_xof: 14_000,
-  in_public_preview: true,
   category: null,
   stock_available: 12,
   status: 'published',
@@ -93,6 +92,15 @@ describe('Photos du produit (admin)', () => {
     const patch = calls.find((c) => c.key === 'PATCH /admin/products/p1/media/m2');
     expect(JSON.parse(patch?.init.body as string)).toEqual({ position: 0 });
     expect(await screen.findByText(/Photo principale changée/)).toBeVisible();
+    // Relecture J (DEC-164, L1) : l'accueil public n'affiche plus aucun produit ; ce texte
+    // ne doit donc plus prétendre qu'une photo s'affiche « sur la page publique ».
+    expect(screen.queryByText(/page publique/i)).toBeNull();
+  });
+
+  it('J : le texte d’aide des photos ne mentionne plus la page publique (DEC-164, L1)', async () => {
+    renderProduct();
+    await screen.findByRole('img', { name: 'Photo 1 de Montre connectée' });
+    expect(screen.queryByText(/page publique/i)).toBeNull();
   });
 
   it('« Remplacer » envoie la nouvelle photo, la met à la place de l’ancienne, puis retire l’ancienne', async () => {

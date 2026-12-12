@@ -47,7 +47,14 @@ export interface AdminSeller {
 
 export interface AdminSellerDetail extends AdminSeller {
   ninea: string;
-  payout: { wallet: string; phone: string; account_name: string };
+  payout: {
+    wallet: string;
+    phone: string;
+    account_name: string;
+    /** DEC-158 : date du dernier changement, et fin du blocage de 72 h si en cours. */
+    changed_at: string | null;
+    hold_until: string | null;
+  };
   subscription: { level: number | null; state: string; ends_at: string | null };
   refusals: Record<string, number | null>;
 }
@@ -246,7 +253,6 @@ export interface AdminProduct {
   price_xof: number;
   commission_xof: number;
   purchase_price_xof: number | null;
-  in_public_preview: boolean;
   /** DEC-137 : visible et vendable pendant l'essai gratuit. */
   visible_in_trial: boolean;
   /** Identifiant de la catégorie, null = « Autres ». */
@@ -282,7 +288,6 @@ export type ProductInput = Pick<
   | 'price_xof'
   | 'commission_xof'
   | 'purchase_price_xof'
-  | 'in_public_preview'
   | 'visible_in_trial'
   | 'status'
 > & { category?: string | null };
@@ -316,7 +321,7 @@ export function uploadMedia(id: string, kind: 'image' | 'video', file: File) {
 export const removeMedia = (url: string) =>
   apiFetch<AdminProduct>(url.replace('/api/v1', ''), { method: 'DELETE' });
 
-/** Déplace une photo ou vidéo : position 0 = photo principale (catalogue, page publique). */
+/** Déplace une photo ou vidéo : position 0 = photo principale (catalogue). */
 export const moveMedia = (url: string, position: number) =>
   apiFetch<AdminProduct>(url.replace('/api/v1', ''), {
     method: 'PATCH',
@@ -343,10 +348,12 @@ export interface SellerSubscriptions {
     starts_at: string | null;
     ends_at: string | null;
     status: string;
+    /** DEC-165-1 : date du remplacement par un changement de niveau, si `status === 'replaced'`. */
+    replaced_at?: string | null;
     created_at: string;
     payments: { amount_xof: number; provider: string; reference: string; paid_at: string | null }[];
   }[];
-  /** DEC-130 : prix de chaque niveau pour ce vendeur, maintenant (calculé par le serveur). */
+  /** DEC-161 : prix plein de chaque niveau pour ce vendeur, maintenant (calculé par le serveur). */
   options?: {
     level: number;
     kind: 'new' | 'renew' | 'upgrade' | 'downgrade';
@@ -354,14 +361,16 @@ export interface SellerSubscriptions {
     amount_due_xof: number;
     starts_at: string | null;
     ends_at: string | null;
+    /** DEC-165-1 : fin de la période payée la plus lointaine, perdue par le changement. */
+    lost_until?: string | null;
   }[];
 }
 
 export interface ActivationInput {
   level: number;
   months: number;
-  /** DEC-130 : « upgrade » = montée de niveau en cours de période, au prorata. */
-  start: 'now' | 'after_current' | 'upgrade';
+  /** DEC-161 : un changement de niveau commence toujours « now » (plus de montée au prorata). */
+  start: 'now' | 'after_current';
   method: 'wave' | 'orange_money' | 'cash';
   reference: string;
 }

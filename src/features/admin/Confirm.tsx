@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { Button, Card, TextField } from '../../shared/ui';
@@ -14,6 +14,10 @@ type Props = {
   reasonError?: string;
   variant?: 'primary' | 'secondary';
   onConfirm: (reason?: string) => Promise<void>;
+  /** DEC-158 : bouton désactivé (ex. compte de versement modifié il y a moins de 72 h). */
+  disabled?: boolean;
+  /** Explication visible (texte, pas seulement la couleur) pendant la désactivation. */
+  disabledReason?: string | undefined;
 };
 
 /** Action sensible en deux temps : bouton, puis confirmation (avec motif si demandé). */
@@ -25,11 +29,14 @@ export function ConfirmAction({
   reasonError = 'Indiquez le motif : il sera montré au vendeur.',
   variant = 'primary',
   onConfirm,
+  disabled = false,
+  disabledReason,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const reasonId = useId();
 
   async function confirm() {
     if (reasonLabel && !reason.trim()) {
@@ -44,6 +51,21 @@ export function ConfirmAction({
     } finally {
       setBusy(false);
     }
+  }
+
+  if (disabled) {
+    return (
+      <>
+        <Button variant={variant} disabled aria-describedby={disabledReason ? reasonId : undefined}>
+          {label}
+        </Button>
+        {disabledReason && (
+          <p id={reasonId} className={styles.notice}>
+            {disabledReason}
+          </p>
+        )}
+      </>
+    );
   }
 
   if (!open) {

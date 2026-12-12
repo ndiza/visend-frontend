@@ -9,7 +9,13 @@ export interface Commission {
     full_name: string;
     frozen: boolean;
     paid_today?: boolean;
-    payout: { wallet: string; phone: string; account_name: string };
+    payout: {
+      wallet: string;
+      phone: string;
+      account_name: string;
+      /** DEC-158 : blocage de 72 h si le compte a été modifié récemment. */
+      hold_until?: string | null;
+    };
   };
   amount_xof: number;
   deducted_xof: number;
@@ -33,11 +39,13 @@ export interface Payout {
   provider_reference: string;
   payout_wallet: string;
   payout_phone: string;
-  status: 'pending' | 'succeeded' | 'failed';
+  status: 'pending' | 'processing' | 'succeeded' | 'failed';
   created_at: string;
   completed_at: string | null;
   seller: { id: string; full_name: string; account_name: string };
   commissions_count: number;
+  /** DEC-158 (Q-3) : le compte de versement a changé après la validation de ce versement. */
+  account_changed_after_approval: boolean;
 }
 
 interface Page<T> {
@@ -54,6 +62,7 @@ export const COMMISSION_LABELS: Record<Commission['status'], string> = {
 
 export const PAYOUT_LABELS: Record<Payout['status'], string> = {
   pending: 'Virement à faire',
+  processing: 'Virement à faire',
   succeeded: 'Réussi',
   failed: 'Échoué',
 };

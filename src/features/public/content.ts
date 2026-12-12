@@ -61,7 +61,12 @@ export const PILLARS: Item[] = [
 export const ARGUMENTS: Item[] = [
   ...PILLARS,
   { icon: 'wallet', title: 'Wave · Orange Money' },
-  { icon: 'tag', title: '0 F de frais par commande' },
+  {
+    icon: 'tag',
+    title: '0 F de frais par commande',
+    // Relecture : « 0 F » n'apparaît jamais seul (même règle que FactsBand, DEC-139/DEC-160).
+    text: 'hors abonnement mensuel ; refus hors de Dakar : voir conditions',
+  },
 ];
 
 export const HERO_POINTS = [
@@ -182,7 +187,7 @@ export const PLAN_DETAILS: Record<
   },
   2: {
     icon: 'layers',
-    highlight: 'Produits avec un bénéfice minimal de {min} par vente.',
+    highlight: 'Produits avec une commission minimale de {min} par vente.',
     intro: 'Tous les avantages du Niveau 1, plus :',
     perks: [
       'Automatisation de votre activité',
@@ -192,7 +197,7 @@ export const PLAN_DETAILS: Record<
   },
   3: {
     icon: 'warehouse',
-    highlight: 'Produits avec un bénéfice minimal de {min} par vente.',
+    highlight: 'Produits avec une commission minimale de {min} par vente.',
     intro: 'Tous les avantages des Niveaux 1 et 2, plus :',
     perks: [
       'Stockez vos propres produits chez ADG',
@@ -304,7 +309,7 @@ export const FAQ = [
   },
   {
     q: 'Comment est versée ma commission ?',
-    a: 'Par Wave ou Orange Money, dans les 24 h ouvrées après la livraison payée. Sans montant minimum.',
+    a: 'Par Wave ou Orange Money, dans les 24 h ouvrées après l’encaissement. Sans montant minimum.',
   },
   {
     q: 'Et si j’oublie de renouveler mon abonnement ?',
@@ -315,7 +320,7 @@ export const FAQ = [
 export const PRICING_FAQ = [
   {
     q: 'Y a-t-il des frais par commande ?',
-    a: 'Non : 0 F. Vous payez seulement votre abonnement mensuel.',
+    a: 'Non : 0 F, hors abonnement mensuel. Seule exception : un refus hors de Dakar — voir les cas particuliers, sur la page « Comment ça marche ».',
   },
   {
     q: 'Comment se paie l’abonnement ?',
@@ -323,7 +328,7 @@ export const PRICING_FAQ = [
   },
   {
     q: 'Puis-je monter de niveau ?',
-    a: 'Oui, à tout moment : le nouveau niveau s’ouvre tout de suite et vous payez seulement la différence pour les jours restants.',
+    a: 'Oui, à tout moment : vous payez le prix du nouveau niveau, qui commence tout de suite pour un mois. Les jours restants de votre niveau actuel ne sont pas remboursés.',
   },
 ];
 

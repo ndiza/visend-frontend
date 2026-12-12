@@ -177,6 +177,19 @@
   font-size: 0.92rem;
 }
 
+.factNote {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+}
+
+.factLink {
+  /* --color-accent-glow (~2,3:1 sur blanc) est trop clair ici : relecture du 2026-12-08, important 6. */
+  color: var(--color-accent-strong);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 @media (width >= 720px) {
   .access {
     padding: var(--space-8, 64px) var(--space-7);

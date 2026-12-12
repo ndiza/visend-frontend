@@ -92,7 +92,9 @@ describe('Produits ADG rangés par catégorie, tableau de bord', () => {
     const t = () => (kpis.textContent ?? '').replace(/\s+/g, ' ');
     await within(kpis).findByText('12');
     expect(t()).toMatch(/Chiffre d’affaires ?240\s000\sF\sCFA/);
-    expect(t()).toMatch(/Bénéfice estimé ?92\s000\sF\sCFA/);
+    // L1-F-07 (DEC-160) : « Commission estimée », jamais « Bénéfice ».
+    expect(t()).toMatch(/Commission estimée ?92\s000\sF\sCFA/);
+    expect(t()).not.toMatch(/Bénéfice/);
     expect(t()).toMatch(/↑ \+33 % par rapport au mois dernier/);
     expect(t()).toMatch(/↓ -5 % par rapport au mois dernier/);
     expect(t()).toMatch(/Produits disponibles ?15/);

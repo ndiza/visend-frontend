@@ -23,6 +23,10 @@ export interface Me {
     phone_verified: boolean;
     documents_submitted: boolean;
     payout_wallet: string;
+    /** DEC-158 : blocage de 72 h si le compte a été modifié récemment (null sinon). */
+    payout_hold_until?: string | null;
+    /** DEC-158 : numéro masqué, affiché côté vendeur (jamais le numéro complet). */
+    payout_phone_masked?: string;
   };
   warning?: string;
 }
@@ -64,11 +68,42 @@ export const resetPassword = (input: {
   password_confirm: string;
 }) => apiFetch<void>('/auth/password/reset', { method: 'POST', body: JSON.stringify(input) });
 
+/** DEC-158 : premier compte de versement seulement (409 si un compte existe déjà). */
 export const savePayoutAccount = (input: {
   wallet: 'wave' | 'orange_money';
   phone: string;
   account_name: string;
 }) => apiFetch<Me>('/seller/payout-account', { method: 'PUT', body: JSON.stringify(input) });
+
+/** DEC-158 : réponse commune aux 3 routes de changement de compte de versement. */
+export interface PayoutChangeRequest {
+  changed: boolean;
+  email_hint?: string;
+  expires_at?: string | null;
+  resend_after_seconds?: number;
+}
+
+/** DEC-158, étape 1 : mot de passe + nouveau compte ; envoie un code par e-mail si confirmé. */
+export const requestPayoutAccountChange = (input: {
+  wallet: 'wave' | 'orange_money';
+  phone: string;
+  account_name: string;
+  password: string;
+}) =>
+  apiFetch<PayoutChangeRequest>('/seller/payout-account/change', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+
+export const resendPayoutAccountChangeCode = () =>
+  apiFetch<PayoutChangeRequest>('/seller/payout-account/change/resend', { method: 'POST' });
+
+/** DEC-158, étape 2 : code reçu par e-mail. */
+export const confirmPayoutAccountChange = (code: string) =>
+  apiFetch<Me>('/seller/payout-account/change/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  });
 
 export const logout = () => apiFetch<void>('/auth/logout', { method: 'POST' });
 

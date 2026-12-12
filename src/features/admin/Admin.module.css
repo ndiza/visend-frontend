@@ -197,6 +197,13 @@
   font-weight: 800;
 }
 
+/* État normal temporaire (ex. blocage de 72 h après un changement de compte), pas une erreur
+   (relecture du 08/12, important 16) : ton avertissement, pas le rouge de `.late`. */
+.notice {
+  color: #8a4b00;
+  font-weight: 600;
+}
+
 /* Détail : deux colonnes sur ordinateur. */
 .detail {
   display: grid;

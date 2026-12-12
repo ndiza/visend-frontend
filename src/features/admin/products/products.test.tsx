@@ -13,7 +13,6 @@ const PRODUCT = {
   price_xof: 25_000,
   commission_xof: 5_000,
   purchase_price_xof: null,
-  in_public_preview: false,
   visible_in_trial: false,
   stock_available: 12,
   status: 'published',
@@ -118,7 +117,6 @@ describe('Produits (admin)', () => {
       commission_xof: 5_000,
       purchase_price_xof: 14_000,
       status: 'draft',
-      in_public_preview: false,
       visible_in_trial: false,
       category: null, // « Autres » par défaut
     });

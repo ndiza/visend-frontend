@@ -4,6 +4,12 @@
   display: flex;
   flex-direction: column;
   background: transparent;
+  /* Relecture : à 375 px, `.halo` (Public.module.css) et `.stickyBar` (ci-dessous)
+     débordaient de 1 px horizontalement. `clip` (plutôt que `hidden`) ne crée pas de
+     conteneur de défilement : le défilement de page et la position « sticky » du header
+     restent inchangés, et `.stickyBar` (position: fixed) reste positionné par rapport à la
+     fenêtre, pas à cet élément. */
+  overflow-x: clip;
 }
 
 .skip {

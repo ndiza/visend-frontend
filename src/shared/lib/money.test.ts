@@ -13,6 +13,12 @@ describe('formatXof', () => {
     expect(result).toMatch(/CFA|XOF/);
   });
 
+  // --- Relecture du 03/12 et du 08/12 : espace fine (U+202F) presque invisible --------------
+  it('n’utilise jamais l’espace fine (U+202F), presque invisible dans plusieurs polices', () => {
+    expect(formatXof(1_325_000)).not.toMatch(/\u202f/);
+    expect(formatXof(1_325_000)).toContain('1 325 000');
+  });
+
   it('formate zéro', () => {
     expect(normalize(formatXof(0))).toMatch(/^0 /);
   });
@@ -32,6 +38,8 @@ describe('formatXofParts', () => {
     expect(normalize(amount)).toBe('124 500 000');
     expect(normalize(unit)).toMatch(/CFA|XOF/);
     expect(unit).not.toMatch(/\d/);
+    expect(amount).not.toMatch(/\u202f/);
+    expect(unit).not.toMatch(/\u202f/);
   });
 
   it('refuse un montant décimal', () => {

@@ -48,6 +48,19 @@ describe('Bienvenue au premier abonnement (DEC-157)', () => {
     );
   });
 
+  // --- L1-F-09 (DEC-160) : mention complète des frais, sans « bénéfice » -----------------------
+  it('L1-F-09 : affiche la mention complète des frais par commande', async () => {
+    renderHome(true);
+
+    expect(
+      await screen.findByText(/sans limite de commandes et sans frais par commande/),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/hors abonnement mensuel ; refus hors de Dakar : voir conditions/),
+    ).toBeVisible();
+    expect(document.body.textContent ?? '').not.toMatch(/b[ée]n[ée]fice/i);
+  });
+
   it('ne s’affiche pas quand le serveur ne le demande pas', async () => {
     renderHome(false);
     await screen.findAllByText(/Bonjour/);

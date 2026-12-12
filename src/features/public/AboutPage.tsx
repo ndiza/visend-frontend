@@ -7,7 +7,7 @@ const COMMITMENTS = [
   {
     icon: 'clock',
     title: 'Payer vite',
-    text: 'Votre commission en 24 h ouvrées.',
+    text: 'Votre commission en 24 h ouvrées après l’encaissement.',
     motion: 'pulse',
   },
   {

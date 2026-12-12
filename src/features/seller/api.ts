@@ -75,7 +75,9 @@ export interface SubscriptionRow {
   price_xof: number;
   starts_at: string | null;
   ends_at: string | null;
-  status: 'pending' | 'active' | 'expired' | 'cancelled';
+  status: 'pending' | 'active' | 'expired' | 'cancelled' | 'replaced';
+  /** DEC-165-1 : date du remplacement par un changement de niveau, si `status === 'replaced'`. */
+  replaced_at?: string | null;
   payments: {
     receipt_number: string | null;
     amount_xof: number;
@@ -99,16 +101,22 @@ export interface SellerNotification {
 export const fetchNotifications = () => apiFetch<SellerNotification[]>('/seller/notifications');
 
 /** DEC-124/DEC-154 : démarre le paiement en ligne au niveau choisi (lien du prestataire). */
-/** DEC-130 : prix de chaque niveau pour ce vendeur, maintenant (calculé par le serveur). */
+/** DEC-161 : prix plein de chaque niveau pour ce vendeur, maintenant (calculé par le serveur). */
 export interface LevelOption {
   level: number;
   kind: 'new' | 'renew' | 'upgrade' | 'downgrade';
   monthly_price_xof: number;
+  /** DEC-161 : toujours égal à `monthly_price_xof` (plus de prorata). */
   amount_due_xof: number;
-  /** null : dès le paiement confirmé. */
+  /** null seulement pour `kind: "new"` (jamais abonné ou coupé) ; sinon une date réelle
+   * (« maintenant » pour une montée/descente, fin de la période en cours pour un renouvellement). */
   starts_at: string | null;
+  /** Fin du nouveau mois (un mois après `starts_at`) ; même règle que `starts_at` pour `null`. */
   ends_at: string | null;
-  /** DEC-138 : false pour une descente avant la fin des 3 mois minimum. */
+  current_level?: number | null;
+  /** DEC-165-1 : fin de la période payée la plus lointaine, perdue par le changement. */
+  lost_until?: string | null;
+  /** Conservés pour compatibilité (toujours `true` / `null`). */
   allowed?: boolean;
   available_from?: string | null;
 }

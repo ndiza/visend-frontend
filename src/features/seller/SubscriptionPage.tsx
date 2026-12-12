@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
-import { formatDate, formatDay } from '../../shared/lib/date';
+import { formatDate } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
 import { Card, Notice } from '../../shared/ui';
 import { fetchPublicHome } from '../public/api';
@@ -29,9 +29,11 @@ type Plan = PublicHome['plans'][number];
  * Prix et niveau viennent de l'API ; aucune règle côté client (DEC-21, DEC-23 : un niveau
  * ouvre les produits dont la commission va jusqu'à son prix, et ceux des niveaux inférieurs).
  * Paiement en ligne (SasPay, DEC-154) quand il est configuré, sinon WhatsApp (DEC-94).
- * Changer de niveau (DEC-130, comme les autres SaaS) : monter prend effet tout de suite et se
- * paie au prorata jusqu'à l'échéance ; descendre prend effet à l'échéance. Les montants
- * viennent du serveur (/seller/subscriptions/options), jamais d'un calcul à l'écran.
+ * Changer de niveau (DEC-161, DEC-165-1) : monter ou descendre se paie toujours au prix plein du
+ * niveau choisi et prend effet dès le paiement, pour un mois. Les jours restants du niveau
+ * actuel (et un mois déjà payé d'avance au même niveau) sont perdus, sans remboursement. Les
+ * montants et dates viennent du serveur (/seller/subscriptions/options), jamais d'un calcul à
+ * l'écran.
  */
 export function SubscriptionPage() {
   const { me, access, refreshAccess } = useSeller();
@@ -45,9 +47,11 @@ export function SubscriptionPage() {
   const [options, setOptions] = useState<Record<number, LevelOption>>({});
 
   useEffect(() => {
-    // DEC-133 : au retour de la page de paiement, on demande au serveur de relire l'état chez
-    // le prestataire (l'avis peut arriver après le vendeur), puis on recharge.
-    const sync = payment === 'ok' ? syncPayments().catch(() => undefined) : Promise.resolve();
+    // DEC-133 : à chaque ouverture de la page (SasPay ne redirige pas toujours vers le site,
+    // même après un échec ou une réussite), on demande au serveur de relire l'état chez le
+    // prestataire avant d'afficher quoi que ce soit, puis on recharge. Un échec de la relecture
+    // n'empêche jamais d'afficher la page ni l'historique.
+    const sync = access.online_payment ? syncPayments().catch(() => undefined) : Promise.resolve();
     sync
       .then(() => refreshAccess?.())
       .catch(() => undefined)
@@ -135,7 +139,7 @@ export function SubscriptionPage() {
             return (
               <>
                 {current && <span className={styles.badge}>Votre abonnement</span>}
-                <OptionLine option={options[plan.level]} />
+                <OptionLine option={options[plan.level]} access={access} />
               </>
             );
           }}
@@ -146,11 +150,11 @@ export function SubscriptionPage() {
               access.subscription_state === 'active' || access.subscription_state === 'grace';
             const included = live && access.level !== null && plan.level < access.level;
             const option = options[plan.level];
-            const downgradeOn = option?.kind === 'downgrade' ? option.starts_at : null;
+            const changesLevel = option?.kind === 'upgrade' || option?.kind === 'downgrade';
             return (
               <PlanAction
                 current={current}
-                included={included && !downgradeOn}
+                included={included}
                 href={
                   current
                     ? renewUrl(me, plan.level)
@@ -158,7 +162,7 @@ export function SubscriptionPage() {
                         me,
                         plan.level,
                         subscribed,
-                        option?.kind === 'upgrade'
+                        changesLevel && option
                           ? ` (${formatXof(option.amount_due_xof)} à payer aujourd’hui)`
                           : '',
                       )
@@ -166,11 +170,9 @@ export function SubscriptionPage() {
                 label={
                   current
                     ? 'Renouveler'
-                    : downgradeOn
-                      ? `Passer au Niveau ${plan.level} le ${formatDay(downgradeOn)}`
-                      : subscribed
-                        ? `Passer au Niveau ${plan.level}`
-                        : 'Choisir ce niveau'
+                    : subscribed
+                      ? `Passer au Niveau ${plan.level}`
+                      : 'Choisir ce niveau'
                 }
                 busy={paying === plan.level}
                 onPay={
@@ -206,24 +208,32 @@ export function SubscriptionPage() {
   );
 }
 
-/** DEC-130 : ce que le vendeur paie, et quand le niveau change. */
-function OptionLine({ option }: { option: LevelOption | undefined }) {
+/** DEC-161, DEC-165-1 : prix plein, effet immédiat, jours restants (et mois d'avance) perdus. */
+function OptionLine({ option, access }: { option: LevelOption | undefined; access: Access }) {
   if (!option) return null;
-  if (option.kind === 'upgrade') {
-    return (
-      <p className={styles.due}>
-        <strong>{formatXof(option.amount_due_xof)} aujourd’hui</strong>
-        {option.ends_at && ` : la différence jusqu’au ${formatDate(option.ends_at)}`}, puis{' '}
-        {formatXof(option.monthly_price_xof)} par mois. Le niveau change tout de suite.
-      </p>
+  if (option.kind === 'upgrade' || option.kind === 'downgrade') {
+    const advance = Boolean(
+      option.lost_until && access.ends_at && new Date(option.lost_until) > new Date(access.ends_at),
     );
-  }
-  if (option.kind === 'downgrade' && option.starts_at) {
     return (
-      <p className={styles.due}>
-        Vous gardez votre niveau actuel jusqu’au {formatDate(option.starts_at)}, puis{' '}
-        {formatXof(option.monthly_price_xof)} par mois.
-      </p>
+      <>
+        <p className={styles.due}>Prix : {formatXof(option.monthly_price_xof)}</p>
+        <p className={styles.due}>
+          Le changement commence dès le paiement, pour un mois
+          {option.ends_at ? `, jusqu’au ${formatDate(option.ends_at)}` : ''}.
+        </p>
+        {option.lost_until && (
+          <p className={styles.due}>
+            Les jours restants de votre niveau actuel sont perdus
+            {advance ? ', y compris le mois déjà payé d’avance' : ''}.
+          </p>
+        )}
+        {option.kind === 'downgrade' && access.level !== null && (
+          <p className={styles.due}>
+            Votre accès aux produits du Niveau {access.level} s’arrête dès le paiement.
+          </p>
+        )}
+      </>
     );
   }
   if (option.kind === 'renew' && option.starts_at) {
@@ -314,6 +324,8 @@ const ROW_STATUS: Record<SubscriptionRow['status'], string> = {
   expired: 'Terminé',
   pending: 'En attente de paiement',
   cancelled: 'Annulé',
+  // DEC-165-1 : période payée perdue par un changement de niveau (jamais remboursée).
+  replaced: 'Remplacée',
 };
 
 /** Historique de facturation : chaque période d'abonnement et son paiement (comme un SaaS). */
@@ -333,9 +345,13 @@ function History({ rows }: { rows: SubscriptionRow[] | null }) {
                 <div>
                   <strong>Niveau {row.level}</strong>
                   <span className={styles.muted}>
-                    {row.starts_at && row.ends_at
-                      ? `Du ${formatDate(row.starts_at)} au ${formatDate(row.ends_at)}`
-                      : ROW_STATUS[row.status]}
+                    {row.status === 'replaced'
+                      ? row.replaced_at
+                        ? `Remplacée le ${formatDate(row.replaced_at)}`
+                        : ROW_STATUS.replaced
+                      : row.starts_at && row.ends_at
+                        ? `Du ${formatDate(row.starts_at)} au ${formatDate(row.ends_at)}`
+                        : ROW_STATUS[row.status]}
                   </span>
                 </div>
                 <div className={styles.historyRight}>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import { formatDate, formatDay } from '../../shared/lib/date';
-import { formatXof } from '../../shared/lib/money';
+import { formatXof, formatXofParts } from '../../shared/lib/money';
 import { fetchOrders } from '../orders/api';
 import type { SellerOrder } from '../orders/api';
 import { StatusBadge } from '../orders/status';
@@ -63,6 +63,10 @@ export function Dashboard({
   }, []);
 
   const orderTo = subscriptionGate(access) ?? '/app/commandes/nouvelle';
+  // Relecture du 08/12 (bloquant 2) : nombre et unité (« F CFA ») séparés, pour que le retour
+  // à la ligne se fasse entre les deux, jamais au milieu du nombre ou de l'unité.
+  const salesParts = kpi ? formatXofParts(kpi.sales_this_month_xof) : null;
+  const commissionParts = kpi ? formatXofParts(kpi.commission_this_month_xof) : null;
 
   return (
     <div className={styles.grid}>
@@ -99,13 +103,15 @@ export function Dashboard({
           <Kpi
             icon="coins"
             label="Chiffre d’affaires"
-            value={kpi ? formatXof(kpi.sales_this_month_xof) : '…'}
+            value={salesParts ? salesParts.amount : '…'}
+            unit={salesParts?.unit}
             trend={kpi?.sales_trend_percent}
           />
           <Kpi
             icon="chart"
-            label="Bénéfice estimé"
-            value={kpi ? formatXof(kpi.commission_this_month_xof) : '…'}
+            label="Commission estimée"
+            value={commissionParts ? commissionParts.amount : '…'}
+            unit={commissionParts?.unit}
             trend={kpi?.commission_trend_percent}
           />
           <Kpi
@@ -280,12 +286,14 @@ function Kpi({
   icon,
   label,
   value,
+  unit,
   trend,
   tone,
 }: {
   icon: IconName;
   label: string;
   value: string;
+  unit?: string | undefined;
   trend?: number | null | undefined;
   tone?: 'violet';
 }) {
@@ -293,7 +301,11 @@ function Kpi({
     <li className={`${styles.kpi} ${tone ? styles[tone] : ''}`}>
       <IconSticker name={icon} size="sm" motion="none" tone="soft" />
       <span className={styles.kpiLabel}>{label}</span>
-      <strong className={styles.kpiValue}>{value}</strong>
+      <strong className={styles.kpiValue}>
+        {value}
+        {unit && ' '}
+        {unit && <span className={styles.kpiUnit}>{unit}</span>}
+      </strong>
       {trend !== null && trend !== undefined && (
         <span
           className={`${styles.trend} ${trend < 0 ? styles.down : ''}`}

@@ -52,7 +52,7 @@ const PILLARS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'wallet',
     title: 'Accès à vos gains',
-    text: 'Sur Wave ou Orange Money, 24 h ouvrées après la livraison.',
+    text: 'Sur Wave ou Orange Money, 24 h ouvrées après l’encaissement.',
   },
 ];
 
@@ -112,28 +112,38 @@ function CountUp({ value, run }: { value: number; run: boolean }) {
   return <>{shown}</>;
 }
 
-/** Bande de faits chiffrés. `levels` vient de l'API (nombre de niveaux d'abonnement). */
+/**
+ * Bande de faits chiffrés. `levels` vient de l'API (nombre de niveaux d'abonnement).
+ * DEC-160 : « 24 h » n'apparaît jamais seul (promesse complète, après l'encaissement) ; « 0 F
+ * CFA de frais par commande » est toujours accompagné de son exception, sans clic.
+ */
 export function FactsBand({ levels }: { levels: number | null }) {
   const [ref, visible] = useInView<HTMLDivElement>(0.4);
-  const facts = [
-    { value: 0, unit: '', money: true, label: 'de frais par commande' },
-    { value: 24, unit: ' h', label: 'délai moyen de traitement de vos commandes' },
+  const counted = [
     ...(levels ? [{ value: levels, unit: '', label: 'niveaux d’abonnement' }] : []),
     { value: 5, unit: ' jours', label: 'de rappel avant l’échéance de votre abonnement' },
   ];
   return (
     <div ref={ref} className={`${styles.facts} ${visible ? styles.visible : ''}`}>
-      {facts.map((fact) => (
+      <div className={styles.fact}>
+        <strong>{formatXof(0)}</strong>
+        <span>de frais par commande</span>
+        <p className={styles.factNote}>
+          hors abonnement mensuel ; refus hors de Dakar :{' '}
+          <a href="/comment-ca-marche#cases" className={styles.factLink}>
+            voir conditions
+          </a>
+          .
+        </p>
+      </div>
+      <div className={styles.fact}>
+        <span>Commission versée sous 24 h ouvrées après l’encaissement</span>
+      </div>
+      {counted.map((fact) => (
         <div key={fact.label} className={styles.fact}>
           <strong>
-            {'money' in fact ? (
-              formatXof(fact.value)
-            ) : (
-              <>
-                <CountUp value={fact.value} run={visible} />
-                {fact.unit}
-              </>
-            )}
+            <CountUp value={fact.value} run={visible} />
+            {fact.unit}
           </strong>
           <span>{fact.label}</span>
         </div>

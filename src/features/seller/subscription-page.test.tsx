@@ -175,51 +175,177 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
   });
 });
 
-describe('Changement de niveau en cours de mois (DEC-130)', () => {
-  it('montre le montant au prorata pour monter et la date pour descendre', async () => {
+describe('Changement de niveau (DEC-161, DEC-165-1) : prix plein, effet immédiat', () => {
+  function optionsBody() {
+    // Relecture du 08/12 (bloquant 1) : `ends_at` (fin du nouveau mois, retourné par le
+    // serveur dès la confirmation) et `lost_until` (fin de la période payée la plus
+    // lointaine, perdue) sont deux dates distinctes : l'« upgrade »/« downgrade » du
+    // vendeur commence aujourd'hui (06/12) pour un mois, mais perd un mois déjà payé
+    // d'avance qui allait jusqu'au 12/01.
+    const now = '2026-12-06T10:00:00Z';
+    const lost = '2027-01-12T10:00:00Z'; // fin du mois déjà payé d'avance, perdu
+    return [
+      {
+        level: 1,
+        kind: 'downgrade',
+        monthly_price_xof: 9_900,
+        amount_due_xof: 9_900,
+        starts_at: now,
+        ends_at: '2027-01-06T10:00:00Z',
+        current_level: 2,
+        lost_until: lost,
+        allowed: true,
+        available_from: null,
+      },
+      {
+        level: 2,
+        kind: 'renew',
+        monthly_price_xof: 14_900,
+        amount_due_xof: 14_900,
+        starts_at: '2026-12-12T10:00:00Z',
+        ends_at: '2027-01-12T10:00:00Z',
+        current_level: 2,
+        lost_until: null,
+        allowed: true,
+        available_from: null,
+      },
+      {
+        level: 3,
+        kind: 'upgrade',
+        monthly_price_xof: 19_900,
+        amount_due_xof: 19_900,
+        starts_at: now,
+        ends_at: '2027-01-06T10:00:00Z',
+        current_level: 2,
+        lost_until: lost,
+        allowed: true,
+        available_from: null,
+      },
+      {
+        level: 4,
+        kind: 'upgrade',
+        monthly_price_xof: 24_900,
+        amount_due_xof: 24_900,
+        starts_at: now,
+        ends_at: '2027-01-06T10:00:00Z',
+        current_level: 2,
+        lost_until: lost,
+        allowed: true,
+        available_from: null,
+      },
+    ];
+  }
+
+  // --- L2-F-01 : montée, prix plein, jours restants perdus, mois d'avance aussi perdu (L2-F-03)
+  it('L2-F-01/03 : une montée affiche le prix plein, jamais un calcul de différence', async () => {
     vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
-    const end = '2026-12-12T10:00:00Z';
+    mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'GET /seller/subscriptions/options': { status: 200, body: optionsBody() },
+      ...sellerSpace({ access: {} }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
+    expect(within(plan(3)).getByText(/Prix ?: ?19\s?900\sF\sCFA/)).toBeVisible();
+    // Bloquant 1 (relecture du 08/12) : la date « jusqu'au » vient de `ends_at` (fin du
+    // nouveau mois), jamais de `lost_until` (fin du mois d'avance perdu, le 12 janvier).
+    expect(
+      within(plan(3)).getByText(/commence dès le paiement.*pour un mois.*jusqu.*6 janvier 2027/i),
+    ).toBeVisible();
+    expect(within(plan(3)).queryByText(/jusqu.*12 janvier 2027/i)).toBeNull();
+    expect(
+      within(plan(3)).getByText(/Les jours restants de votre niveau actuel sont perdus/i),
+    ).toBeVisible();
+    expect(within(plan(3)).getByText(/y compris le mois déjà payé d.avance/i)).toBeVisible();
+    expect(within(plan(3)).queryByText(/la différence/i)).toBeNull();
+  });
+
+  // --- L2-F-02 : avertissement de descente -----------------------------------------------------
+  it('L2-F-02 : une descente avertit que l’accès au niveau actuel s’arrête dès le paiement', async () => {
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
+    mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'GET /seller/subscriptions/options': { status: 200, body: optionsBody() },
+      ...sellerSpace({ access: {} }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
+    expect(
+      within(plan(1)).getByText(/Votre accès aux produits du Niveau 2 s.arrête dès le paiement/i),
+    ).toBeVisible();
+  });
+
+  // --- Relecture G : comparer les dates, pas les chaînes ISO ------------------------------------
+  it('G : compare `lost_until` et `access.ends_at` comme des dates, pas comme des chaînes ISO', async () => {
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
+    // `access.ends_at` est écrit avec un décalage horaire explicite (+01:00) : son instant
+    // réel est 2026-12-31T23:30:00Z. `lost_until` (2026-12-31T23:45:00Z) est réellement 15
+    // minutes PLUS TARD. En comparaison de chaînes, « 2026-...45...Z » < « 2027-...+01:00 »
+    // (l'année suffit à inverser l'ordre) : le mois d'avance perdu ne serait jamais signalé.
+    const options = optionsBody().map((o) =>
+      o.level === 3 ? { ...o, lost_until: '2026-12-31T23:45:00Z' } : o,
+    );
+    mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'GET /seller/subscriptions/options': { status: 200, body: options },
+      ...sellerSpace({ access: { ends_at: '2027-01-01T00:30:00+01:00' } }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
+    expect(within(plan(3)).getByText(/y compris le mois déjà payé d.avance/i)).toBeVisible();
+  });
+});
+
+// --- Relecture du 08/12 (important 8) : une période remplacée a un statut « Remplacée le … » --
+describe('Historique : période remplacée (DEC-165-1)', () => {
+  it('affiche « Remplacée le … » pour une période perdue par un changement de niveau', async () => {
     mockApi({
       'GET /auth/me': {
         status: 200,
         body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
       },
       'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
-      'GET /seller/subscriptions': { status: 200, body: [] },
-      'GET /seller/subscriptions/options': {
+      'GET /seller/subscriptions': {
         status: 200,
         body: [
           {
             level: 1,
-            kind: 'downgrade',
-            monthly_price_xof: 9_900,
-            amount_due_xof: 9_900,
-            starts_at: end,
-            ends_at: '2027-01-12T10:00:00Z',
-          },
-          {
-            level: 2,
-            kind: 'renew',
-            monthly_price_xof: 14_900,
-            amount_due_xof: 14_900,
-            starts_at: end,
-            ends_at: '2027-01-12T10:00:00Z',
-          },
-          {
-            level: 3,
-            kind: 'upgrade',
-            monthly_price_xof: 19_900,
-            amount_due_xof: 2_500,
-            starts_at: null,
-            ends_at: end,
-          },
-          {
-            level: 4,
-            kind: 'upgrade',
-            monthly_price_xof: 24_900,
-            amount_due_xof: 5_000,
-            starts_at: null,
-            ends_at: end,
+            price_xof: 9_900,
+            starts_at: '2026-11-12T10:00:00Z',
+            ends_at: '2026-12-12T10:00:00Z',
+            status: 'replaced',
+            replaced_at: '2026-12-06T10:00:00Z',
+            payments: [{ amount_xof: 9_900, provider: 'wave', paid_at: '2026-11-12T10:00:00Z' }],
           },
         ],
       },
@@ -231,17 +357,11 @@ describe('Changement de niveau en cours de mois (DEC-130)', () => {
       </MemoryRouter>,
     );
 
-    await screen.findByText(/2\s500\sF\sCFA aujourd’hui/);
-    expect(within(plan(3)).getByText(/la différence jusqu’au 12 décembre 2026/)).toBeVisible();
-    const up = within(plan(3)).getByRole('link', { name: 'Passer au Niveau 3' });
-    expect(decodeURIComponent(up.getAttribute('href') ?? '')).toMatch(
-      /2\s500\sF\sCFA à payer aujourd’hui/,
-    );
-    // Descente : prend effet à l'échéance, plus de « Inclus » pour ce niveau.
-    expect(
-      within(plan(1)).getByRole('link', { name: 'Passer au Niveau 1 le 12 décembre' }),
-    ).toBeVisible();
-    expect(within(plan(2)).getByText('Le nouveau mois démarre le 12 décembre 2026.')).toBeVisible();
+    const history = (await screen.findByRole('heading', { name: 'Historique' })).closest(
+      'div',
+    ) as HTMLElement;
+    expect(within(history).getByText(/Remplacée le 6 décembre 2026/)).toBeVisible();
+    expect(within(history).getByText(/Wave · Remplacée/)).toBeVisible();
   });
 });
 
@@ -310,5 +430,89 @@ describe('Retour de la page de paiement (DEC-133)', () => {
     await vi.waitFor(() =>
       expect(calls.filter((c) => c.key === 'GET /seller/access').length).toBeGreaterThan(1),
     );
+  });
+
+  // SasPay ne redirige pas toujours vers le site (ni après un échec, ni parfois après une
+  // réussite) : la relecture doit avoir lieu à chaque ouverture de la page, pas seulement
+  // avec `?paiement=ok`.
+  it('relit le paiement à l’ouverture de la page, sans paramètre, quand le paiement en ligne est disponible', async () => {
+    const calls = mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'POST /seller/subscriptions/sync': { status: 204 },
+      ...sellerSpace({ access: { online_payment: true } }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Mon abonnement' });
+    await vi.waitFor(() =>
+      expect(calls.some((c) => c.key === 'POST /seller/subscriptions/sync')).toBe(true),
+    );
+  });
+
+  it('ne relit pas le paiement quand le paiement en ligne n’est pas disponible', async () => {
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
+    const calls = mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      ...sellerSpace({ access: { online_payment: false } }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Mon abonnement' });
+    await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
+    expect(calls.some((c) => c.key === 'POST /seller/subscriptions/sync')).toBe(false);
+  });
+
+  it('charge l’historique même si la relecture du paiement échoue', async () => {
+    const calls = mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
+      'GET /seller/subscriptions': {
+        status: 200,
+        body: [
+          {
+            level: 2,
+            price_xof: 14_900,
+            starts_at: '2026-11-12T10:00:00Z',
+            ends_at: '2026-12-12T10:00:00Z',
+            status: 'active',
+            payments: [{ amount_xof: 14_900, provider: 'wave', paid_at: '2026-11-12T10:00:00Z' }],
+          },
+        ],
+      },
+      'POST /seller/subscriptions/sync': { status: 500 },
+      ...sellerSpace({ access: { online_payment: true } }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const history = (await screen.findByRole('heading', { name: 'Historique' })).closest(
+      'div',
+    ) as HTMLElement;
+    expect(within(history).getByText(/Du 12 novembre 2026 au 12 décembre 2026/)).toBeVisible();
+    expect(calls.some((c) => c.key === 'POST /seller/subscriptions/sync')).toBe(true);
   });
 });

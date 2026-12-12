@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../../app/routes';
 import { mockApi } from '../../test/api-mock';
 
+// DEC-164 : `products` n'existe plus du tout dans la réponse (L1-F-02).
 const HOME = {
   plans: [
     { level: 1, price_xof: 9_900, min_commission_xof: 5_000 },
@@ -12,7 +13,6 @@ const HOME = {
     { level: 3, price_xof: 19_900, min_commission_xof: 15_000 },
     { level: 4, price_xof: 24_900, min_commission_xof: null },
   ],
-  products: [],
 };
 
 function renderAt(
@@ -106,15 +106,37 @@ describe('Pages publiques', () => {
     expect(await screen.findByText('Niveau 4')).toBeVisible();
     expect(text()).toMatch(/9\s?900 F.*\/ mois/);
     expect(text()).toMatch(/24\s?900 F/);
-    // Seuils et avantages des images du fondateur.
+    // Seuils et avantages des images du fondateur (L1-F-03, DEC-160 : jamais « bénéfice »).
     expect(text()).toMatch(/commission minimale de 5\s?000 F.* par vente/);
-    expect(text()).toMatch(/bénéfice minimal de 15\s?000 F/);
+    expect(text()).toMatch(/commission minimale de 15\s?000 F/);
+    expect(text()).not.toMatch(/b[ée]n[ée]fice/i);
     expect(screen.getByText('Le plus populaire')).toBeVisible();
     expect(text()).toMatch(/Partenariat et investissement/);
     const starts = screen.getAllByRole('link', { name: 'Choisir ce niveau' });
     expect(starts).toHaveLength(4);
     for (const link of starts) expect(link).toHaveAttribute('href', '/inscription');
   });
+
+  it(
+    // Relecture du 08/12 (lot L1-L3) : séparateur de milliers visible (pas « 9900 FCFA »), et
+    // montant/unité dans des éléments à part (pour qu'un retour à la ligne à 1280 px ne coupe
+    // jamais un nombre ou une unité, DEC-92 débordement « / mois »).
+    'les prix des niveaux affichent un séparateur de milliers visible, sans coupure possible',
+    async () => {
+      renderAt('/tarifs');
+      expect(await screen.findByText('Niveau 4')).toBeVisible();
+
+      expect(document.body.textContent).not.toMatch(/\u202f/);
+      expect(document.body.textContent).not.toMatch(/9900|14900|19900|24900/);
+
+      // Montant et unité dans des éléments à part (jamais le même nœud de texte), pour qu'un
+      // retour à la ligne à 1280 px ne coupe jamais un nombre ou une unité.
+      const amount = screen.getByText('9 900');
+      const units = screen.getAllByText('F CFA');
+      expect(units).not.toContain(amount);
+      expect(units.length).toBeGreaterThan(0);
+    },
+  );
 
   it('les tarifs de livraison montrent les 5 zones de Dakar et le forfait hors de Dakar', () => {
     renderAt('/tarifs');
@@ -152,5 +174,41 @@ describe('Pages publiques', () => {
       'href',
       '/conditions',
     );
+  });
+
+  // --- L1-F-08 : aucune occurrence de « bénéfice » sur l'ensemble des pages publiques ---------
+  it.each([['/'], ['/tarifs'], ['/comment-ca-marche'], ['/a-propos'], ['/contact']] as const)(
+    '%s ne mentionne jamais « bénéfice »',
+    async (path) => {
+      renderAt(path);
+      await screen.findByRole('heading', { level: 1 });
+      expect(text()).not.toMatch(/b[ée]n[ée]fice/i);
+    },
+  );
+
+  // --- L1-F-06 : FAQ tarifs mentionne l'exception du refus hors de Dakar -----------------------
+  it('la FAQ « frais par commande » mentionne le refus hors de Dakar, avec un lien', () => {
+    renderAt('/tarifs');
+    const question = screen.getByRole('button', { name: /Y a-t-il des frais par commande/i });
+    fireEvent.click(question);
+    expect(text()).toMatch(/refus hors de Dakar/i);
+    // Relecture du 08/12 (aller-retour 2, important 4) : un vrai lien, pas seulement un nom
+    // de page en texte, vers les cas particuliers (page « Comment ça marche »).
+    expect(screen.getByRole('link', { name: 'Comment ça marche' })).toHaveAttribute(
+      'href',
+      '/comment-ca-marche#cases',
+    );
+  });
+
+  // --- L2-F-04 (DEC-161, US-161.6) : FAQ « Puis-je monter de niveau ? », plus de prorata --------
+  it('la FAQ « Puis-je monter de niveau ? » ne parle plus de différence au prorata', () => {
+    renderAt('/tarifs');
+    const question = screen.getByRole('button', { name: /Puis-je monter de niveau/i });
+    fireEvent.click(question);
+    expect(text()).toMatch(
+      /payez le prix du nouveau niveau.*commence tout de suite.*pour un mois/i,
+    );
+    expect(text()).toMatch(/jours restants.*ne sont pas remboursés/i);
+    expect(text()).not.toMatch(/la différence/i);
   });
 });
