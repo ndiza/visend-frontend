@@ -499,4 +499,26 @@ describe('Litiges (DEC-122)', () => {
       message: 'Écran fissuré',
     });
   });
+
+  // L4-F-24 (DEC-163) : message de refus de litige après suspension. `DisputesPage`/
+  // `DisputeCard` ne traduisent pas encore `dispute_after_suspension` : ce test échoue tant
+  // que le lot L4 n'est pas codé.
+  it('L4-F-24 : refus de litige après suspension traduit en message compréhensible', async () => {
+    renderAt('/app/commandes/o1', {
+      'GET /seller/orders/o1': { status: 200, body: detail() },
+      'GET /seller/disputes': { status: 200, body: [] },
+      'POST /seller/disputes': apiError(403, 'dispute_after_suspension'),
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Signaler un problème' }));
+    fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'damaged' } });
+    fireEvent.change(screen.getByLabelText('Votre message'), {
+      target: { value: 'Écran fissuré' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+
+    expect(
+      await screen.findByText('Litige impossible sur cette commande pendant la suspension.'),
+    ).toBeVisible();
+  });
 });

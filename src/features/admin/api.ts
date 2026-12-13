@@ -57,6 +57,20 @@ export interface AdminSellerDetail extends AdminSeller {
   };
   subscription: { level: number | null; state: string; ends_at: string | null };
   refusals: Record<string, number | null>;
+  /** DEC-163 (A-10) : réservé à l'admin (absent pour l'employé). */
+  appeal?: AdminSellerAppeal | null;
+}
+
+/** DEC-163 : dernière contestation de suspension de ce vendeur, vue par l'admin. */
+export interface AdminSellerAppeal {
+  id: string;
+  text: string;
+  created_at: string;
+  respond_by: string;
+  status: 'pending' | 'lifted' | 'upheld';
+  response: string;
+  responded_at: string | null;
+  overdue: boolean;
 }
 
 export const fetchSellers = (params: { status?: string; search?: string; page?: number }) =>
@@ -76,6 +90,13 @@ export function sellerAction(
     ...(reason !== undefined ? { body: JSON.stringify({ reason }) } : {}),
   });
 }
+
+/** DEC-163 : réponse de l'admin à une contestation (réservé à l'admin, jamais l'employé). */
+export const answerAppeal = (id: string, decision: 'lifted' | 'upheld', response: string) =>
+  apiFetch<AdminSellerDetail>(`/admin/sellers/${id}/appeal-response`, {
+    method: 'POST',
+    body: JSON.stringify({ decision, response }),
+  });
 
 // --- Commandes (A3, A4, A5)
 
@@ -182,6 +203,17 @@ export interface WorkQueues {
   awaiting_seller_overdue: number;
   /** DEC-122 : litiges des vendeurs encore ouverts. */
   disputes_open: number;
+  /** DEC-163 (A-10) : présent seulement pour l'admin, absent pour l'employé. */
+  pending_appeals?: PendingAppeal[];
+}
+
+/** DEC-163 : contestation d'une suspension en attente de réponse. */
+export interface PendingAppeal {
+  seller_id: string;
+  full_name: string;
+  created_at: string;
+  respond_by: string;
+  overdue: boolean;
 }
 
 /** Indicateurs de l'accueil admin. */

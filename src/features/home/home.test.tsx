@@ -165,7 +165,9 @@ describe('Bannières du compte', () => {
 
     expect(await screen.findByText('Compte suspendu')).toBeVisible();
     expect(screen.getByText(/Motif : Trop de refus/)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Contactez-nous sur WhatsApp' })).toBeVisible();
+    // DEC-163 (lot L4, home-banner.test.tsx) : la bannière de suspension est repensée (motif,
+    // commissions gelées, contestation) ; le lien WhatsApp porte désormais le nom « WhatsApp ».
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toBeVisible();
   });
 });
 

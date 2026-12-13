@@ -144,3 +144,74 @@ describe('Tableau de bord admin', () => {
     expect(within(donut).getByText('85 %')).toBeVisible();
   });
 });
+
+// Lot L4 (DEC-163) : bloc « contestations » de l'accueil « À faire », admin seulement (A-10).
+// `AdminDashboard`/`StaffHomePage` ne lisent pas encore `pending_appeals` : ces tests échouent
+// tant que le lot L4 n'est pas codé.
+const PENDING_APPEALS = [
+  {
+    seller_id: 's1',
+    full_name: 'Awa Diop',
+    created_at: '2026-12-10T10:00:00Z',
+    respond_by: '2026-12-17T10:00:00Z',
+    overdue: false,
+  },
+  {
+    seller_id: 's2',
+    full_name: 'Moussa Ba',
+    created_at: '2026-12-01T10:00:00Z',
+    respond_by: '2026-12-08T10:00:00Z',
+    overdue: true,
+  },
+];
+
+describe('L4-F-22 : accueil admin « À faire », bloc contestations', () => {
+  it('liste chaque contestation avec le nom du vendeur et la date limite', async () => {
+    mockApi({
+      'GET /auth/me': { status: 200, body: ADMIN },
+      'GET /admin/dashboard': {
+        status: 200,
+        body: { ...QUEUES, pending_appeals: PENDING_APPEALS },
+      },
+      'GET /admin/indicators': { status: 200, body: INDICATORS },
+      'GET /admin/stats/timeline?scale=month': { status: 200, body: TIMELINE },
+      'GET /admin/stats/top': { status: 200, body: TOP },
+    });
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const todo = await screen.findByRole('region', { name: 'À faire' });
+    expect(within(todo).getByText('Awa Diop')).toBeVisible();
+    expect(within(todo).getByText('Moussa Ba')).toBeVisible();
+  });
+});
+
+describe('L4-F-23 : absence du bloc pour un employé', () => {
+  it('aucun bloc « contestations » sur l’accueil employé', async () => {
+    mockApi({
+      'GET /auth/me': { status: 200, body: { id: 'u1', role: 'staff', username: 'employe' } },
+      'GET /admin/dashboard': {
+        status: 200,
+        body: {
+          orders_to_confirm: 1,
+          orders_to_prepare: 0,
+          orders_to_ship: 0,
+          orders_shipping: 0,
+          refused_returns_pending: 0,
+          disputes_open: 0,
+        },
+      },
+    });
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: /Bonjour/ });
+    expect(screen.queryByText(/[Cc]ontestation/)).toBeNull();
+  });
+});

@@ -9,6 +9,14 @@ import { DISPUTE_REASONS, fetchMyDisputes, openDispute } from './disputes';
 import type { Dispute, DisputeReason } from './disputes';
 import styles from './Orders.module.css';
 
+/** DEC-163 : un vendeur suspendu garde ses litiges antérieurs, pas les nouveaux. */
+function describeOpenDisputeError(err: unknown): string {
+  if (err instanceof ApiError && err.code === 'dispute_after_suspension') {
+    return 'Litige impossible sur cette commande pendant la suspension.';
+  }
+  return err instanceof ApiError ? err.message : 'Envoi impossible. Réessayez.';
+}
+
 /**
  * « Signaler un problème » sur une commande (DEC-122). Si un litige est déjà en cours, on
  * montre son état au lieu du formulaire.
@@ -44,7 +52,7 @@ export function DisputeCard({ orderId }: { orderId: string }) {
       setOpen(false);
       notify('Litige envoyé : notre équipe vous répond ici.');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Envoi impossible. Réessayez.');
+      setError(describeOpenDisputeError(err));
     } finally {
       setSending(false);
     }

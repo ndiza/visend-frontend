@@ -9,15 +9,43 @@ export interface AttachedOrder {
   created_at?: string;
 }
 
+/** Une pièce jointe (DEC-162, lot L4) : plusieurs par message. */
+export interface Attachment {
+  /** Absent pour la compatibilité (ancien champ `attachment`, un seul fichier). */
+  id?: string;
+  kind: 'image' | 'video';
+  url: string;
+}
+
 /** Un message de la discussion vendeur ↔ équipe ADG. */
 export interface ChatMessage {
   id: string;
   sender: 'seller' | 'admin';
   text: string;
-  attachment: { kind: 'image' | 'video'; url: string } | null;
+  /** Compatibilité : première pièce jointe, ou `null`. Préférer `attachments`. */
+  attachment: Attachment | null;
+  /** DEC-162 : toutes les pièces jointes du message (0 à `MESSAGE_MAX_FILES_PER_MESSAGE`). */
+  attachments?: Attachment[];
   order: AttachedOrder | null;
   created_at: string;
   read_at: string | null;
+}
+
+/** DEC-162 : ce que le vendeur peut écrire maintenant (abonnement, quotas restants). */
+export interface MessagesStatus {
+  can_write: boolean;
+  reason: string;
+  max_files_per_message: number;
+  files_left_today: number;
+  bytes_left_today: number;
+  max_image_bytes: number;
+  max_video_bytes: number;
+}
+
+/** Pièces jointes d'un message, dans l'ordre d'envoi (compatibilité comprise). */
+export function attachmentsOf(message: ChatMessage): Attachment[] {
+  if (message.attachments && message.attachments.length > 0) return message.attachments;
+  return message.attachment ? [message.attachment] : [];
 }
 
 export interface ConversationRow {
@@ -32,14 +60,15 @@ export interface ConversationRow {
 
 export interface Draft {
   text: string;
-  file: File | null;
+  /** DEC-162 : plusieurs fichiers par message (0 à N selon l'abonnement et le rôle). */
+  files: File[];
   orderId: string | null;
 }
 
 function form(draft: Draft) {
   const body = new FormData();
   if (draft.text.trim()) body.append('text', draft.text.trim());
-  if (draft.file) body.append('file', draft.file);
+  for (const file of draft.files) body.append('files', file);
   if (draft.orderId) body.append('order_id', draft.orderId);
   return body;
 }
@@ -48,6 +77,7 @@ export const fetchMyMessages = () => apiFetch<ChatMessage[]>('/seller/messages')
 export const sendMyMessage = (draft: Draft) =>
   apiFetch<ChatMessage>('/seller/messages', { method: 'POST', body: form(draft) });
 export const fetchMyUnread = () => apiFetch<{ unread: number }>('/seller/messages/unread');
+export const fetchMyMessagesStatus = () => apiFetch<MessagesStatus>('/seller/messages/status');
 
 export const fetchConversations = () => apiFetch<ConversationRow[]>('/admin/conversations');
 export const fetchThread = (sellerId: string) =>

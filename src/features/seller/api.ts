@@ -155,3 +155,32 @@ export interface Announcement {
 }
 
 export const fetchAnnouncements = () => apiFetch<Announcement[]>('/seller/announcements');
+
+/** DEC-163 : contestation d'une suspension. */
+export interface SuspensionAppeal {
+  id: string;
+  text: string;
+  created_at: string;
+  respond_by: string;
+  status: 'pending' | 'lifted' | 'upheld';
+  response: string;
+  responded_at: string | null;
+  overdue: boolean;
+}
+
+export interface SuspensionAppealState {
+  suspended: boolean;
+  reason: string;
+  suspended_at: string | null;
+  can_appeal: boolean;
+  current: SuspensionAppeal | null;
+}
+
+export const fetchSuspensionAppeal = () =>
+  apiFetch<SuspensionAppealState>('/seller/suspension-appeal');
+
+export const submitSuspensionAppeal = (text: string) =>
+  apiFetch<SuspensionAppeal>('/seller/suspension-appeal', {
+    method: 'POST',
+    body: JSON.stringify({ text }),
+  });

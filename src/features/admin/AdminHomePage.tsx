@@ -19,7 +19,10 @@ import { MonthCard } from './MonthCard';
 import { useIsStaff } from './role';
 import { StaffHomePage } from './StaffHomePage';
 
-type QueueKey = Exclude<keyof WorkQueues, 'commissions_due_xof' | 'awaiting_seller_overdue'>;
+type QueueKey = Exclude<
+  keyof WorkQueues,
+  'commissions_due_xof' | 'awaiting_seller_overdue' | 'pending_appeals'
+>;
 type Tone = 'green' | 'blue' | 'violet' | 'amber' | 'teal' | 'rose';
 
 /** « À faire » : files de travail, de la plus urgente à la moins urgente. */
@@ -112,6 +115,8 @@ function AdminDashboard() {
   const thisMonth = months?.at(-1);
   const lastMonth = months?.at(-2);
   const todo = queues ? TODO.filter((t) => queues[t.key] > 0) : [];
+  // DEC-163 (A-10) : absent de la réponse pour l'employé (déjà filtré côté serveur).
+  const pendingAppeals = queues?.pending_appeals ?? [];
   const today = new Intl.DateTimeFormat('fr-FR', {
     weekday: 'long',
     day: 'numeric',
@@ -361,12 +366,12 @@ function AdminDashboard() {
             <Panel
               title="À faire"
               hint={
-                todo.length === 0
+                todo.length === 0 && pendingAppeals.length === 0
                   ? 'Tout est à jour'
-                  : `${todo.length} tâche${todo.length > 1 ? 's' : ''}`
+                  : `${todo.length + pendingAppeals.length} tâche${todo.length + pendingAppeals.length > 1 ? 's' : ''}`
               }
             >
-              {todo.length === 0 ? (
+              {todo.length === 0 && pendingAppeals.length === 0 ? (
                 <p className={home.allGood}>
                   <Icon name="check" /> Aucune action en attente.
                 </p>
@@ -380,6 +385,21 @@ function AdminDashboard() {
                         </span>
                         <span className={home.todoLabel}>{t.label}</span>
                         <strong>{queues[t.key]}</strong>
+                      </Link>
+                    </li>
+                  ))}
+                  {pendingAppeals.map((a) => (
+                    <li key={a.seller_id}>
+                      <Link to={`/admin/vendeurs/${a.seller_id}`} className={home.todoItem}>
+                        <span className={home.todoIcon}>
+                          <Icon name="alert" />
+                        </span>
+                        <span className={home.todoLabel}>
+                          Contestation de <strong>{a.full_name}</strong>
+                          {a.overdue ? ' · en retard' : ''}
+                          <br />
+                          <small>Réponse au plus tard le {formatDate(a.respond_by)}</small>
+                        </span>
                       </Link>
                     </li>
                   ))}

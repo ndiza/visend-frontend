@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { ApiError } from '../../../shared/api/client';
 import { formatDate, formatDayTime } from '../../../shared/lib/date';
-import { Card, Notice } from '../../../shared/ui';
+import { Button, Card, Notice } from '../../../shared/ui';
 import { formatInternational } from '../../auth/phone';
-import { fetchSeller, fetchSellerJournal, idDocumentUrl, sellerAction } from '../api';
+import { answerAppeal, fetchSeller, fetchSellerJournal, idDocumentUrl, sellerAction } from '../api';
 import type { AdminSellerDetail, JournalEntry } from '../api';
 import styles from '../Admin.module.css';
 import { holderDiffers } from './names';
@@ -251,9 +251,86 @@ export function SellerDetailPage() {
               void fetchSellerJournal(sellerId).then(setJournal);
             }}
           />
+          {seller.appeal && <AppealCard seller={seller} onAnswered={setSeller} />}
           <Journal entries={journal} />
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * DEC-163 : contestation de la suspension, date limite (5 jours ouvrés), et réponse de
+ * l'admin (« Suspension levée »/« Suspension maintenue »), réservée à l'admin. Ce bloc n'est
+ * jamais affiché à l'employé (le serveur n'envoie pas `appeal` pour son rôle, A-10).
+ */
+function AppealCard({
+  seller,
+  onAnswered,
+}: {
+  seller: AdminSellerDetail;
+  onAnswered: (seller: AdminSellerDetail) => void;
+}) {
+  const appeal = seller.appeal;
+  const [response, setResponse] = useState('');
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const responseId = useId();
+  if (!appeal) return null;
+
+  async function answer(decision: 'lifted' | 'upheld') {
+    if (!response.trim()) {
+      setError('Écrivez une réponse au vendeur.');
+      return;
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      onAnswered(await answerAppeal(seller.id, decision, response.trim()));
+      setResponse('');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Envoi impossible. Réessayez.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card>
+      <h2 className={styles.cardTitle}>Contestation de la suspension</h2>
+      <p>{appeal.text}</p>
+      <p>
+        Réponse au plus tard le {formatDate(appeal.respond_by)}
+        {appeal.overdue && <strong> · en retard</strong>}
+      </p>
+      {appeal.status !== 'pending' ? (
+        <p className={styles.muted}>
+          {appeal.status === 'lifted' ? 'Suspension levée' : 'Suspension maintenue'} :{' '}
+          {appeal.response}
+        </p>
+      ) : (
+        <div>
+          <label htmlFor={responseId}>Votre réponse</label>
+          <textarea
+            id={responseId}
+            rows={3}
+            maxLength={1000}
+            value={response}
+            onChange={(e) => setResponse(e.target.value)}
+          />
+          {error && (
+            <p className={styles.late} role="alert">
+              {error}
+            </p>
+          )}
+          <Button variant="secondary" disabled={busy} onClick={() => void answer('lifted')}>
+            Suspension levée
+          </Button>
+          <Button variant="secondary" disabled={busy} onClick={() => void answer('upheld')}>
+            Suspension maintenue
+          </Button>
+        </div>
+      )}
+    </Card>
   );
 }

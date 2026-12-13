@@ -13,7 +13,8 @@ import styles from './Admin.module.css';
 import home from './AdminHome.module.css';
 
 /** Travail d'un employé (DEC-156) : des nombres de tâches, jamais de montant. */
-const TASKS: { key: keyof WorkQueues; label: string; to: string; icon: IconName }[] = [
+type TaskKey = Exclude<keyof WorkQueues, 'commissions_due_xof' | 'pending_appeals'>;
+const TASKS: { key: TaskKey; label: string; to: string; icon: IconName }[] = [
   {
     key: 'orders_to_confirm',
     label: 'Commandes à confirmer',

@@ -1,13 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link } from 'react-router';
 
-import { formatDay } from '../../shared/lib/date';
+import { ApiError } from '../../shared/api/client';
+import { formatDate, formatDay } from '../../shared/lib/date';
 import { whatsappUrl } from '../../shared/lib/support';
-import { Notice } from '../../shared/ui';
+import { Button, Notice } from '../../shared/ui';
 import { fetchCatalogSections } from '../catalog/api';
 import type { CatalogSection } from '../catalog/api';
-import { fetchCommissionSummary, fetchOrderCounts } from '../seller/api';
-import type { CommissionSummary } from '../seller/api';
+import {
+  fetchCommissionSummary,
+  fetchOrderCounts,
+  fetchSuspensionAppeal,
+  submitSuspensionAppeal,
+} from '../seller/api';
+import type { CommissionSummary, SuspensionAppealState } from '../seller/api';
 import { renewUrl } from '../seller/contact';
 import { onboardingSteps } from './onboardingSteps';
 import { Onboarding } from './Onboarding';
@@ -180,19 +187,107 @@ function AccountBanner() {
     );
   }
   if (status === 'suspended') {
-    const support = whatsappUrl();
-    return (
-      <Notice tone="danger" title="Compte suspendu">
-        {note && <span>Motif : {note}.</span>}
-        {support && (
-          <a href={support} target="_blank" rel="noopener noreferrer">
-            Contactez-nous sur WhatsApp
-          </a>
-        )}
-      </Notice>
-    );
+    return <SuspensionBanner note={note} />;
   }
   return null;
+}
+
+/**
+ * Suspension (DEC-80, étendue par DEC-163) : motif, commissions gelées, lien WhatsApp, et le
+ * parcours de contestation (bouton, formulaire, état « en attente »/réponse de l'admin).
+ */
+function SuspensionBanner({ note }: { note?: string | undefined }) {
+  // `null` tant que l'état n'est pas connu : on affiche quand même le bouton « Contester »
+  // (optimiste, le serveur reste la seule source de vérité) pour ne jamais bloquer l'écran
+  // en attendant cette lecture secondaire.
+  const [state, setState] = useState<SuspensionAppealState | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [justSubmitted, setJustSubmitted] = useState<SuspensionAppealState['current']>(null);
+  const textId = useId();
+
+  useEffect(() => {
+    fetchSuspensionAppeal()
+      .then(setState)
+      .catch(() => setState(null));
+  }, []);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!text.trim()) {
+      setError('Ce texte est obligatoire.');
+      return;
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      const appeal = await submitSuspensionAppeal(text.trim());
+      setJustSubmitted(appeal);
+      setShowForm(false);
+      setText('');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Envoi impossible. Réessayez.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const current = justSubmitted ?? state?.current ?? null;
+  const canAppeal = state?.can_appeal ?? true;
+
+  return (
+    <Notice tone="danger" title="Compte suspendu">
+      <p>
+        {note
+          ? `Votre compte est suspendu. Motif : ${note}. Vos commissions sont gelées.`
+          : 'Votre compte est suspendu. Vos commissions sont gelées.'}
+      </p>
+      {whatsappUrl() && (
+        <a href={whatsappUrl() ?? ''} target="_blank" rel="noopener noreferrer">
+          WhatsApp
+        </a>
+      )}
+      {justSubmitted ? (
+        <p>
+          Demande envoyée. Réponse sous 5 jours ouvrés, au plus tard le{' '}
+          {formatDate(justSubmitted.respond_by)}.
+        </p>
+      ) : current?.status === 'pending' ? (
+        <p>Contestation en cours, réponse au plus tard le {formatDate(current.respond_by)}.</p>
+      ) : (
+        <>
+          {/* La réponse d'une contestation passée (sur la suspension EN COURS seulement :
+              le serveur ne renvoie jamais celle d'une suspension précédente, DEC-163) et le
+              bouton pour en soumettre une nouvelle ne s'excluent pas : après « maintenue »
+              (H-21), le vendeur garde la réponse sous les yeux en recontestant. */}
+          {current?.response && <p>{current.response}</p>}
+          {canAppeal &&
+            (showForm ? (
+              <form onSubmit={(e) => void submit(e)} noValidate>
+                <label htmlFor={textId}>Expliquez votre situation</label>
+                <textarea
+                  id={textId}
+                  rows={4}
+                  maxLength={1000}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                />
+                {error && <p role="alert">{error}</p>}
+                <Button type="submit" aria-busy={busy}>
+                  {busy ? 'Envoi…' : 'Envoyer'}
+                </Button>
+              </form>
+            ) : (
+              <Button variant="secondary" onClick={() => setShowForm(true)}>
+                Contester la suspension
+              </Button>
+            ))}
+        </>
+      )}
+    </Notice>
+  );
 }
 
 /**
