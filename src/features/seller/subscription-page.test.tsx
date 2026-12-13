@@ -290,12 +290,11 @@ describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’�
     expect(within(plan(3)).queryByText(/perdus?/i)).toBeNull();
   });
 
-  // Relecture du 12/12 (important 6) : tant que l'abonnement est actif, un niveau inférieur
-  // reste « Inclus dans votre niveau » (DEC-120), sans bouton — il n'existe donc aujourd'hui
-  // aucune action sur cet écran pour lancer une descente. La ligne d'information sur la
-  // descente (« reste actif jusqu'au… ») ne doit donc jamais s'afficher ici : elle laisserait
-  // croire à une action possible qui n'existe pas (signalé à l'équipe, aucun bouton ajouté).
-  it('une descente n’affiche aucune ligne d’information : aucune action ne la propose ici', async () => {
+  // DEC-168 (fondateur, 13/12) : comme chez Anthropic, le vendeur peut descendre lui-même.
+  // Le niveau inférieur reste « Inclus dans votre niveau » et propose « Passer au Niveau X à
+  // la fin de mon mois » ; il paie aujourd'hui le mois du niveau inférieur, qui commence à
+  // l'échéance de sa période payée.
+  it('une descente propose « Passer au Niveau 1 à la fin de mon mois » (lien WhatsApp)', async () => {
     vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
     mockApi({
       'GET /auth/me': {
@@ -315,10 +314,49 @@ describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’�
 
     await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
     expect(within(plan(1)).getByText('Inclus dans votre niveau')).toBeVisible();
-    expect(within(plan(1)).queryByRole('link')).toBeNull();
-    expect(within(plan(1)).queryByText(/reste actif jusqu/i)).toBeNull();
-    expect(within(plan(1)).queryByText(/s.arrête dès le paiement/i)).toBeNull();
+    const link = within(plan(1)).getByRole('link', {
+      name: 'Passer au Niveau 1 à la fin de mon mois',
+    });
+    expect(decodeURIComponent(link.getAttribute('href') ?? '')).toMatch(
+      /Niveau 1 .*à la fin de mon mois \(9.900.F.CFA à payer aujourd’hui\)/,
+    );
+    expect(
+      within(plan(1)).getByText(/reste actif jusqu’au 12 décembre 2026, puis le Niveau 1/),
+    ).toBeVisible();
     expect(within(plan(1)).queryByText(/jours restants/i)).toBeNull();
+  });
+
+  it('avec le paiement en ligne, le bouton de descente ouvre le paiement du niveau inférieur', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    const calls = mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      'GET /seller/subscriptions/options': { status: 200, body: optionsBody() },
+      'POST /seller/subscriptions/checkout': {
+        status: 201,
+        body: { checkout_url: 'https://checkout.saspay.test/abc' },
+      },
+      ...sellerSpace({ access: { online_payment: true } }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
+    fireEvent.click(
+      within(plan(1)).getByRole('button', { name: 'Passer au Niveau 1 à la fin de mon mois' }),
+    );
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('https://checkout.saspay.test/abc'));
+    const sent = calls.find((c) => c.key === 'POST /seller/subscriptions/checkout');
+    expect(JSON.parse(sent?.init.body as string)).toEqual({ level: 1 });
   });
 });
 

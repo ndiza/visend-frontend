@@ -36,10 +36,10 @@ type Plan = PublicHome['plans'][number];
  * jusque-là, jamais de jours perdus. Les montants et dates viennent du serveur
  * (/seller/subscriptions/options), jamais d'un calcul à l'écran.
  * Relecture du 12/12 : tant que l'abonnement est actif, chaque niveau inférieur est marqué
- * « Inclus dans votre niveau » (``isIncluded``, inchangé) et n'affiche donc aucun bouton —
- * il n'existe aujourd'hui aucune action sur cet écran pour lancer une descente (signalé à
- * l'équipe, aucun bouton ajouté ici sans décision). L'information de descente n'est donc
- * affichée que si elle correspond à une action réellement proposée.
+ * « Inclus dans votre niveau » (``isIncluded``) avec, quand le serveur propose une descente
+ * (``kind: "downgrade"``), un bouton « Passer au Niveau X à la fin de mon mois » : le
+ * vendeur paie aujourd'hui le mois du niveau inférieur, qui commence à la fin de sa période
+ * payée (DEC-168, comme les abonnements Claude d'Anthropic).
  */
 export function SubscriptionPage() {
   const { me, access, refreshAccess } = useSeller();
@@ -153,7 +153,7 @@ export function SubscriptionPage() {
             return (
               <>
                 {current && <span className={styles.badge}>Votre abonnement</span>}
-                <OptionLine option={options[plan.level]} included={isIncluded(plan.level)} />
+                <OptionLine option={options[plan.level]} />
               </>
             );
           }}
@@ -161,13 +161,12 @@ export function SubscriptionPage() {
             const current = subscribed && plan.level === access.level;
             const included = isIncluded(plan.level);
             const option = options[plan.level];
-            // DEC-168 : seule une montée se paie tout de suite ; une descente se paie plus
-            // tard, à l'échéance (aucun montant à annoncer aujourd'hui).
-            const payingToday = option?.kind === 'upgrade';
+            const downgrade = option?.kind === 'downgrade';
             return (
               <PlanAction
                 current={current}
                 included={included}
+                downgrade={downgrade}
                 href={
                   current
                     ? renewUrl(me, plan.level)
@@ -175,17 +174,19 @@ export function SubscriptionPage() {
                         me,
                         plan.level,
                         subscribed,
-                        payingToday && option
-                          ? ` (${formatXof(option.amount_due_xof)} à payer aujourd’hui)`
+                        option && (option.kind === 'upgrade' || downgrade)
+                          ? `${downgrade ? ' à la fin de mon mois' : ''} (${formatXof(option.amount_due_xof)} à payer aujourd’hui)`
                           : '',
                       )
                 }
                 label={
                   current
                     ? 'Renouveler'
-                    : subscribed
-                      ? `Passer au Niveau ${plan.level}`
-                      : 'Choisir ce niveau'
+                    : downgrade
+                      ? `Passer au Niveau ${plan.level} à la fin de mon mois`
+                      : subscribed
+                        ? `Passer au Niveau ${plan.level}`
+                        : 'Choisir ce niveau'
                 }
                 busy={paying === plan.level}
                 onPay={
@@ -225,15 +226,7 @@ export function SubscriptionPage() {
 
 /** DEC-168 : montée au prorata, effet immédiat ; descente au prix plein, à l'échéance (jamais
  * de jours perdus, dans un sens comme dans l'autre). */
-function OptionLine({
-  option,
-  included,
-}: {
-  option: LevelOption | undefined;
-  /** Relecture du 12/12 : une descente n'est affichée que si une action la propose vraiment
-   * (sinon « Inclus dans votre niveau » l'emporte, sans bouton — voir `PlanAction`). */
-  included: boolean;
-}) {
+function OptionLine({ option }: { option: LevelOption | undefined }) {
   if (!option) return null;
   if (option.kind === 'upgrade' && option.ends_at) {
     return (
@@ -243,7 +236,7 @@ function OptionLine({
       </p>
     );
   }
-  if (option.kind === 'downgrade' && option.starts_at && !included) {
+  if (option.kind === 'downgrade' && option.starts_at) {
     return (
       <p className={styles.due}>
         Votre niveau actuel reste actif jusqu’au {formatDate(option.starts_at)}, puis le Niveau{' '}
@@ -294,6 +287,7 @@ function StatusLine({ access }: { access: Access }) {
 function PlanAction({
   current,
   included,
+  downgrade = false,
   href,
   label,
   busy = false,
@@ -301,37 +295,52 @@ function PlanAction({
 }: {
   current: boolean;
   included: boolean;
+  /** DEC-168 : le serveur propose une descente à la fin de la période payée. */
+  downgrade?: boolean;
   href: string | null;
   label: string;
   busy?: boolean;
   /** DEC-124 : paiement en ligne ; sinon, le lien WhatsApp. */
   onPay?: (() => void) | undefined;
 }) {
-  if (included) return <p className={styles.includedText}>Inclus dans votre niveau</p>;
-  if (onPay) {
+  if (included && !downgrade)
+    return <p className={styles.includedText}>Inclus dans votre niveau</p>;
+  const secondary = current || downgrade;
+  const button = renderAction();
+  if (!included) return button;
+  return (
+    <>
+      <p className={styles.includedText}>Inclus dans votre niveau</p>
+      {button}
+    </>
+  );
+
+  function renderAction() {
+    if (onPay) {
+      return (
+        <button
+          type="button"
+          className={secondary ? styles.actionSecondary : styles.action}
+          aria-busy={busy}
+          disabled={busy}
+          onClick={onPay}
+        >
+          {busy ? 'Ouverture du paiement…' : label}
+        </button>
+      );
+    }
+    if (!href) return null;
     return (
-      <button
-        type="button"
-        className={current ? styles.actionSecondary : styles.action}
-        aria-busy={busy}
-        disabled={busy}
-        onClick={onPay}
+      <a
+        className={secondary ? styles.actionSecondary : styles.action}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
       >
-        {busy ? 'Ouverture du paiement…' : label}
-      </button>
+        {label}
+      </a>
     );
   }
-  if (!href) return null;
-  return (
-    <a
-      className={current ? styles.actionSecondary : styles.action}
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {label}
-    </a>
-  );
 }
 
 const ROW_STATUS: Record<SubscriptionRow['status'], string> = {
