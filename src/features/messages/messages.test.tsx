@@ -49,6 +49,7 @@ function status(overrides: Record<string, unknown> = {}) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('Messages (vendeur)', () => {
@@ -221,6 +222,9 @@ describe('L4-F-01 à L4-F-04 : messagerie réservée aux abonnés (DEC-162)', ()
   }
 
   it('L4-F-01 : le champ de saisie disparaît pour un vendeur non abonné/suspendu', async () => {
+    // Le lien WhatsApp n'existe que si le numéro du support est configuré : le test le fixe
+    // lui-même au lieu de dépendre d'un `.env.local` présent sur la machine.
+    vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
     renderMessages(status({ can_write: false, reason: 'no_subscription' }));
 
     expect(
