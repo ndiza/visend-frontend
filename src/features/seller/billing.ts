@@ -4,6 +4,8 @@ const PROVIDERS: Record<string, string> = {
   orange_money: 'Orange Money',
   cash: 'Espèces',
   bictorys: 'Paiement en ligne',
+  saspay: 'Paiement en ligne',
+  moneyfusion: 'Paiement en ligne',
 };
 
 /** « manual-wave » (saisi par l'admin) ou « wave » → « Wave ». */
