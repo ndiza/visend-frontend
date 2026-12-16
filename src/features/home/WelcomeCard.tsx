@@ -39,8 +39,9 @@ export function WelcomeCard({
       </p>
       <p>
         Vous vendez <strong>sans limite de commandes et sans frais par commande</strong> (hors
-        abonnement mensuel ; refus hors de Dakar : voir conditions). Nous stockons, livrons et
-        encaissons pour vous, et votre commission vous est versée 24 h ouvrées après l’encaissement.
+        abonnement mensuel). Si un client refuse un colis, le retour est pris en charge par Access
+        Digital Groupe, sans frais pour vous. Nous stockons, livrons et encaissons pour vous, et
+        votre commission vous est versée 24 h ouvrées après l’encaissement.
       </p>
       <p>
         <strong>Vos formations sont aussi disponibles dès maintenant.</strong>

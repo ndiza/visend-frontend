@@ -114,7 +114,8 @@ export function MyCommissionsPage() {
             </dl>
             {summary.outstanding_charges_xof > 0 && (
               <p className={styles.note}>
-                Retenu sur vos prochaines commissions (colis refusés hors de Dakar).
+                Retenu sur vos prochaines commissions (produits rendus par un client après
+                paiement).
               </p>
             )}
           </Card>
@@ -189,7 +190,7 @@ export function MyCommissionsPage() {
                     </ul>
                     {c.deducted_xof > 0 && (
                       <p className={styles.deduction}>
-                        Retenue : {formatXof(c.deducted_xof)} (colis refusés hors de Dakar)
+                        Retenue : {formatXof(c.deducted_xof)} (produits rendus après paiement)
                       </p>
                     )}
                     <div className={styles.itemFoot}>

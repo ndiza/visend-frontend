@@ -34,17 +34,13 @@ describe('Section Access Digital', () => {
   });
 
   // --- L1-F-05 : mention des frais hors abonnement, sans clic, à côté de « 0 F CFA »
-  it('affiche la mention « hors abonnement mensuel » juste à côté de « 0 F CFA »', () => {
+  it('affiche la mention « hors abonnement mensuel » juste à côté de « 0 F CFA », sans exception (DEC-173)', () => {
     render(<FactsBand levels={4} />);
     const fee = screen.getByText('de frais par commande').closest('div');
     expect(fee).not.toBeNull();
     expect(fee).toHaveTextContent(/hors abonnement mensuel/);
-    expect(fee).toHaveTextContent(/refus hors de Dakar/);
-    const link = screen.getByRole('link', { name: /voir conditions/i });
-    expect(link).toBeVisible();
-    // Relecture du 08/12 (aller-retour 2, important 4) : la page « Comment ça marche » porte
-    // réellement les cas particuliers (refus hors de Dakar), pas « Tarifs ».
-    expect(link.getAttribute('href')).toBe('/comment-ca-marche#cases');
+    expect(fee).not.toHaveTextContent(/refus hors de Dakar/);
+    expect(screen.queryByRole('link', { name: /voir conditions/i })).toBeNull();
   });
 
   it('n’affiche pas de nombre de niveaux tant que l’API ne l’a pas donné', () => {

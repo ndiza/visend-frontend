@@ -49,16 +49,19 @@ describe('Bienvenue au premier abonnement (DEC-157)', () => {
   });
 
   // --- L1-F-09 (DEC-160) : mention complète des frais, sans « bénéfice » -----------------------
-  it('L1-F-09 : affiche la mention complète des frais par commande', async () => {
+  // DEC-173 : Access Digital Groupe paie tous les retours, plus de mention de retenue sur refus.
+  it('L1-F-09 : affiche la mention complète des frais par commande, sans retenue sur les refus', async () => {
     renderHome(true);
 
     expect(
       await screen.findByText(/sans limite de commandes et sans frais par commande/),
     ).toBeVisible();
+    expect(screen.getByText(/hors abonnement mensuel/)).toBeVisible();
     expect(
-      screen.getByText(/hors abonnement mensuel ; refus hors de Dakar : voir conditions/),
+      screen.getByText(/pris en charge par Access Digital Groupe, sans frais pour vous/),
     ).toBeVisible();
     expect(document.body.textContent ?? '').not.toMatch(/b[ée]n[ée]fice/i);
+    expect(document.body.textContent ?? '').not.toMatch(/retenue|voir conditions/i);
   });
 
   it('ne s’affiche pas quand le serveur ne le demande pas', async () => {

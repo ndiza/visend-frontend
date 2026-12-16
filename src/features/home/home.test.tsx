@@ -50,11 +50,14 @@ describe('SC-11 Accueil vendeur', () => {
     expect(screen.queryByText('Montant restant dû')).toBeNull();
   });
 
-  it('montre le montant restant dû après un refus hors de Dakar', async () => {
+  // DEC-173 : un refus de colis n'entraîne plus jamais de retenue. Le « montant restant dû »
+  // ne vient plus que des produits rendus par un client après paiement (DEC-126).
+  it('montre le montant restant dû après des produits rendus par un client', async () => {
     renderHome({ money: { outstanding_charges_xof: 5_000 } }, ready(), '/app/commissions');
 
     expect(await screen.findByText('Montant restant dû')).toBeVisible();
     expect(screen.getByText(/Retenu sur vos prochaines commissions/)).toBeVisible();
+    expect(text()).not.toMatch(/refus/i);
   });
 
   it('montre son activité : commandes du mois, livraisons réussies, jours restants', async () => {

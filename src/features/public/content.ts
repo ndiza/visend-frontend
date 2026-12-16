@@ -65,7 +65,7 @@ export const ARGUMENTS: Item[] = [
     icon: 'tag',
     title: '0 F de frais par commande',
     // Relecture : « 0 F » n'apparaît jamais seul (même règle que FactsBand, DEC-139/DEC-160).
-    text: 'hors abonnement mensuel ; refus hors de Dakar : voir conditions',
+    text: 'hors abonnement mensuel',
   },
 ];
 
@@ -320,7 +320,11 @@ export const FAQ = [
 export const PRICING_FAQ = [
   {
     q: 'Y a-t-il des frais par commande ?',
-    a: 'Non : 0 F, hors abonnement mensuel. Seule exception : un refus hors de Dakar — voir les cas particuliers, sur la page « Comment ça marche ».',
+    a: 'Non : 0 F, hors abonnement mensuel.',
+  },
+  {
+    q: 'Qui paie le retour si le client refuse ?',
+    a: 'Access Digital Groupe, sans frais pour vous. Si le colis est finalement livré, votre commission est versée normalement.',
   },
   {
     q: 'Comment se paie l’abonnement ?',
@@ -338,8 +342,8 @@ export const SPECIAL_CASES = [
     a: 'Il paie seulement ce qu’il garde, et votre commission est calculée sur ces produits. Hors de Dakar, la livraison reste due en entier.',
   },
   {
-    q: 'Le client refuse tout le colis hors de Dakar',
-    a: 'Vos 3 premiers mois, ADG paie l’aller-retour. Ensuite, 2 fois le tarif de livraison est retenu sur vos prochaines commissions, et vous le voyez dans votre espace.',
+    q: 'Le client refuse tout le colis',
+    a: 'Access Digital Groupe prend en charge le retour, dans Dakar comme ailleurs, sans frais pour vous. Si le colis est finalement livré, vous touchez votre commission normalement.',
   },
   {
     q: 'Un produit manque avant l’envoi',

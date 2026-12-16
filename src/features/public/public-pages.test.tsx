@@ -186,18 +186,23 @@ describe('Pages publiques', () => {
     },
   );
 
-  // --- L1-F-06 : FAQ tarifs mentionne l'exception du refus hors de Dakar -----------------------
-  it('la FAQ « frais par commande » mentionne le refus hors de Dakar, avec un lien', () => {
+  // --- DEC-173 : la FAQ « frais par commande » n'a plus d'exception sur les refus --------------
+  it('la FAQ « frais par commande » ne mentionne plus de refus hors de Dakar', () => {
     renderAt('/tarifs');
     const question = screen.getByRole('button', { name: /Y a-t-il des frais par commande/i });
     fireEvent.click(question);
-    expect(text()).toMatch(/refus hors de Dakar/i);
-    // Relecture du 08/12 (aller-retour 2, important 4) : un vrai lien, pas seulement un nom
-    // de page en texte, vers les cas particuliers (page « Comment ça marche »).
-    expect(screen.getByRole('link', { name: 'Comment ça marche' })).toHaveAttribute(
-      'href',
-      '/comment-ca-marche#cases',
-    );
+    expect(text()).not.toMatch(/refus hors de Dakar/i);
+    expect(text()).not.toMatch(/voir conditions/i);
+  });
+
+  // --- DEC-173 : Access Digital Groupe paie tous les retours, sans frais pour le vendeur -------
+  it('la FAQ répond clairement qui paie le retour en cas de refus', () => {
+    renderAt('/tarifs');
+    const question = screen.getByRole('button', {
+      name: /Qui paie le retour si le client refuse/i,
+    });
+    fireEvent.click(question);
+    expect(text()).toMatch(/Access Digital Groupe, sans frais pour vous/i);
   });
 
   // --- DEC-168 : FAQ « Puis-je changer de niveau ? », montée au prorata, descente à l'échéance -

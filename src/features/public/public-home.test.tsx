@@ -96,8 +96,9 @@ describe('Page publique', () => {
     expect(text().toLowerCase()).not.toMatch(/en stock|disponible\(s\)|\d+ restant/);
   });
 
-  // --- Relecture E : « 0 F » toujours accompagné de son exception (DEC-139/DEC-160) -----------
-  it('chaque « 0 F de frais par commande » affiché porte, juste à côté, la mention « hors abonnement mensuel » / refus hors de Dakar', async () => {
+  // --- Relecture E : « 0 F » toujours accompagné de « hors abonnement mensuel » (DEC-139/DEC-160),
+  // sans exception sur les refus depuis DEC-173 (Access Digital Groupe paie tous les retours).
+  it('chaque « 0 F de frais par commande » affiché porte, juste à côté, la mention « hors abonnement mensuel », sans mention de refus', async () => {
     renderHome({ status: 200, body: HOME });
     await screen.findByRole('heading', {
       level: 1,
@@ -107,9 +108,8 @@ describe('Page publique', () => {
     expect(titles.length).toBeGreaterThan(0);
     for (const title of titles) {
       const container = title.closest('div') ?? title.parentElement;
-      expect(container?.textContent ?? '').toMatch(
-        /hors abonnement mensuel\s*;?\s*refus hors de Dakar/,
-      );
+      expect(container?.textContent ?? '').toMatch(/hors abonnement mensuel/);
+      expect(container?.textContent ?? '').not.toMatch(/refus hors de Dakar/);
     }
   });
 });

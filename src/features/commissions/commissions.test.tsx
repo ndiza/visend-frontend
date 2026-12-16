@@ -113,13 +113,15 @@ describe('SC-17 Mes commissions (vendeur)', () => {
     expect(screen.queryByText('Client 2')).toBeNull();
   });
 
+  // DEC-173 : un refus ne retient plus jamais rien ; la seule retenue restante vient des
+  // produits rendus par un client après paiement (DEC-126).
   it('montre le résumé, le détail par exemplaire gardé et la retenue, sans code interne', async () => {
     renderSeller();
 
     expect(await screen.findByText('Client 1')).toBeVisible();
     expect(text()).toContain(`À recevoir${xof(7_000)}`);
     expect(text()).toContain(`2 × Montre${xof(10_000)}`);
-    expect(screen.getByText(/Retenue : .* \(colis refusés hors de Dakar\)/)).toBeVisible();
+    expect(screen.getByText(/Retenue : .* \(produits rendus après paiement\)/)).toBeVisible();
     expect(screen.getByText('À verser')).toBeVisible();
     expect(screen.getAllByText('Versée').length).toBeGreaterThan(0);
     expect(text()).not.toMatch(/\b(DEC|PD|SC|ADR)-\d+/);

@@ -114,8 +114,9 @@ function CountUp({ value, run }: { value: number; run: boolean }) {
 
 /**
  * Bande de faits chiffrés. `levels` vient de l'API (nombre de niveaux d'abonnement).
- * DEC-160 : « 24 h » n'apparaît jamais seul (promesse complète, après l'encaissement) ; « 0 F
- * CFA de frais par commande » est toujours accompagné de son exception, sans clic.
+ * DEC-160 : « 24 h » n'apparaît jamais seul (promesse complète, après l'encaissement).
+ * DEC-173 : aucune exception à afficher pour « 0 F CFA de frais par commande » : Access
+ * Digital Groupe paie tous les retours, tout le temps.
  */
 export function FactsBand({ levels }: { levels: number | null }) {
   const [ref, visible] = useInView<HTMLDivElement>(0.4);
@@ -128,13 +129,7 @@ export function FactsBand({ levels }: { levels: number | null }) {
       <div className={styles.fact}>
         <strong>{formatXof(0)}</strong>
         <span>de frais par commande</span>
-        <p className={styles.factNote}>
-          hors abonnement mensuel ; refus hors de Dakar :{' '}
-          <a href="/comment-ca-marche#cases" className={styles.factLink}>
-            voir conditions
-          </a>
-          .
-        </p>
+        <p className={styles.factNote}>hors abonnement mensuel.</p>
       </div>
       <div className={styles.fact}>
         <span>Commission versée sous 24 h ouvrées après l’encaissement</span>
