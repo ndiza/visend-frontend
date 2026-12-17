@@ -81,6 +81,10 @@ export interface SubscriptionRow {
   payments: {
     receipt_number: string | null;
     amount_xof: number;
+    /** DEC-178 : frais de paiement ajoutés (MoneyFusion uniquement) ; 0 sinon. */
+    fee_xof?: number;
+    /** DEC-178 : montant payé + frais ; égal à `amount_xof` sans frais. */
+    total_xof?: number;
     provider: string;
     paid_at: string | null;
   }[];
@@ -120,6 +124,10 @@ export interface LevelOption {
   /** Conservés pour compatibilité (toujours `true` / `null`). */
   allowed?: boolean;
   available_from?: string | null;
+  /** DEC-178 : frais ajoutés au moment de payer en ligne (0 si aucun, calculé par le serveur). */
+  payment_fee_xof: number;
+  /** DEC-178 : `amount_due_xof` + `payment_fee_xof` ; c'est ce total qui est demandé au paiement. */
+  total_to_pay_xof: number;
 }
 
 export const fetchLevelOptions = () => apiFetch<LevelOption[]>('/seller/subscriptions/options');

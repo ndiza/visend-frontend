@@ -25,6 +25,14 @@ const STATE_LABEL: Record<Access['subscription_state'], string> = {
 
 type Plan = PublicHome['plans'][number];
 
+/** DEC-178 : montants de l'étape de confirmation, calculés par le serveur. */
+interface ConfirmState {
+  level: number;
+  dueXof: number;
+  feeXof: number;
+  totalXof: number;
+}
+
 /**
  * Mon abonnement : tous les niveaux, celui du vendeur mis en avant (comme les autres SaaS).
  * Prix et niveau viennent de l'API ; aucune règle côté client (DEC-21, DEC-23 : un niveau
@@ -40,6 +48,9 @@ type Plan = PublicHome['plans'][number];
  * (``kind: "downgrade"``), un bouton « Passer au Niveau X à la fin de mon mois » : le
  * vendeur paie aujourd'hui le mois du niveau inférieur, qui commence à la fin de sa période
  * payée (DEC-168, comme les abonnements Claude d'Anthropic).
+ * DEC-178 : au clic sur « Payer », une étape de confirmation affiche le prix, les frais de
+ * paiement MoneyFusion (calculés par le serveur, jamais à l'écran) et le total, avant la
+ * redirection vers le paiement.
  */
 export function SubscriptionPage() {
   const { me, access, refreshAccess } = useSeller();
@@ -51,6 +62,7 @@ export function SubscriptionPage() {
   const [failed, setFailed] = useState(false);
   const [history, setHistory] = useState<SubscriptionRow[] | null>(null);
   const [options, setOptions] = useState<Record<number, LevelOption>>({});
+  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
 
   useEffect(() => {
     // DEC-133 : à chaque ouverture de la page (SasPay ne redirige pas toujours vers le site,
@@ -94,6 +106,23 @@ export function SubscriptionPage() {
   const isIncluded = (level: number) => {
     const live = access.subscription_state === 'active' || access.subscription_state === 'grace';
     return live && access.level !== null && level < access.level;
+  };
+
+  // DEC-178 : lance réellement le paiement (après confirmation), montant inchangé depuis DEC-124.
+  const payLevel = (level: number) => {
+    setConfirm(null);
+    setPaying(level);
+    setPayError(undefined);
+    startCheckout(level)
+      .then(({ checkout_url }) => window.location.assign(checkout_url))
+      .catch((err: unknown) => {
+        setPaying(null);
+        setPayError(
+          err instanceof ApiError && err.code === 'payment_pending'
+            ? err.message
+            : 'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
+        );
+      });
   };
 
   return (
@@ -192,18 +221,15 @@ export function SubscriptionPage() {
                 onPay={
                   access.online_payment
                     ? () => {
-                        setPaying(plan.level);
-                        setPayError(undefined);
-                        startCheckout(plan.level)
-                          .then(({ checkout_url }) => window.location.assign(checkout_url))
-                          .catch((err: unknown) => {
-                            setPaying(null);
-                            setPayError(
-                              err instanceof ApiError && err.code === 'payment_pending'
-                                ? err.message
-                                : 'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
-                            );
-                          });
+                        // DEC-178 : étape de confirmation avant de payer, avec les frais
+                        // calculés par le serveur (jamais à l'écran sans le vrai montant).
+                        const dueXof = option?.amount_due_xof ?? plan.price_xof;
+                        setConfirm({
+                          level: plan.level,
+                          dueXof,
+                          feeXof: option?.payment_fee_xof ?? 0,
+                          totalXof: option?.total_to_pay_xof ?? dueXof,
+                        });
                       }
                     : undefined
                 }
@@ -220,6 +246,15 @@ export function SubscriptionPage() {
           ? 'Paiement en ligne sécurisé : Wave, Orange Money ou carte. Les frais de paiement s’ajoutent au prix. Votre abonnement s’active dès le paiement confirmé.'
           : 'Pour l’instant, votre abonnement est activé par notre équipe : le bouton vous ouvre une conversation WhatsApp avec votre demande.'}
       </p>
+
+      {confirm && (
+        <PayConfirmDialog
+          confirm={confirm}
+          busy={paying === confirm.level}
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => payLevel(confirm.level)}
+        />
+      )}
     </div>
   );
 }
@@ -248,6 +283,71 @@ function OptionLine({ option }: { option: LevelOption | undefined }) {
     return <p className={styles.due}>Le nouveau mois démarre le {formatDate(option.starts_at)}.</p>;
   }
   return null;
+}
+
+/**
+ * DEC-178 : étape de confirmation avant de payer en ligne — prix, frais de paiement et total,
+ * en format téléphone (plein écran sur mobile). Les montants viennent du serveur ; rien n'est
+ * calculé ici.
+ */
+function PayConfirmDialog({
+  confirm,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  confirm: ConfirmState;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <div className={styles.confirmBackdrop} role="presentation">
+      <div
+        className={styles.confirmCard}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-pay-title"
+      >
+        <h2 id="confirm-pay-title" className={styles.historyTitle}>
+          Confirmer le paiement
+        </h2>
+        <dl className={styles.confirmLines}>
+          <div>
+            <dt>Abonnement</dt>
+            <dd>{formatXof(confirm.dueXof)}</dd>
+          </div>
+          <div>
+            <dt>Frais de paiement</dt>
+            <dd>{formatXof(confirm.feeXof)}</dd>
+          </div>
+          <div className={styles.confirmTotal}>
+            <dt>Total à payer</dt>
+            <dd>{formatXof(confirm.totalXof)}</dd>
+          </div>
+        </dl>
+        <div className={styles.confirmActions}>
+          <button
+            type="button"
+            className={styles.actionSecondary}
+            onClick={onCancel}
+            disabled={busy}
+          >
+            Annuler
+          </button>
+          <button
+            type="button"
+            className={styles.action}
+            aria-busy={busy}
+            disabled={busy}
+            onClick={onConfirm}
+          >
+            {busy ? 'Ouverture du paiement…' : 'Payer'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function StatusLine({ access }: { access: Access }) {

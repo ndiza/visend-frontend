@@ -52,6 +52,9 @@ export function ReceiptPage() {
   }
 
   const { row, payment } = found;
+  // DEC-178 : frais de paiement (MoneyFusion) affichés seulement s'il y en a eu.
+  const feeXof = payment.fee_xof ?? 0;
+  const totalXof = payment.total_xof ?? payment.amount_xof;
   return (
     <div className={styles.page}>
       <article className={styles.receipt} aria-labelledby="receipt-title">
@@ -96,11 +99,17 @@ export function ReceiptPage() {
               </td>
               <td>{formatXof(payment.amount_xof)}</td>
             </tr>
+            {feeXof > 0 && (
+              <tr>
+                <td>Frais de paiement</td>
+                <td>{formatXof(feeXof)}</td>
+              </tr>
+            )}
           </tbody>
           <tfoot>
             <tr>
               <th scope="row">Total payé</th>
-              <td>{formatXof(payment.amount_xof)}</td>
+              <td>{formatXof(totalXof)}</td>
             </tr>
           </tfoot>
         </table>

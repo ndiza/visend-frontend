@@ -265,6 +265,78 @@
   }
 }
 
+/* ---------- DEC-178 : confirmation du paiement (prix + frais + total) ---------- */
+.confirmBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 45%);
+  padding: var(--space-4);
+}
+
+.confirmCard {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: #fff;
+  box-shadow: var(--glass-shadow);
+}
+
+@media (width >= 720px) {
+  .confirmBackdrop {
+    align-items: center;
+  }
+
+  .confirmCard {
+    border-radius: var(--radius-xl);
+  }
+}
+
+.confirmLines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.confirmLines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.confirmLines dt {
+  color: var(--color-text-secondary);
+}
+
+.confirmLines dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.confirmTotal dt,
+.confirmTotal dd {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.confirmActions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.confirmActions > * {
+  flex: 1;
+}
+
 /* DEC-130 : montant et date du changement de niveau. */
 .due {
   margin: 0;

@@ -131,10 +131,53 @@ describe('Reçu de paiement (DEC-125)', () => {
     expect(screen.getByText(/Abonnement Niveau 2/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Imprimer ou enregistrer en PDF' })).toBeVisible();
   });
+
+  it('DEC-178 : affiche les frais de paiement et le total quand ils ont été enregistrés', async () => {
+    mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /seller/subscriptions': {
+        status: 200,
+        body: [
+          {
+            level: 1,
+            price_xof: 9_900,
+            starts_at: '2026-12-14T10:00:00Z',
+            ends_at: '2027-01-14T10:00:00Z',
+            status: 'active',
+            payments: [
+              {
+                receipt_number: 'AD-2026-000043',
+                amount_xof: 9_900,
+                fee_xof: 307,
+                total_xof: 10_207,
+                provider: 'moneyfusion',
+                paid_at: '2026-12-14T10:00:00Z',
+              },
+            ],
+          },
+        ],
+      },
+      ...sellerSpace(),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement/recu/AD-2026-000043']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Reçu de paiement' })).toBeVisible();
+    expect(screen.getByText('9 900 F CFA')).toBeVisible();
+    expect(screen.getByText('Frais de paiement')).toBeVisible();
+    expect(screen.getByText('307 F CFA')).toBeVisible();
+    expect(screen.getByText('10 207 F CFA')).toBeVisible();
+  });
 });
 
 describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
-  it('« Passer au Niveau 3 » ouvre le paiement en ligne quand il est disponible', async () => {
+  it('« Passer au Niveau 3 » ouvre une confirmation (DEC-178) puis le paiement en ligne', async () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign });
     const calls = mockApi({
@@ -144,6 +187,21 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
       },
       'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
       'GET /seller/subscriptions': { status: 200, body: [] },
+      'GET /seller/subscriptions/options': {
+        status: 200,
+        body: [
+          {
+            level: 3,
+            kind: 'new',
+            monthly_price_xof: 19_900,
+            amount_due_xof: 19_900,
+            starts_at: null,
+            ends_at: null,
+            payment_fee_xof: 615,
+            total_to_pay_xof: 20_515,
+          },
+        ],
+      },
       'POST /seller/subscriptions/checkout': {
         status: 201,
         body: { checkout_url: 'https://checkout.test.bictorys.com/xyz' },
@@ -158,11 +216,45 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Passer au Niveau 3' }));
 
+    // DEC-178 : prix, frais de paiement et total, avant toute redirection.
+    expect(await screen.findByRole('heading', { name: 'Confirmer le paiement' })).toBeVisible();
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('19 900 F CFA')).toBeVisible();
+    expect(within(dialog).getByText('615 F CFA')).toBeVisible();
+    expect(within(dialog).getByText('20 515 F CFA')).toBeVisible();
+    expect(assign).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Payer' }));
+
     await vi.waitFor(() =>
       expect(assign).toHaveBeenCalledWith('https://checkout.test.bictorys.com/xyz'),
     );
     const sent = calls.find((c) => c.key === 'POST /seller/subscriptions/checkout');
     expect(JSON.parse(sent?.init.body as string)).toEqual({ level: 3 });
+  });
+
+  it('« Annuler » referme la confirmation sans lancer le paiement', async () => {
+    mockApi({
+      'GET /auth/me': {
+        status: 200,
+        body: seller({ phone_verified: true, documents_submitted: true, status: 'approved' }),
+      },
+      'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
+      'GET /seller/subscriptions': { status: 200, body: [] },
+      ...sellerSpace({ access: { online_payment: true } }),
+    });
+    render(
+      <MemoryRouter initialEntries={['/app/abonnement']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Passer au Niveau 3' }));
+    expect(await screen.findByRole('heading', { name: 'Confirmer le paiement' })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('paiement déjà en cours : affiche le message du serveur, pas « indisponible »', async () => {
@@ -193,6 +285,8 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
     );
 
     fireEvent.click(await screen.findByRole('button', { name: 'Passer au Niveau 3' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Payer' }));
 
     expect(await screen.findByText(/Un paiement d’abonnement est déjà en cours/)).toBeVisible();
     expect(screen.queryByText(/indisponible pour le moment/)).toBeNull();
@@ -353,6 +447,9 @@ describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’�
     fireEvent.click(
       within(plan(1)).getByRole('button', { name: 'Passer au Niveau 1 à la fin de mon mois' }),
     );
+
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Payer' }));
 
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('https://checkout.saspay.test/abc'));
     const sent = calls.find((c) => c.key === 'POST /seller/subscriptions/checkout');
