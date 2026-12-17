@@ -172,18 +172,17 @@ describe('Bannières du compte', () => {
 });
 
 describe('Bannières d’abonnement', () => {
-  it('rappel 3 jours avant l’échéance, avec « Renouveler »', async () => {
+  it('rappel 3 jours avant l’échéance, avec « Renouveler » vers le paiement en ligne (DEC-180)', async () => {
     vi.stubEnv('VITE_SUPPORT_WHATSAPP', '221770000000');
     renderHome({ access: { renewal_reminder: 'soon' } });
 
     expect(
       await screen.findByText('Votre abonnement Niveau 2 se termine le 12 décembre'),
     ).toBeVisible();
-    const href = screen.getByRole('link', { name: 'Renouveler' }).getAttribute('href') ?? '';
-    expect(href).toMatch(/^https:\/\/wa\.me\/221770000000\?text=/);
-    // DEC-94 : nom, numéro et niveau dans le message prérempli.
-    expect(new URL(href).searchParams.get('text')).toBe(
-      'Bonjour, je suis Awa Diop (77\u00a0000\u00a000\u00a001), je souhaite renouveler mon abonnement Access Digital Groupe au Niveau 2.',
+    // DEC-180 : jamais WhatsApp pour renouveler, la page « Mon abonnement » (paiement en ligne).
+    expect(screen.getByRole('link', { name: 'Renouveler' })).toHaveAttribute(
+      'href',
+      '/app/abonnement',
     );
   });
 

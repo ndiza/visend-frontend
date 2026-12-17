@@ -9,7 +9,6 @@ import { focusFirstInvalid } from '../../shared/ui/focus';
 import { formatInternational, PHONE_PREFIX, phoneProblem, toInternational } from '../auth/phone';
 import { coverUrl, fetchProducts } from '../catalog/api';
 import type { Product } from '../catalog/api';
-import { renewUrl } from '../seller/contact';
 import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import { createOrder, fetchCities, fetchQuote } from './api';
@@ -38,7 +37,7 @@ const STEPS = ['Produits', 'Client', 'Récapitulatif'] as const;
  * viennent du devis calculé par l'API ; la commande est envoyée avec une clé d'idempotence.
  */
 export function NewOrderPage() {
-  const { me, access } = useSeller();
+  const { access } = useSeller();
   const [params] = useSearchParams();
   const initial = params.get('produit');
   const [step, setStep] = useState<Step>(1);
@@ -100,19 +99,14 @@ export function NewOrderPage() {
   const gate = subscriptionGate(access);
   if (gate) return <Navigate to={gate} replace />; // DEC-119 : abonnement requis
   if (!access.can_order) {
-    const renew = renewUrl(me, access.level);
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Nouvelle commande</h1>
         <Notice tone="warning" title="Vous ne pouvez pas commander pour le moment">
           {access.reason === 'subscription_expired' ? (
             <>
-              Votre abonnement a expiré.{' '}
-              {renew && (
-                <a href={renew} target="_blank" rel="noopener noreferrer">
-                  Renouveler
-                </a>
-              )}
+              Votre abonnement a expiré. {/* DEC-180 : paiement en ligne, jamais WhatsApp. */}
+              <Link to="/app/abonnement">Renouveler</Link>
             </>
           ) : access.reason === 'account_pending_review' ? (
             'Vous pourrez commander dès la validation de votre compte.'

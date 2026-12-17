@@ -15,7 +15,6 @@ import {
   submitSuspensionAppeal,
 } from '../seller/api';
 import type { CommissionSummary, SuspensionAppealState } from '../seller/api';
-import { renewUrl } from '../seller/contact';
 import { onboardingSteps } from './onboardingSteps';
 import { Onboarding } from './Onboarding';
 import { useSeller } from '../seller/SellerContext';
@@ -269,13 +268,9 @@ function SuspensionBanner({ note }: { note?: string | undefined }) {
  * ouvre une conversation WhatsApp avec le support (PROPOSITION — NON VALIDÉE).
  */
 function SubscriptionBanner({ hideNone }: { hideNone: boolean }) {
-  const { me, access } = useSeller();
-  const renew = renewUrl(me, access.level);
-  const renewLink = renew && (
-    <a href={renew} target="_blank" rel="noopener noreferrer">
-      Renouveler
-    </a>
-  );
+  const { access } = useSeller();
+  // DEC-180 : « Renouveler » mène au paiement en ligne (Mon abonnement), jamais à WhatsApp.
+  const renewLink = <Link to="/app/abonnement">Renouveler</Link>;
   const level = access.level !== null ? `Niveau ${access.level}` : '';
   if (access.subscription_state === 'expired') {
     return (

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { Button, Notice } from '../../shared/ui';
-import { renewUrl } from '../seller/contact';
 import { subscriptionGate } from '../seller/ordering';
 import { useSeller } from '../seller/SellerContext';
 import type { Access } from '../seller/api';
@@ -265,18 +264,13 @@ export function CatalogPage() {
 
 /** Pourquoi les boutons « Vendre » sont désactivés, s'ils le sont (DEC-70, DEC-73, DEC-75, DEC-80). */
 function OrderingNotice({ access }: { access: Access }) {
-  const { me } = useSeller();
   if (access.can_order || access.level === null) return null;
-  const renew = renewUrl(me, access.level);
   if (access.reason === 'subscription_expired') {
     return (
       <Notice tone="danger" title="Abonnement expiré : commandes bloquées">
         Vous voyez le catalogue de votre dernier niveau.{' '}
-        {renew && (
-          <a href={renew} target="_blank" rel="noopener noreferrer">
-            Renouveler
-          </a>
-        )}
+        {/* DEC-180 : paiement en ligne, jamais WhatsApp. */}
+        <Link to="/app/abonnement">Renouveler</Link>
       </Notice>
     );
   }
