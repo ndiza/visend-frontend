@@ -167,10 +167,12 @@ describe('SC-02 Inscription', () => {
     expect(await screen.findByText(/Vérifiez votre réseau/)).toBeVisible();
   });
 
-  it('ouvre la page des conditions (texte à venir)', () => {
+  it('ouvre la page des conditions générales d’utilisation et de vente', () => {
     mockApi({});
     renderAt('/conditions');
-    expect(screen.getByRole('heading', { name: 'Conditions d’utilisation' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'Conditions générales d’utilisation et de vente' }),
+    ).toBeVisible();
     expectNoInternalCode();
   });
 });

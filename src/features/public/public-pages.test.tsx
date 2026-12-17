@@ -43,7 +43,8 @@ const PAGES = [
   ],
   ['/contact', 'Une question ? Écrivez-nous.'],
   ['/mentions-legales', 'Mentions légales'],
-  ['/confidentialite', 'Confidentialité'],
+  ['/confidentialite', 'Politique de confidentialité'],
+  ['/conditions', 'Conditions générales d’utilisation et de vente'],
 ] as const;
 
 describe('Pages publiques', () => {
@@ -167,12 +168,63 @@ describe('Pages publiques', () => {
     expect(screen.getByText('Questions sur l’abonnement')).toBeVisible();
   });
 
-  it('les pages légales annoncent que le texte officiel arrive', () => {
+  // --- Textes juridiques (docs/legal/), validés par le fondateur ------------------------------
+  it('les mentions légales identifient l’éditeur, le NINEA, le RCCM et l’hébergeur', () => {
+    renderAt('/mentions-legales');
+    expect(text()).toMatch(/012818607/); // NINEA
+    expect(text()).toMatch(/SN DKR 2026 C 5130/); // RCCM
+    expect(text()).toMatch(/Contabo/);
+    expect(text()).toMatch(/Dernière mise à jour.*17 décembre 2026/);
+    expect(text()).not.toMatch(/\[À COMPLÉTER|\[À DÉCIDER/);
+  });
+
+  it('la politique de confidentialité donne les durées de conservation, le délai de 30 jours et le pays de MoneyFusion', () => {
     renderAt('/confidentialite');
-    expect(screen.getByRole('note')).toHaveTextContent(/en cours de rédaction par notre juriste/);
-    expect(screen.getByRole('link', { name: 'conditions d’utilisation' })).toHaveAttribute(
+    expect(text()).toMatch(/3 ans.*après sa fermeture/);
+    expect(text()).toMatch(/10 ans/);
+    expect(text()).toMatch(/délai de 30 jours/);
+    expect(text()).toMatch(/MoneyFusion.*Côte d’Ivoire/);
+    expect(text()).not.toMatch(/\[À COMPLÉTER|\[À DÉCIDER/);
+  });
+
+  it('les conditions générales disent qui vend au client, qui prend en charge les retours et les frais de paiement', () => {
+    renderAt('/conditions');
+    expect(text()).toMatch(/C’est vous, le vendeur, qui vendez à votre client/);
+    expect(text()).toMatch(/toujours à la charge d’Access Digital Groupe/);
+    expect(text()).toMatch(
+      /frais prélevés par le prestataire de paiement en ligne sont à votre charge/,
+    );
+    expect(text()).not.toMatch(/\[À COMPLÉTER|\[À DÉCIDER/);
+  });
+
+  it('aucune des pages juridiques ne mentionne « VISEND » ni un code interne', () => {
+    for (const path of ['/mentions-legales', '/confidentialite', '/conditions'] as const) {
+      renderAt(path);
+      expect(text()).not.toMatch(/VISEND/i);
+      expect(text()).not.toMatch(/\b(DEC|PD|SC|ADR)-\d+/);
+    }
+  });
+
+  it('les liens de contact des pages juridiques sont cliquables (mailto, tel)', () => {
+    renderAt('/mentions-legales');
+    expect(
+      screen.getAllByRole('link', { name: 'contact@accessdigitalgroupe.com' })[0],
+    ).toHaveAttribute('href', 'mailto:contact@accessdigitalgroupe.com');
+    expect(screen.getByRole('link', { name: '+221 77 182 59 97' })).toHaveAttribute(
       'href',
-      '/conditions',
+      'tel:+221771825997',
+    );
+  });
+
+  it('les conditions générales renvoient vers les mentions légales et la confidentialité', () => {
+    renderAt('/conditions');
+    expect(screen.getByRole('link', { name: 'mentions légales' })).toHaveAttribute(
+      'href',
+      '/mentions-legales',
+    );
+    expect(screen.getByRole('link', { name: 'politique de confidentialité' })).toHaveAttribute(
+      'href',
+      '/confidentialite',
     );
   });
 

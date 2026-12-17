@@ -1,10 +1,7 @@
-import { AuthLayout } from '../../../layouts/AuthLayout';
+import { LegalDocument } from '../../public/blocks';
+import { TERMS } from '../../public/legalContent';
 
-/** Conditions d'utilisation : le texte sera fourni par le juriste avant le lancement. */
+/** Conditions générales d'utilisation et de vente, texte validé par le fondateur. */
 export function TermsPage() {
-  return (
-    <AuthLayout title="Conditions d’utilisation">
-      <p>Le texte des conditions d’utilisation est en cours de rédaction. Il sera publié ici.</p>
-    </AuthLayout>
-  );
+  return <LegalDocument doc={TERMS} />;
 }

@@ -76,10 +76,10 @@ export function AppRoutes() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/mentions-legales" element={<LegalPage kind="mentions" />} />
           <Route path="/confidentialite" element={<LegalPage kind="confidentialite" />} />
+          <Route path="/conditions" element={<TermsPage />} />
         </Route>
         <Route path="/inscription" element={<SignupPage />} />
         <Route path="/connexion" element={<LoginPage />} />
-        <Route path="/conditions" element={<TermsPage />} />
         <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="/mot-de-passe/nouveau" element={<ResetPasswordPage />} />
         <Route path="/confirmer-email" element={<ConfirmEmailPage />} />

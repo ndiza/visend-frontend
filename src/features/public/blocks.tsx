@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
+import { formatDate } from '../../shared/lib/date';
 import { formatXof, formatXofParts } from '../../shared/lib/money';
 import type { PublicHome } from './api';
 import {
@@ -14,6 +15,7 @@ import {
 import { CtaLink } from './CtaLink';
 import { Icon } from './icons';
 import type { IconName } from './icons';
+import type { LegalDoc } from './legalContent';
 import { supportLink } from './links';
 import { IconSticker, ParcelSticker, Reveal } from './Stickers';
 import type { Motion } from './Stickers';
@@ -367,5 +369,28 @@ export function MoreLink({ to, children }: { to: string; children: ReactNode }) 
     <Link to={to} className={`${styles.textLink} ${styles.sectionLink}`}>
       {children}
     </Link>
+  );
+}
+
+/**
+ * Texte juridique (conditions, mentions légales, confidentialité) : en-tête commun avec la date
+ * de mise à jour, puis une section par article. Le contenu vient de `legalContent.tsx`, repris
+ * fidèlement des textes validés par le fondateur ; ce composant ne fait que le mettre en forme.
+ */
+export function LegalDocument({ doc }: { doc: LegalDoc }) {
+  return (
+    <>
+      <PageHero eyebrow="Informations légales" title={doc.title} lead={doc.lead}>
+        <p className={styles.muted}>Dernière mise à jour : {formatDate(doc.updatedAt)}</p>
+      </PageHero>
+      <div className={styles.prose}>
+        {doc.sections.map((section) => (
+          <section key={section.id} aria-labelledby={section.id}>
+            <h2 id={section.id}>{section.heading}</h2>
+            {section.body}
+          </section>
+        ))}
+      </div>
+    </>
   );
 }

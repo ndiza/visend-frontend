@@ -479,8 +479,14 @@
   font-size: 1.3rem;
 }
 
+.prose h3 {
+  margin: var(--space-3) 0 0;
+  font-size: 1.05rem;
+}
+
 .prose p,
-.prose li {
+.prose li,
+.prose dd {
   color: var(--color-text-secondary);
 }
 
@@ -491,6 +497,30 @@
 .prose ul {
   margin: 0;
   padding-left: var(--space-5);
+}
+
+.prose section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Remplace les tableaux du texte source : une paire titre/valeur par ligne, lisible sans
+   défilement horizontal sur téléphone. */
+.prose dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.prose dt {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.prose dd {
+  margin: 2px 0 0;
 }
 
 .notice {
