@@ -241,6 +241,21 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
       },
       'GET /public/home': { status: 200, body: { plans: PLANS, products: [] } },
       'GET /seller/subscriptions': { status: 200, body: [] },
+      'GET /seller/subscriptions/options': {
+        status: 200,
+        body: [
+          {
+            level: 3,
+            kind: 'new',
+            monthly_price_xof: 19_900,
+            amount_due_xof: 19_900,
+            starts_at: null,
+            ends_at: null,
+            payment_fee_xof: 615,
+            total_to_pay_xof: 20_515,
+          },
+        ],
+      },
       ...sellerSpace({ access: { online_payment: true } }),
     });
     render(
@@ -265,6 +280,21 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
       },
       'GET /public/home': { status: 200, body: { plans: PLANS } },
       'GET /seller/subscriptions': { status: 200, body: [] },
+      'GET /seller/subscriptions/options': {
+        status: 200,
+        body: [
+          {
+            level: 3,
+            kind: 'new',
+            monthly_price_xof: 19_900,
+            amount_due_xof: 19_900,
+            starts_at: null,
+            ends_at: null,
+            payment_fee_xof: 615,
+            total_to_pay_xof: 20_515,
+          },
+        ],
+      },
       'POST /seller/subscriptions/checkout': {
         status: 409,
         body: {
@@ -315,6 +345,8 @@ describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’�
         kind: 'downgrade',
         monthly_price_xof: 9_900,
         amount_due_xof: 9_900,
+        payment_fee_xof: 0,
+        total_to_pay_xof: 9_900,
         starts_at: dueDate,
         ends_at: '2027-01-12T10:00:00Z',
         current_level: 2,
@@ -326,6 +358,8 @@ describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’�
         kind: 'renew',
         monthly_price_xof: 14_900,
         amount_due_xof: 14_900,
+        payment_fee_xof: 0,
+        total_to_pay_xof: 14_900,
         starts_at: dueDate,
         ends_at: '2027-01-12T10:00:00Z',
         current_level: 2,
@@ -337,6 +371,8 @@ describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’�
         kind: 'upgrade',
         monthly_price_xof: 19_900,
         amount_due_xof: 3_200, // différence au prorata, jamais le prix plein
+        payment_fee_xof: 0,
+        total_to_pay_xof: 3_200,
         starts_at: now,
         ends_at: dueDate,
         current_level: 2,
@@ -348,6 +384,8 @@ describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’�
         kind: 'upgrade',
         monthly_price_xof: 24_900,
         amount_due_xof: 6_700,
+        payment_fee_xof: 0,
+        total_to_pay_xof: 6_700,
         starts_at: now,
         ends_at: dueDate,
         current_level: 2,
@@ -514,6 +552,8 @@ describe('Seuils de commission par niveau', () => {
             kind: 'downgrade',
             monthly_price_xof: 9_900,
             amount_due_xof: 9_900,
+            payment_fee_xof: 0,
+            total_to_pay_xof: 9_900,
             starts_at: '2026-12-12T10:00:00Z',
             ends_at: '2027-01-12T10:00:00Z',
             allowed: false,

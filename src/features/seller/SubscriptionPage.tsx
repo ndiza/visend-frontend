@@ -63,6 +63,22 @@ export function SubscriptionPage() {
   const [history, setHistory] = useState<SubscriptionRow[] | null>(null);
   const [options, setOptions] = useState<Record<number, LevelOption>>({});
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
+  const [checkingLevel, setCheckingLevel] = useState<number | null>(null);
+
+  // DEC-178 : ce que coûte chaque niveau (et ses frais de paiement) peut changer entre deux
+  // affichages (une montée vient d'être activée, le réglage des frais a changé…) : toujours
+  // relu au serveur, jamais mémorisé plus longtemps que nécessaire, jamais inventé ici.
+  const loadOptions = (): Promise<Record<number, LevelOption>> =>
+    fetchLevelOptions()
+      .then((rows) => {
+        const map: Record<number, LevelOption> = Object.fromEntries(rows.map((o) => [o.level, o]));
+        setOptions(map);
+        return map;
+      })
+      .catch(() => {
+        setOptions({});
+        return {};
+      });
 
   useEffect(() => {
     // DEC-133 : à chaque ouverture de la page (SasPay ne redirige pas toujours vers le site,
@@ -77,15 +93,13 @@ export function SubscriptionPage() {
         fetchSubscriptionHistory()
           .then(setHistory)
           .catch(() => setHistory([]));
+        // DEC-178 : les montants dus (donc les frais) peuvent avoir changé pendant la
+        // relecture (ex. un paiement vient d'être activé) : rechargés ici, pas seulement une
+        // fois au premier affichage de la page.
+        void loadOptions();
       });
     // Une seule fois à l'ouverture de la page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    fetchLevelOptions()
-      .then((rows) => setOptions(Object.fromEntries(rows.map((o) => [o.level, o]))))
-      .catch(() => setOptions({}));
   }, []);
 
   useEffect(() => {
@@ -109,8 +123,9 @@ export function SubscriptionPage() {
   };
 
   // DEC-178 : lance réellement le paiement (après confirmation), montant inchangé depuis DEC-124.
+  // La boîte de confirmation reste ouverte pendant l'appel (bouton occupé) et affiche l'erreur
+  // à cet endroit si le paiement ne démarre pas : jamais refermée toute seule sur un échec.
   const payLevel = (level: number) => {
-    setConfirm(null);
     setPaying(level);
     setPayError(undefined);
     startCheckout(level)
@@ -123,6 +138,34 @@ export function SubscriptionPage() {
             : 'Le paiement en ligne est indisponible pour le moment. Réessayez ou écrivez-nous sur WhatsApp.',
         );
       });
+  };
+
+  // DEC-178 : avant d'ouvrir la confirmation, on relit toujours les options au serveur (un
+  // montant dû ou des frais déjà affichés peuvent être périmés). Si la relecture échoue (ou
+  // ne connaît pas ce niveau), on n'invente jamais un montant : pas de confirmation, un
+  // message d'erreur à la place.
+  const openConfirm = (level: number) => {
+    setPayError(undefined);
+    setCheckingLevel(level);
+    void loadOptions().then((fresh) => {
+      setCheckingLevel(null);
+      const option = fresh[level];
+      const complete =
+        option !== undefined &&
+        [option.amount_due_xof, option.payment_fee_xof, option.total_to_pay_xof].every((n) =>
+          Number.isSafeInteger(n),
+        );
+      if (!option || !complete) {
+        setPayError('Impossible d’afficher le montant à payer. Réessayez.');
+        return;
+      }
+      setConfirm({
+        level,
+        dueXof: option.amount_due_xof,
+        feeXof: option.payment_fee_xof,
+        totalXof: option.total_to_pay_xof,
+      });
+    });
   };
 
   return (
@@ -156,7 +199,9 @@ export function SubscriptionPage() {
           Aucun montant n’a été pris. Vous pouvez réessayer ci-dessous.
         </Notice>
       )}
-      {payError && <Notice tone="danger" title={payError} />}
+      {/* Pendant la confirmation, une erreur de paiement s'affiche dans la boîte elle-même
+          (jamais refermée automatiquement sur un échec) ; sinon ici (ex. options en échec). */}
+      {payError && !confirm && <Notice tone="danger" title={payError} />}
 
       {access.reason === 'trial_used' && (
         <Notice tone="warning" title="Votre essai gratuit est terminé">
@@ -217,22 +262,9 @@ export function SubscriptionPage() {
                         ? `Passer au Niveau ${plan.level}`
                         : 'Choisir ce niveau'
                 }
-                busy={paying === plan.level}
-                onPay={
-                  access.online_payment
-                    ? () => {
-                        // DEC-178 : étape de confirmation avant de payer, avec les frais
-                        // calculés par le serveur (jamais à l'écran sans le vrai montant).
-                        const dueXof = option?.amount_due_xof ?? plan.price_xof;
-                        setConfirm({
-                          level: plan.level,
-                          dueXof,
-                          feeXof: option?.payment_fee_xof ?? 0,
-                          totalXof: option?.total_to_pay_xof ?? dueXof,
-                        });
-                      }
-                    : undefined
-                }
+                busy={paying === plan.level || checkingLevel === plan.level}
+                busyLabel={checkingLevel === plan.level ? 'Vérification du montant…' : undefined}
+                onPay={access.online_payment ? () => openConfirm(plan.level) : undefined}
               />
             );
           }}
@@ -251,7 +283,11 @@ export function SubscriptionPage() {
         <PayConfirmDialog
           confirm={confirm}
           busy={paying === confirm.level}
-          onCancel={() => setConfirm(null)}
+          error={payError}
+          onCancel={() => {
+            setConfirm(null);
+            setPayError(undefined);
+          }}
           onConfirm={() => payLevel(confirm.level)}
         />
       )}
@@ -293,11 +329,14 @@ function OptionLine({ option }: { option: LevelOption | undefined }) {
 function PayConfirmDialog({
   confirm,
   busy,
+  error,
   onCancel,
   onConfirm,
 }: {
   confirm: ConfirmState;
   busy: boolean;
+  /** DEC-178 : affichée dans la boîte elle-même, qui reste ouverte sur un échec. */
+  error?: string | undefined;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -326,6 +365,7 @@ function PayConfirmDialog({
             <dd>{formatXof(confirm.totalXof)}</dd>
           </div>
         </dl>
+        {error && <Notice tone="danger" title={error} />}
         <div className={styles.confirmActions}>
           <button
             type="button"
@@ -391,6 +431,7 @@ function PlanAction({
   href,
   label,
   busy = false,
+  busyLabel,
   onPay,
 }: {
   current: boolean;
@@ -400,6 +441,9 @@ function PlanAction({
   href: string | null;
   label: string;
   busy?: boolean;
+  /** DEC-178 : « Vérification du montant… » pendant la relecture des options, avant la
+   * confirmation ; « Ouverture du paiement… » par défaut (démarrage du paiement lui-même). */
+  busyLabel?: string | undefined;
   /** DEC-124 : paiement en ligne ; sinon, le lien WhatsApp. */
   onPay?: (() => void) | undefined;
 }) {
@@ -425,7 +469,7 @@ function PlanAction({
           disabled={busy}
           onClick={onPay}
         >
-          {busy ? 'Ouverture du paiement…' : label}
+          {busy ? (busyLabel ?? 'Ouverture du paiement…') : label}
         </button>
       );
     }
