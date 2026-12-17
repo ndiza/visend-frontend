@@ -10,7 +10,7 @@ import styles from './AccessSection.module.css';
 /**
  * Identité « Access Digital » (DEC-117) : l'arc du logo, les trois accès que donne la
  * plateforme et quelques faits chiffrés. Aucun chiffre inventé : tout vient des règles
- * confirmées (aucun frais par commande, commission en 24 h ouvrées, retours pris en charge
+ * confirmées (aucun frais par commande, commission en 24 h, retours pris en charge
  * les 3 premiers mois) ou de l'API (nombre de niveaux).
  */
 
@@ -52,7 +52,7 @@ const PILLARS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'wallet',
     title: 'Accès à vos gains',
-    text: 'Sur Wave ou Orange Money, 24 h ouvrées après l’encaissement.',
+    text: 'Sur Wave ou Orange Money, 24 h après l’encaissement.',
   },
 ];
 
@@ -132,7 +132,7 @@ export function FactsBand({ levels }: { levels: number | null }) {
         <p className={styles.factNote}>hors abonnement mensuel.</p>
       </div>
       <div className={styles.fact}>
-        <span>Commission versée sous 24 h ouvrées après l’encaissement</span>
+        <span>Commission versée sous 24 h après l’encaissement</span>
       </div>
       {counted.map((fact) => (
         <div key={fact.label} className={styles.fact}>

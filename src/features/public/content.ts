@@ -2,7 +2,7 @@
  * Textes des pages publiques, repris des images fournies par le fondateur (DEC-143) :
  * phrases courtes, une idée par carte. Règles d'argent : seuils de commission par niveau
  * (DEC-136), avantages par niveau (DEC-140), rappel et coupure à 5 jours (DEC-145), tarifs de
- * livraison (DEC-134, DEC-135), versement en 24 h ouvrées (DEC-63), aucun frais par commande
+ * livraison (DEC-134, DEC-135), versement en 24 h (DEC-174), aucun frais par commande
  * (DEC-139). Les prix des abonnements viennent de l'API, jamais du code.
  */
 import type { IconName } from './icons';
@@ -309,7 +309,7 @@ export const FAQ = [
   },
   {
     q: 'Comment est versée ma commission ?',
-    a: 'Par Wave ou Orange Money, dans les 24 h ouvrées après l’encaissement. Sans montant minimum.',
+    a: 'Par Wave ou Orange Money, dans les 24 h après l’encaissement. Sans montant minimum.',
   },
   {
     q: 'Et si j’oublie de renouveler mon abonnement ?',

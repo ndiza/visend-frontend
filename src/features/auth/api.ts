@@ -45,18 +45,26 @@ export interface SignupInput {
   accept_terms: boolean;
 }
 
+/** DEC-175 : crée le compte sans connecter ; un e-mail de confirmation part aussitôt. */
 export const signup = (input: SignupInput) =>
   apiFetch<Me>('/auth/signup', { method: 'POST', body: JSON.stringify(input) });
 
-/** DEC-116 : connexion par e-mail et mot de passe (vendeurs et admins). */
+/**
+ * DEC-116 : connexion par e-mail et mot de passe (vendeurs et admins).
+ * DEC-175 : refusée pour un vendeur dont l'adresse n'est pas confirmée (`email_not_verified`).
+ */
 export const login = (email: string, password: string) =>
   apiFetch<Me>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
 
 export const confirmEmail = (token: string) =>
   apiFetch<void>('/auth/email/confirm', { method: 'POST', body: JSON.stringify({ token }) });
 
-export const resendEmailConfirmation = () =>
-  apiFetch<void>('/auth/email/resend', { method: 'POST' });
+/** DEC-175 : utilisable sans être connecté, mot de passe exigé (comme à la connexion). */
+export const resendEmailConfirmation = (email: string, password: string) =>
+  apiFetch<void>('/auth/email/resend', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
 
 export const forgotPassword = (email: string) =>
   apiFetch<void>('/auth/password/forgot', { method: 'POST', body: JSON.stringify({ email }) });

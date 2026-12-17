@@ -24,13 +24,11 @@ describe('Section Access Digital', () => {
     );
   });
 
-  // --- L1-F-04 (DEC-160) : « 24 h » toujours suivi de « ouvrées » et « après l'encaissement »
+  // --- L1-F-04 (DEC-160) : « 24 h » toujours suivi de « après l'encaissement » (DEC-174)
   it('n’affiche jamais « 24 h » seul : la promesse mentionne l’encaissement', () => {
     render(<FactsBand levels={4} />);
     expect(screen.queryByText('délai moyen de traitement de vos commandes')).toBeNull();
-    expect(
-      screen.getByText(/Commission versée sous 24 h ouvrées après l’encaissement/),
-    ).toBeVisible();
+    expect(screen.getByText(/Commission versée sous 24 h après l’encaissement/)).toBeVisible();
   });
 
   // --- L1-F-05 : mention des frais hors abonnement, sans clic, à côté de « 0 F CFA »

@@ -147,16 +147,13 @@ describe('Bannières du compte', () => {
     expect(screen.getByText(/Motif : Numéro injoignable/)).toBeVisible();
   });
 
-  it('nouveau compte : confirmer l’e-mail et ajouter le compte de versement', async () => {
-    const calls = renderHome({}, ready({ email_verified: false, payout_set: false }));
-    expect(await screen.findByText('Confirmez votre adresse e-mail')).toBeVisible();
+  it('nouveau compte : ajouter le compte de versement (DEC-175 : l’e-mail est déjà confirmé)', async () => {
+    renderHome({}, ready({ email_verified: true, payout_set: false }));
+    expect(await screen.findByText('Ajoutez votre compte Wave ou Orange Money')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Ajouter mon compte' })).toHaveAttribute(
       'href',
       '/app/compte',
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Renvoyer le lien' }));
-    expect(await screen.findByText('Nouveau lien envoyé.')).toBeVisible();
-    expect(calls.some((c) => c.key === 'POST /auth/email/resend')).toBe(true);
   });
 
   it('compte suspendu : motif et contact WhatsApp', async () => {
@@ -227,7 +224,7 @@ describe('Bannières d’abonnement', () => {
     expect(screen.queryByText('Aucun abonnement actif')).toBeNull();
   });
 
-  it('le guide disparaît quand les 4 étapes sont faites', async () => {
+  it('le guide disparaît quand les 3 étapes sont faites', async () => {
     renderHome(
       { orders: [{ status: 'delivered', label: 'Livrées', count: 1 }] },
       ready({ email_verified: true, payout_set: true }),
@@ -240,8 +237,8 @@ describe('Bannières d’abonnement', () => {
   it('guide : progression lisible', async () => {
     renderHome({}, ready({ email_verified: true, payout_set: false }));
     const bar = await screen.findByRole('progressbar', { name: 'Étapes faites' });
-    expect(bar).toHaveAttribute('aria-valuenow', '2');
-    expect(screen.getByText('2 sur 4')).toBeVisible();
+    expect(bar).toHaveAttribute('aria-valuenow', '1');
+    expect(screen.getByText('1 sur 3')).toBeVisible();
   });
 });
 

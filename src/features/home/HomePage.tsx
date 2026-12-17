@@ -18,9 +18,7 @@ import type { CommissionSummary, SuspensionAppealState } from '../seller/api';
 import { renewUrl } from '../seller/contact';
 import { onboardingSteps } from './onboardingSteps';
 import { Onboarding } from './Onboarding';
-import { resendEmailConfirmation } from '../auth/api';
 import { useSeller } from '../seller/SellerContext';
-import { notify } from '../../shared/ui/notify';
 import { Dashboard } from './Dashboard';
 import { WelcomeCard } from './WelcomeCard';
 import styles from './HomePage.module.css';
@@ -72,7 +70,8 @@ export function HomePage() {
         productCount={productCount}
         dueXof={money?.due_xof ?? null}
         profile={[
-          { label: 'Profil', done: me.seller?.email_verified !== false },
+          // DEC-175 : l'adresse e-mail est confirmée avant la connexion, donc toujours faite.
+          { label: 'Profil', done: true },
           { label: 'Paiements', done: me.seller?.payout_set !== false },
           { label: 'Abonnement', done: access.subscription_state === 'active' },
           { label: 'Sécurité', done: true },
@@ -103,7 +102,6 @@ export function HomePage() {
 function TodoSection({ awaiting, guided }: { awaiting: number; guided: boolean }) {
   const { me, access } = useSeller();
   const hasAccount = ['pending_review', 'rejected', 'suspended'].includes(me.seller?.status ?? '');
-  const needsEmail = !guided && me.seller?.email_verified === false;
   const needsPayout = !guided && me.seller?.payout_set === false;
   const hasSubscription =
     access.subscription_state === 'expired' ||
@@ -111,7 +109,7 @@ function TodoSection({ awaiting, guided }: { awaiting: number; guided: boolean }
     (!guided && access.subscription_state === 'none') ||
     access.renewal_reminder === 'today' ||
     access.renewal_reminder === 'soon';
-  if (!hasAccount && !hasSubscription && !needsEmail && !needsPayout && awaiting === 0) {
+  if (!hasAccount && !hasSubscription && !needsPayout && awaiting === 0) {
     return null;
   }
   return (
@@ -120,7 +118,6 @@ function TodoSection({ awaiting, guided }: { awaiting: number; guided: boolean }
         À faire
       </h2>
       <AccountBanner />
-      {needsEmail && <EmailBanner />}
       {needsPayout && (
         <Notice tone="warning" title="Ajoutez votre compte Wave ou Orange Money">
           Il faut l’ajouter avant votre premier versement de commissions.{' '}
@@ -135,29 +132,6 @@ function TodoSection({ awaiting, guided }: { awaiting: number; guided: boolean }
         </Notice>
       )}
     </section>
-  );
-}
-
-/** E-mail pas encore confirmé (DEC-116) : le lien reçu à l'inscription, ou un nouveau. */
-function EmailBanner() {
-  const { me } = useSeller();
-  const [sent, setSent] = useState(false);
-  async function resend() {
-    await resendEmailConfirmation().catch(() => undefined);
-    setSent(true);
-    notify('Lien de confirmation renvoyé.');
-  }
-  return (
-    <Notice title="Confirmez votre adresse e-mail">
-      Ouvrez le lien envoyé à {me.email || 'votre adresse'}.{' '}
-      {sent ? (
-        <span>Nouveau lien envoyé.</span>
-      ) : (
-        <button type="button" className={styles.linkButton} onClick={() => void resend()}>
-          Renvoyer le lien
-        </button>
-      )}
-    </Notice>
   );
 }
 
@@ -251,7 +225,7 @@ function SuspensionBanner({ note }: { note?: string | undefined }) {
       )}
       {justSubmitted ? (
         <p>
-          Demande envoyée. Réponse sous 5 jours ouvrés, au plus tard le{' '}
+          Demande envoyée. Réponse sous 5 jours, au plus tard le{' '}
           {formatDate(justSubmitted.respond_by)}.
         </p>
       ) : current?.status === 'pending' ? (

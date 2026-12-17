@@ -10,7 +10,6 @@ import {
   confirmPayoutAccountChange,
   logout,
   requestPayoutAccountChange,
-  resendEmailConfirmation,
   resendPayoutAccountChangeCode,
   savePayoutAccount,
 } from '../auth/api';
@@ -48,7 +47,6 @@ export function AccountPage() {
     form?: string;
   }>({});
   const [busy, setBusy] = useState(false);
-  const [resent, setResent] = useState(false);
 
   // DEC-158, étape 2 : code reçu par e-mail pour confirmer un changement de compte existant.
   const [pending, setPending] = useState<PayoutChangeRequest | null>(null);
@@ -195,12 +193,6 @@ export function AccountPage() {
     }
   }
 
-  async function resend() {
-    await resendEmailConfirmation().catch(() => undefined);
-    setResent(true);
-    notify('Lien de confirmation renvoyé : regardez votre boîte e-mail.');
-  }
-
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Mon compte</h1>
@@ -212,21 +204,14 @@ export function AccountPage() {
           </div>
           <div>
             <dt>E-mail</dt>
-            <dd>
-              {me.email || '—'}
-              {seller?.email_verified === false && ' (non confirmé)'}
-            </dd>
+            {/* DEC-175 : l'adresse est confirmée avant la connexion, donc toujours ici. */}
+            <dd>{me.email || '—'}</dd>
           </div>
           <div>
             <dt>Téléphone WhatsApp</dt>
             <dd>{seller ? formatInternational(seller.phone) : ''}</dd>
           </div>
         </dl>
-        {seller?.email_verified === false && (
-          <Button variant="secondary" disabled={resent} onClick={() => void resend()}>
-            {resent ? 'Lien renvoyé' : 'Renvoyer le lien de confirmation'}
-          </Button>
-        )}
       </Card>
 
       <Card>

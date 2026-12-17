@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import type { MouseEvent } from 'react';
 
-import { fetchMe, nextPathFor } from '../features/auth/api';
+import { fetchMe, logout, nextPathFor } from '../features/auth/api';
 import type { Me } from '../features/auth/api';
 import { fetchAccess, fetchOrderCounts } from '../features/seller/api';
 import type { Access } from '../features/seller/api';
@@ -79,12 +79,30 @@ export function SellerLayout() {
     return () => clearInterval(timer);
   }, [session, pathname]);
 
+  // DEC-175 : une session ouverte avant la confirmation de l'adresse (onglet resté ouvert) est
+  // coupée proprement, qu'elle vienne de `/auth/me` (confort) ou d'un appel suivant (sécurité :
+  // `IsSeller` refuse déjà tout le reste, voir `apps/core/permissions.py`).
+  const sendToLoginForConfirmation = useCallback(
+    (email?: string) => {
+      void logout()
+        .catch(() => undefined)
+        .finally(() => {
+          void navigate('/connexion', { replace: true, state: { unverified: true, email } });
+        });
+    },
+    [navigate],
+  );
+
   const load = useCallback(() => {
     fetchMe()
       .then(async (me) => {
         const next = nextPathFor(me);
         if (next !== '/app') {
           void navigate(next, { replace: true });
+          return;
+        }
+        if (me.seller?.email_verified === false) {
+          sendToLoginForConfirmation(me.email);
           return;
         }
         setSession({ me, access: await fetchAccess() });
@@ -100,13 +118,15 @@ export function SellerLayout() {
           .catch(() => setInProgress(0));
       })
       .catch((error: unknown) => {
-        if (error instanceof ApiError && error.status === 403) {
+        if (error instanceof ApiError && error.code === 'email_not_verified') {
+          sendToLoginForConfirmation();
+        } else if (error instanceof ApiError && error.status === 403) {
           void navigate('/connexion', { replace: true });
         } else {
           setFailed(true);
         }
       });
-  }, [navigate]);
+  }, [navigate, sendToLoginForConfirmation]);
 
   useEffect(load, [load]);
 

@@ -1,9 +1,6 @@
-import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { notify } from '../../shared/ui/notify';
-import { resendEmailConfirmation } from '../auth/api';
 import { useSeller } from '../seller/SellerContext';
 import { onboardingSteps } from './onboardingSteps';
 import styles from './Onboarding.module.css';
@@ -19,7 +16,6 @@ export function Onboarding({ orderTotal }: { orderTotal: number | null }) {
   if (orderTotal === null || done === steps.length) return null;
 
   const actions: Record<string, ReactNode> = {
-    email: <ResendEmail />,
     payout: <Link to="/app/compte">Ajouter mon compte</Link>,
     plan: <Link to="/app/abonnement">Voir les abonnements</Link>,
     order: access.can_order ? <Link to="/app/catalogue">Choisir un produit</Link> : null,
@@ -70,22 +66,5 @@ export function Onboarding({ orderTotal }: { orderTotal: number | null }) {
         ))}
       </ol>
     </section>
-  );
-}
-
-/** Renvoyer le lien de confirmation de l'e-mail (DEC-116). */
-function ResendEmail() {
-  const [sent, setSent] = useState(false);
-  async function resend() {
-    await resendEmailConfirmation().catch(() => undefined);
-    setSent(true);
-    notify('Lien de confirmation renvoyé.');
-  }
-  return sent ? (
-    <span>Nouveau lien envoyé.</span>
-  ) : (
-    <button type="button" className={styles.linkButton} onClick={() => void resend()}>
-      Renvoyer le lien
-    </button>
   );
 }

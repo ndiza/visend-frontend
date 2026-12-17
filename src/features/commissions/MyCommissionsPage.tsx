@@ -102,7 +102,7 @@ export function MyCommissionsPage() {
               ) : (
                 <div>
                   <dt>Versement</dt>
-                  <dd>Sous 24 h ouvrées après l’encaissement.</dd>
+                  <dd>Sous 24 h après l’encaissement.</dd>
                 </div>
               )}
               {summary.outstanding_charges_xof > 0 && (

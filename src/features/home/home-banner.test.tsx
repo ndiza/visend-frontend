@@ -88,7 +88,7 @@ describe('L4-F-15, L4-F-16 : formulaire de contestation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
 
     expect(
-      await screen.findByText(/Demande envoyée\. Réponse sous 5 jours ouvrés, au plus tard le/),
+      await screen.findByText(/Demande envoyée\. Réponse sous 5 jours, au plus tard le/),
     ).toBeVisible();
     const sent = calls.find((c) => c.key === 'POST /seller/suspension-appeal');
     expect(sent).toBeDefined();

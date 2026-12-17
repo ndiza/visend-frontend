@@ -498,7 +498,7 @@ describe('A4 Livraisons dans Dakar', () => {
     expect(await screen.findByText('En retard')).toBeVisible();
     click('Espèces reçues');
     expect(
-      screen.getByText(/Le délai de 24 h ouvrées pour verser la commission démarre maintenant/),
+      screen.getByText(/Le délai de 24 h pour verser la commission démarre maintenant/),
     ).toBeVisible();
     click('Oui, espèces reçues');
 

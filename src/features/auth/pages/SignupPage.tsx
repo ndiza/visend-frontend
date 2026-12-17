@@ -8,7 +8,7 @@ import { omit } from '../../../shared/lib/omit';
 import { focusFirstInvalid } from '../../../shared/ui/focus';
 import { Button, Checkbox, Notice, PasswordField, TextField } from '../../../shared/ui';
 import { ApiError } from '../../../shared/api/client';
-import { ensureCsrf, nextPathFor, signup } from '../api';
+import { ensureCsrf, signup } from '../api';
 import { emailProblem, errorMessage, passwordProblem } from '../messages';
 import { PHONE_PREFIX, phoneProblem, toInternational } from '../phone';
 
@@ -17,7 +17,8 @@ type Errors = Partial<Record<Field, string>>;
 
 /**
  * SC-02 : inscription (DEC-116). Nom, e-mail, téléphone, mot de passe et sa confirmation.
- * Le compte est actif tout de suite ; l'e-mail se confirme par un lien reçu dans la boîte.
+ * DEC-175 : la connexion attend la confirmation de l'adresse par le lien reçu par e-mail ;
+ * on renvoie donc vers la page de connexion plutôt que dans l'espace vendeur.
  */
 export function SignupPage() {
   const navigate = useNavigate();
@@ -54,7 +55,7 @@ export function SignupPage() {
     setBusy(true);
     try {
       await ensureCsrf();
-      const me = await signup({
+      await signup({
         full_name: fullName.trim(),
         email: email.trim(),
         phone: toInternational(phone),
@@ -62,7 +63,8 @@ export function SignupPage() {
         password_confirm: confirm,
         accept_terms: terms,
       });
-      void navigate(nextPathFor(me), { state: { welcome: true } });
+      // DEC-175 : pas de connexion automatique, l'adresse doit d'abord être confirmée.
+      void navigate('/connexion', { state: { signedUp: true } });
     } catch (err) {
       const message = errorMessage(err);
       const code = err instanceof ApiError ? err.code : '';

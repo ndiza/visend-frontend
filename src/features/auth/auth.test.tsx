@@ -105,23 +105,21 @@ describe('SC-02 Inscription', () => {
     expect(screen.getByLabelText('Mot de passe')).toHaveAttribute('type', 'text');
   });
 
-  it('crée le compte (e-mail, numéro en +221) et ouvre directement l’espace', async () => {
+  it('crée le compte (e-mail, numéro en +221) et renvoie vers la connexion (DEC-175)', async () => {
     const created = seller({ status: 'approved', email_verified: false, payout_set: false });
     const calls = mockApi({
       'GET /auth/csrf': { status: 204 },
       'POST /auth/signup': { status: 201, body: created },
-      'GET /auth/me': { status: 200, body: created },
-      ...sellerSpace(),
     });
     renderAt('/inscription');
     fill();
     submit();
 
-    // Inscription, puis chargement de l'espace : plusieurs requêtes à la suite.
+    // Pas de connexion automatique : la page de connexion explique la suite.
     expect(
-      await screen.findByText('Confirmez votre adresse e-mail', {}, { timeout: 5000 }),
+      await screen.findByText('Nous vous avons envoyé un e-mail', {}, { timeout: 5000 }),
     ).toBeVisible();
-    expect(screen.getByText('Ajoutez votre compte Wave ou Orange Money')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Connexion' })).toBeVisible();
     const signup = calls.find((c) => c.key === 'POST /auth/signup');
     expect(JSON.parse(signup?.init.body as string)).toEqual({
       full_name: 'Awa Diop',
@@ -213,6 +211,58 @@ describe('SC-05 Connexion', () => {
     submit();
 
     expect(await screen.findByText('E-mail ou mot de passe incorrect.')).toBeVisible();
+  });
+
+  it('refuse une adresse pas encore confirmée, avec un bouton pour renvoyer l’e-mail (DEC-175)', async () => {
+    const calls = mockApi({
+      'GET /auth/csrf': { status: 204 },
+      'POST /auth/login': apiError(403, 'email_not_verified'),
+      'POST /auth/email/resend': { status: 204 },
+    });
+    renderAt('/connexion');
+    type('E-mail', 'awa@example.com');
+    type('Mot de passe', 'Kx7#pQ2m');
+    submit();
+
+    expect(await screen.findByText('Confirmez d’abord votre adresse e-mail.')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Renvoyer l’e-mail' }));
+
+    expect(await screen.findByText('Lien renvoyé : regardez votre boîte e-mail.')).toBeVisible();
+    const resend = calls.find((c) => c.key === 'POST /auth/email/resend');
+    expect(JSON.parse(resend?.init.body as string)).toEqual({
+      email: 'awa@example.com',
+      password: 'Kx7#pQ2m',
+    });
+  });
+
+  it('affiche l’erreur réelle si le renvoi de l’e-mail échoue (relecture DEC-175)', async () => {
+    mockApi({
+      'GET /auth/csrf': { status: 204 },
+      'POST /auth/login': apiError(403, 'email_not_verified'),
+      'POST /auth/email/resend': apiError(429, 'throttled'),
+    });
+    renderAt('/connexion');
+    type('E-mail', 'awa@example.com');
+    type('Mot de passe', 'Kx7#pQ2m');
+    submit();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Renvoyer l’e-mail' }));
+
+    expect(await screen.findByText(/Patientez une minute/)).toBeVisible();
+    expect(screen.queryByText('Lien renvoyé : regardez votre boîte e-mail.')).toBeNull();
+  });
+
+  it('un vendeur connecté mais non confirmé est renvoyé vers la connexion (DEC-175)', async () => {
+    mockApi({
+      'GET /auth/csrf': { status: 204 },
+      'GET /auth/me': { status: 200, body: seller({ status: 'approved', email_verified: false }) },
+      'POST /auth/logout': { status: 204 },
+      ...sellerSpace(),
+    });
+    renderAt('/app');
+
+    expect(await screen.findByText('Confirmez d’abord votre adresse e-mail.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Renvoyer l’e-mail' })).toBeVisible();
   });
 
   it('prévient après trop de tentatives', async () => {
@@ -346,7 +396,11 @@ describe('Confirmation de l’e-mail', () => {
     });
     renderAt('/confirmer-email?jeton=abc');
 
-    expect(await screen.findByText('Votre adresse e-mail est confirmée. Merci !')).toBeVisible();
+    expect(await screen.findByText('Adresse confirmée')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
+      'href',
+      '/connexion',
+    );
     const confirms = calls.filter((c) => c.key === 'POST /auth/email/confirm');
     expect(confirms).toHaveLength(1);
     expect(JSON.parse(confirms[0]?.init.body as string)).toEqual({ token: 'abc' });
@@ -359,7 +413,7 @@ describe('Confirmation de l’e-mail', () => {
     });
     renderAt('/confirmer-email?jeton=faux');
 
-    expect(await screen.findByText(/nouveau lien peut être envoyé/)).toBeVisible();
+    expect(await screen.findByText(/nouveau lien pourra être renvoyé/)).toBeVisible();
   });
 });
 
@@ -401,18 +455,6 @@ describe('Onglet Compte', () => {
     });
   });
 
-  it('renvoie le lien de confirmation tant que l’e-mail n’est pas confirmé', async () => {
-    const calls = mockApi({
-      'GET /auth/me': { status: 200, body: seller({ status: 'approved', email_verified: false }) },
-      'POST /auth/email/resend': { status: 204 },
-      ...sellerSpace(),
-    });
-    renderAt('/app/compte');
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Renvoyer le lien de confirmation' }),
-    );
-
-    expect(await screen.findByRole('button', { name: 'Lien renvoyé' })).toBeDisabled();
-    expect(calls.some((c) => c.key === 'POST /auth/email/resend')).toBe(true);
-  });
+  // DEC-175 : la connexion exige déjà une adresse confirmée, donc plus de bannière ni de
+  // bouton « renvoyer » dans l'espace vendeur connecté (le renvoi se fait depuis la connexion).
 });

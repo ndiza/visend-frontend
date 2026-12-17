@@ -160,7 +160,10 @@ export function ResetPasswordPage() {
   );
 }
 
-/** Lien de confirmation de l'e-mail (?jeton=…) : confirmé dès l'ouverture de la page. */
+/**
+ * Lien de confirmation de l'e-mail (?jeton=…) : confirmé dès l'ouverture de la page.
+ * DEC-175 : la confirmation ne connecte pas ; on invite à se connecter ensuite.
+ */
 export function ConfirmEmailPage() {
   const [params] = useSearchParams();
   const token = params.get('jeton') ?? '';
@@ -183,16 +186,14 @@ export function ConfirmEmailPage() {
   return (
     <AuthLayout title="Confirmation de l’e-mail" icon="check">
       {state === 'working' && <p role="status">Confirmation en cours…</p>}
-      {state === 'done' && (
-        <Notice tone="success" title="Votre adresse e-mail est confirmée. Merci !" />
-      )}
+      {state === 'done' && <Notice tone="success" title="Adresse confirmée" />}
       {state === 'failed' && (
         <Notice tone="danger" title={message ?? 'Ce lien est invalide ou a expiré.'}>
-          Connectez-vous : un nouveau lien peut être envoyé depuis votre espace.
+          Connectez-vous : un nouveau lien pourra être renvoyé depuis la page de connexion.
         </Notice>
       )}
       <p>
-        <Link to="/app">Aller à mon espace</Link>
+        <Link to="/connexion">Se connecter</Link>
       </p>
     </AuthLayout>
   );

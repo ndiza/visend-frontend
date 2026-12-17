@@ -147,7 +147,7 @@ describe('SC-17 Mes commissions (vendeur)', () => {
   // --- L3-F-07 (DEC-158) : délai affiché à la place de la promesse de 24 h ---------------------
   // Relecture du 08/12 (important 5) : `payout_hold_until` vient de `auth/me` (le vendeur
   // connecté), pas du résumé des commissions.
-  it('L3-F-07 : compte de versement modifié récemment : délai affiché, pas « 24 h ouvrées »', async () => {
+  it('L3-F-07 : compte de versement modifié récemment : délai affiché, pas « 24 h »', async () => {
     renderSeller({
       'GET /auth/me': {
         status: 200,
@@ -162,11 +162,11 @@ describe('SC-17 Mes commissions (vendeur)', () => {
     expect(
       await screen.findByText(/Versement possible à partir du .* \(changement de compte récent\)/),
     ).toBeVisible();
-    expect(screen.queryByText(/24 h ouvrées/)).toBeNull();
+    expect(screen.queryByText(/Sous 24 h après/)).toBeNull();
   });
 
   // --- L3-F-08 (DEC-158) : la mention disparaît une fois les 72 h écoulées ---------------------
-  it('L3-F-08 : 72 h écoulées (ou aucun changement) : promesse normale de 24 h ouvrées', async () => {
+  it('L3-F-08 : 72 h écoulées (ou aucun changement) : promesse normale de 24 h', async () => {
     renderSeller({
       'GET /auth/me': {
         status: 200,
@@ -178,7 +178,7 @@ describe('SC-17 Mes commissions (vendeur)', () => {
         }),
       },
     });
-    expect(await screen.findByText(/24 h ouvrées après l.encaissement/)).toBeVisible();
+    expect(await screen.findByText(/Sous 24 h après l.encaissement/)).toBeVisible();
     expect(screen.queryByText(/changement de compte récent/)).toBeNull();
   });
 });

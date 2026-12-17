@@ -8,6 +8,7 @@ const MESSAGES: Record<string, string> = {
     'Mot de passe trop faible ou trop courant : choisissez-en un autre (8 caractères minimum).',
   terms_required: 'Cochez cette case pour créer votre compte.',
   invalid_credentials: 'E-mail ou mot de passe incorrect.',
+  email_not_verified: 'Confirmez d’abord votre adresse e-mail.',
   invalid_email: 'Adresse e-mail invalide. Exemple : awa@gmail.com.',
   email_taken: 'Cette adresse e-mail est déjà inscrite. Connectez-vous à la place.',
   invalid_token: 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.',

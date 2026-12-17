@@ -115,8 +115,8 @@ export function DeliveriesPage() {
                     question={
                       <p>
                         Confirmer la remise de {order.cash ? formatXof(order.cash.amount_xof) : ''}{' '}
-                        par {order.carrier.name || 'le livreur'} ? Le délai de 24 h ouvrées pour
-                        verser la commission démarre maintenant.
+                        par {order.carrier.name || 'le livreur'} ? Le délai de 24 h pour verser la
+                        commission démarre maintenant.
                       </p>
                     }
                     confirmLabel="Oui, espèces reçues"

@@ -260,7 +260,7 @@ export function SellerDetailPage() {
 }
 
 /**
- * DEC-163 : contestation de la suspension, date limite (5 jours ouvrés), et réponse de
+ * DEC-163 : contestation de la suspension, date limite (5 jours, DEC-174), et réponse de
  * l'admin (« Suspension levée »/« Suspension maintenue »), réservée à l'admin. Ce bloc n'est
  * jamais affiché à l'employé (le serveur n'envoie pas `appeal` pour son rôle, A-10).
  */

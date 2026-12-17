@@ -7,19 +7,16 @@ export interface OnboardingStep {
   done: boolean;
 }
 
-/** Les 4 premières étapes du vendeur, d'après ses données (rien n'est déduit côté client). */
+/**
+ * Les 3 premières étapes du vendeur, d'après ses données (rien n'est déduit côté client).
+ * DEC-175 : l'adresse e-mail est confirmée avant la connexion, donc plus d'étape ici.
+ */
 export function onboardingSteps(
   me: ReturnType<typeof useSeller>['me'],
   access: ReturnType<typeof useSeller>['access'],
   orderTotal: number | null,
 ): OnboardingStep[] {
   return [
-    {
-      id: 'email',
-      title: 'Confirmez votre adresse e-mail',
-      text: `Ouvrez le lien envoyé à ${me.email || 'votre adresse'}.`,
-      done: me.seller?.email_verified !== false,
-    },
     {
       id: 'payout',
       title: 'Ajoutez votre compte Wave ou Orange Money',
