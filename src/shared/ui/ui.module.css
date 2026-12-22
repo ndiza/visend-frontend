@@ -12,6 +12,9 @@
   border: 1px solid var(--glass-border);
   font: inherit;
   font-weight: 700;
+  /* Relecture du 22/12 : la même classe habille aussi LinkButton (balise <a>), qui hériterait
+     sinon du soulignement du lien par défaut (styles/tokens.css). */
+  text-decoration: none;
   cursor: pointer;
   backdrop-filter: var(--glass-blur);
   transition:
