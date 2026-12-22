@@ -1,6 +1,18 @@
 /** Commissions et versements. Montants, totaux et règles viennent de l'API. */
 import { apiFetch } from '../../shared/api/client';
 
+const qs = (params: Record<string, string | number | undefined>) => {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    // La page 1 est déjà la première page du serveur : l'omettre garde l'adresse habituelle
+    // (comme `fetchOrders`), au lieu d'ajouter `?page=1` partout où rien n'a changé.
+    if (k === 'page' && v === 1) continue;
+    if (v !== undefined && v !== '') q.set(k, String(v));
+  }
+  const s = q.toString();
+  return s ? `?${s}` : '';
+};
+
 export interface Commission {
   id: number;
   order_id: string;
@@ -70,14 +82,16 @@ export const PAYOUT_LABELS: Record<Payout['status'], string> = {
 export const WALLETS: Record<string, string> = { wave: 'Wave', orange_money: 'Orange Money' };
 
 // Vendeur (SC-17)
-export const fetchMyCommissions = () => apiFetch<Page<Commission>>('/seller/commissions');
-export const fetchMyPayouts = () => apiFetch<Page<Payout>>('/seller/payouts');
+export const fetchMyCommissions = (params: { page?: number } = {}) =>
+  apiFetch<Page<Commission>>(`/seller/commissions${qs(params)}`);
+export const fetchMyPayouts = (params: { page?: number } = {}) =>
+  apiFetch<Page<Payout>>(`/seller/payouts${qs(params)}`);
 
 // Admin (SC-38)
-export const fetchAdminCommissions = (status: string) =>
-  apiFetch<Page<Commission>>(`/admin/commissions?status=${status}&page_size=100`);
-export const fetchPayouts = (status: string) =>
-  apiFetch<Page<Payout>>(`/admin/payouts${status ? `?status=${status}` : ''}`);
+export const fetchAdminCommissions = (status: string, params: { page?: number } = {}) =>
+  apiFetch<Page<Commission>>(`/admin/commissions${qs({ status, page_size: 100, ...params })}`);
+export const fetchPayouts = (status: string, params: { page?: number } = {}) =>
+  apiFetch<Page<Payout>>(`/admin/payouts${qs({ status, ...params })}`);
 export const createPayout = (commissionIds: number[]) =>
   apiFetch<Payout>('/admin/payouts', {
     method: 'POST',
