@@ -1,7 +1,7 @@
 import { formatDayTime } from '../../shared/lib/date';
 import { Card } from '../../shared/ui';
 import type { JournalEntry } from './api';
-import { describeEntry } from './journalText';
+import { actionLabel, describeEntry } from './journalText';
 import styles from './Admin.module.css';
 
 export function Journal({ entries }: { entries: JournalEntry[] | null }) {
@@ -18,7 +18,7 @@ export function Journal({ entries }: { entries: JournalEntry[] | null }) {
         <ol className={styles.journal}>
           {entries.map((entry, index) => (
             <li key={`${entry.action}-${entry.at}-${index}`}>
-              <strong>{entry.label}</strong>
+              <strong>{actionLabel(entry)}</strong>
               {describeEntry(entry).length > 0 && <span>{describeEntry(entry).join(' · ')}</span>}
               <small>
                 {entry.actor} · {formatDayTime(entry.at)}
