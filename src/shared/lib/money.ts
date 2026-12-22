@@ -12,15 +12,18 @@ const xofFormatter = new Intl.NumberFormat('fr-SN', {
 /**
  * Relecture du 03/12 et du 08/12 : l'espace fine (U+202F) que `Intl` choisit comme séparateur
  * de milliers (et à l'intérieur de « F CFA ») est presque invisible dans plusieurs polices
- * (« 9900 FCFA »). Une espace normale reste un vrai séparateur visible, sans changer le montant.
+ * (« 9900 FCFA »). Une espace normale la rend visible, mais reste sécable : le navigateur peut
+ * couper un montant entre les milliers ou entre « F » et « CFA » (relecture du 22/12). Une espace
+ * insécable (U+00A0) garde la même largeur dans Plus Jakarta Sans, sans jamais être coupée.
  */
 const NARROW_SPACE = /\u202f/g;
+const NBSP = '\u00a0';
 
 export function formatXof(amountXof: number): string {
   if (!Number.isSafeInteger(amountXof)) {
     throw new TypeError(`Montant XOF invalide (entier attendu) : ${amountXof}`);
   }
-  return xofFormatter.format(amountXof).replace(NARROW_SPACE, ' ');
+  return xofFormatter.format(amountXof).replace(NARROW_SPACE, NBSP);
 }
 
 /**
@@ -37,12 +40,12 @@ export function formatXofParts(amountXof: number): { amount: string; unit: strin
     .filter((p) => p.type !== 'currency' && p.type !== 'literal')
     .map((p) => p.value)
     .join('')
-    .replace(NARROW_SPACE, ' ');
+    .replace(NARROW_SPACE, NBSP);
   const unit = parts
     .filter((p) => p.type === 'currency')
     .map((p) => p.value)
     .join('')
     .trim()
-    .replace(NARROW_SPACE, ' ');
+    .replace(NARROW_SPACE, NBSP);
   return { amount, unit };
 }

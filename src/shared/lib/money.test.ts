@@ -16,7 +16,13 @@ describe('formatXof', () => {
   // --- Relecture du 03/12 et du 08/12 : espace fine (U+202F) presque invisible --------------
   it('n’utilise jamais l’espace fine (U+202F), presque invisible dans plusieurs polices', () => {
     expect(formatXof(1_325_000)).not.toMatch(/\u202f/);
-    expect(formatXof(1_325_000)).toContain('1 325 000');
+    expect(normalize(formatXof(1_325_000))).toContain('1 325 000');
+  });
+
+  // --- Relecture du 22/12 : une espace normale reste sécable, le montant se coupe -------------
+  it('n’utilise jamais d’espace sécable (U+0020), qui coupe le montant en fin de ligne', () => {
+    expect(formatXof(15_000)).not.toMatch(/ /);
+    expect(formatXof(15_000)).toMatch(/\u00a0/);
   });
 
   it('formate zéro', () => {
@@ -40,6 +46,9 @@ describe('formatXofParts', () => {
     expect(unit).not.toMatch(/\d/);
     expect(amount).not.toMatch(/\u202f/);
     expect(unit).not.toMatch(/\u202f/);
+    // Relecture du 22/12 : le s\u00e9parateur de milliers doit \u00eatre ins\u00e9cable, pas une espace normale.
+    expect(amount).not.toMatch(/ /);
+    expect(amount).toMatch(/\u00a0/);
   });
 
   it('refuse un montant décimal', () => {
