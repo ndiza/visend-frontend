@@ -89,6 +89,7 @@ export function SubscriptionCard({
 
   async function activate(reference = '') {
     setError(undefined);
+    setDone(undefined); // relecture du 22/12 (B-8) : jamais le succès et l'échec ensemble
     try {
       const result = await activateSubscription(sellerId, {
         level: Number(level),
