@@ -342,7 +342,7 @@
     gap: var(--space-2);
     padding: 8px 16px;
     border-radius: 999px;
-    background: linear-gradient(180deg, #14a16c, var(--color-accent-strong));
+    background: linear-gradient(180deg, #0a7d53, var(--color-accent-strong));
     color: #fff;
     font-weight: 800;
   }
@@ -388,7 +388,7 @@
   }
 
   .sideActive {
-    background: linear-gradient(180deg, #2ec48c, #14a16c);
+    background: linear-gradient(180deg, #2ec48c, #0a7d53);
     color: #fff;
     box-shadow: 0 10px 24px -12px rgb(46 196 140 / 80%);
   }
@@ -418,7 +418,7 @@
     min-height: 44px;
     margin-top: var(--space-2);
     border-radius: 999px;
-    background: linear-gradient(180deg, #2ec48c, #14a16c);
+    background: linear-gradient(180deg, #2ec48c, #0a7d53);
     color: #fff;
     font-weight: 700;
     text-decoration: none;

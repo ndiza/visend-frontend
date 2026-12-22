@@ -644,7 +644,7 @@
 
   .hoverable:hover .stepNumber,
   .grid > .card:hover .iconBadge {
-    background: linear-gradient(180deg, #14a16c, var(--color-accent-strong));
+    background: linear-gradient(180deg, #0a7d53, var(--color-accent-strong));
     color: #fff;
   }
 
@@ -656,7 +656,7 @@
   }
 
   .timelineItem:hover .stepNumber {
-    background: linear-gradient(180deg, #14a16c, var(--color-accent-strong));
+    background: linear-gradient(180deg, #0a7d53, var(--color-accent-strong));
     color: #fff;
   }
 }

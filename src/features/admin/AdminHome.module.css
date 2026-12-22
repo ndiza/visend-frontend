@@ -73,14 +73,19 @@
   --tone-soft: rgb(11 138 92 / 12%);
 }
 
+/*
+ * Relecture du 22/12 : la charte « Halo » n'a qu'un accent (vert) et interdit bleu et violet
+ * comme couleurs de marque. Ces tons deviennent des nuances de vert ou de gris neutre ;
+ * l'ambre et le rose restent réservés aux vrais états d'alerte (rupture, retard).
+ */
 .blue {
-  --tone: #2563eb;
-  --tone-soft: rgb(37 99 235 / 12%);
+  --tone: #3b403c;
+  --tone-soft: rgb(59 64 60 / 10%);
 }
 
 .violet {
-  --tone: #7c3aed;
-  --tone-soft: rgb(124 58 237 / 12%);
+  --tone: #2ec48c;
+  --tone-soft: rgb(46 196 140 / 14%);
 }
 
 .amber {
@@ -89,8 +94,8 @@
 }
 
 .teal {
-  --tone: #0f766e;
-  --tone-soft: rgb(20 184 166 / 14%);
+  --tone: #08704b;
+  --tone-soft: rgb(8 112 75 / 14%);
 }
 
 .rose {

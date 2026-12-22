@@ -133,13 +133,14 @@
   color: var(--color-status-danger-fg);
 }
 
+/* Relecture du 22/12 : violet hors charte, remplacé par une nuance de vert. */
 .violet {
-  background: linear-gradient(160deg, rgb(237 233 254 / 85%), var(--glass-bg));
+  background: linear-gradient(160deg, rgb(227 244 236 / 85%), var(--glass-bg));
 }
 
 .violet > :first-child {
-  background: rgb(221 214 254);
-  color: #6d28d9;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
 }
 
 /* ---------- Actions rapides ---------- */
@@ -335,7 +336,7 @@
 }
 
 .cta {
-  background: linear-gradient(180deg, #14a16c, var(--color-accent-strong));
+  background: linear-gradient(180deg, #0a7d53, var(--color-accent-strong));
   color: #fff;
 }
 

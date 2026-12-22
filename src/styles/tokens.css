@@ -10,7 +10,7 @@
   --color-bg-solid: #ffffff;
   --color-bg-input: rgb(255 255 255 / 62%);
   --color-border-subtle: #dfe3dd;
-  --color-border-input: #c9cec7;
+  --color-border-input: #8a918b;
   --color-text-primary: #111311;
   --color-text-secondary: #5d635e;
   --color-text-muted: #6b716c;
@@ -67,7 +67,7 @@
   --glass-glow-hover:
     inset 0 1px 0 #fff, inset 0 -10px 22px -12px rgb(255 255 255 / 80%),
     0 20px 40px -14px rgb(11 138 92 / 65%);
-  --accent-gradient: linear-gradient(180deg, #14a16c, #08704b);
+  --accent-gradient: linear-gradient(180deg, #0a7d53, #08704b);
 }
 
 *,
@@ -97,6 +97,16 @@ body {
   -webkit-font-smoothing: antialiased;
   /* L'espace de la police variable est étroite : on l'élargit un peu pour la lisibilité. */
   word-spacing: 0.08em;
+}
+
+/*
+ * Relecture du 22/12 : sans cette règle, un lien sans classe garde le bleu par défaut du
+ * navigateur (#0000EE), hors charte. Les composants qui veulent une autre couleur (texte
+ * blanc sur fond sombre, par exemple) la redéfinissent avec une classe plus spécifique.
+ */
+a {
+  color: var(--color-accent-strong);
+  text-underline-offset: 2px;
 }
 
 h1,
