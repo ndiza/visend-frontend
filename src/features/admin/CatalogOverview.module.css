@@ -34,8 +34,17 @@
   background: var(--glass-green);
 }
 
+/*
+ * Relecture du 22/12 (B-4) : la table déborde au téléphone (noms de produits, 4 colonnes).
+ * Elle défile à l'horizontale dans ce conteneur, sans jamais élargir la page elle-même.
+ */
+.tableWrap {
+  overflow-x: auto;
+}
+
 .table {
   width: 100%;
+  min-width: 480px;
   border-collapse: collapse;
   font-size: 0.92rem;
 }
