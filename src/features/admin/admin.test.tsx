@@ -944,3 +944,96 @@ describe('Employés (DEC-156)', () => {
     expect(screen.queryByRole('button', { name: 'Espèces reçues' })).toBeNull();
   });
 });
+
+describe('Commandes rapides (DEC-183)', () => {
+  it('« Étape suivante » fait avancer les commandes cochées d’un coup', async () => {
+    const calls = renderAt('/admin/commandes?etape=new', {
+      'GET /admin/orders?status=new': page([
+        adminOrder({ id: 'o1', code: 'VS-AAAA11', status: 'new', status_label: 'Nouvelle' }),
+        adminOrder({ id: 'o2', code: 'VS-BBBB22', status: 'new', status_label: 'Nouvelle' }),
+      ]),
+      'POST /admin/orders/bulk-next-step': {
+        status: 200,
+        body: {
+          results: [
+            { id: 'o1', ok: true, status: 'confirmed' },
+            { id: 'o2', ok: true, status: 'confirmed' },
+          ],
+        },
+      },
+    });
+
+    fireEvent.click(await screen.findByLabelText('Tout cocher'));
+    click(/Passer à « À préparer » \(2\)/);
+
+    expect(await screen.findByText('2 commandes avancées.')).toBeVisible();
+    expect(sent(calls, 'POST /admin/orders/bulk-next-step')).toEqual({ order_ids: ['o1', 'o2'] });
+  });
+
+  it('vers « En livraison », le livreur choisi est envoyé', async () => {
+    const calls = renderAt('/admin/commandes?etape=preparing', {
+      'GET /admin/orders?status=preparing': page([
+        adminOrder({ id: 'o1', status: 'preparing', status_label: 'En préparation' }),
+      ]),
+      'POST /admin/orders/bulk-next-step': {
+        status: 200,
+        body: { results: [{ id: 'o1', ok: true, status: 'shipping' }] },
+      },
+    });
+
+    fireEvent.click(await screen.findByLabelText('Sélectionner VS-7K3M9P'));
+    click(/Passer à « En livraison » \(1\)/);
+
+    await screen.findByText('1 commande avancée.');
+    expect(sent(calls, 'POST /admin/orders/bulk-next-step')).toEqual({
+      order_ids: ['o1'],
+      carrier_kind: 'visend_courier',
+      carrier_name: '',
+    });
+  });
+
+  it('« Livrée et payée » dans Dakar : une confirmation, puis un seul appel', async () => {
+    const calls = renderAt('/admin/commandes?etape=shipping', {
+      'GET /admin/orders?status=shipping': page([
+        adminOrder({ delivery: { city: 'Médina', is_dakar: true, transport_fee_xof: 1_500 } }),
+      ]),
+      'POST /admin/orders/o1/quick-settle': { status: 200, body: adminOrder({ status: 'paid' }) },
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Livrée et payée' }));
+    expect(screen.getByRole('dialog', { name: 'Livrée et payée' })).toBeVisible();
+    click('Confirmer');
+
+    expect(await screen.findByText('VS-7K3M9P : livrée et payée.')).toBeVisible();
+    expect(sent(calls, 'POST /admin/orders/o1/quick-settle')).toEqual({});
+  });
+
+  it('« Livrée et payée » hors de Dakar demande la référence du paiement', async () => {
+    const calls = renderAt('/admin/commandes?etape=shipping', {
+      'GET /admin/orders?status=shipping': page([adminOrder()]),
+      'POST /admin/orders/o1/quick-settle': { status: 200, body: adminOrder({ status: 'paid' }) },
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Livrée et payée' }));
+    expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled();
+    type('Référence du paiement', 'WV-123');
+    click('Confirmer');
+
+    await screen.findByText('VS-7K3M9P : livrée et payée.');
+    expect(sent(calls, 'POST /admin/orders/o1/quick-settle')).toEqual({
+      wallet: 'wave',
+      provider_reference: 'WV-123',
+    });
+  });
+
+  it('« Problème » ouvre la commande détaillée', async () => {
+    renderAt('/admin/commandes?etape=shipping', {
+      'GET /admin/orders?status=shipping': page([adminOrder()]),
+    });
+
+    expect(await screen.findByRole('link', { name: 'Problème' })).toHaveAttribute(
+      'href',
+      '/admin/commandes/o1',
+    );
+  });
+});

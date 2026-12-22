@@ -825,3 +825,66 @@ button.textLink {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* DEC-183 : commandes rapides (cases à cocher, « Étape suivante », « Livrée et payée »). */
+.bulkBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.bulkAll {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.withCheck {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.withCheck > .quickActions {
+  grid-column: 2;
+}
+
+.rowCheck {
+  width: 22px;
+  height: 22px;
+}
+
+.quickActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.problemLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  color: var(--color-danger-text, #b42318);
+  font-weight: 600;
+}
+
+.settleBox {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.settleActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

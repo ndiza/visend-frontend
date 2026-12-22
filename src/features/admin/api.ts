@@ -148,6 +148,29 @@ export const moveOrder = (
   carrier?: { carrier_kind: string; carrier_name: string },
 ) => post<AdminOrder>(`/admin/orders/${id}/transitions`, { to_status: toStatus, ...carrier });
 
+/** DEC-183 : plusieurs commandes à l'étape suivante (transporteur obligatoire pour l'expédition). */
+export interface BulkResult {
+  id: string;
+  ok: boolean;
+  code?: string;
+  status?: string;
+}
+
+export const bulkNextStep = (
+  orderIds: string[],
+  carrier?: { carrier_kind: string; carrier_name: string },
+) =>
+  post<{ results: BulkResult[] }>('/admin/orders/bulk-next-step', {
+    order_ids: orderIds,
+    ...carrier,
+  });
+
+/** DEC-183 : « Livrée et payée » (livraison complète, montant prévu reçu). */
+export const quickSettle = (
+  id: string,
+  payment?: { wallet: 'wave' | 'orange_money'; provider_reference: string },
+) => post<AdminOrder>(`/admin/orders/${id}/quick-settle`, payment ?? {});
+
 export type Kept = { product_id: string; quantity: number }[];
 
 export interface DeliveryQuote {
