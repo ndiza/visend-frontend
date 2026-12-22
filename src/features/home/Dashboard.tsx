@@ -353,7 +353,7 @@ function ProfileStrip({ steps }: { steps: { label: string; done: boolean }[] }) 
       <h2 id="profile-strip" className={styles.stripTitle}>
         Complétez vos informations dans{' '}
         <Link to="/app/compte" className={styles.stripLink}>
-          Paramètres
+          Mon compte
         </Link>
       </h2>
       <ul className={styles.stripList}>

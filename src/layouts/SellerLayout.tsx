@@ -23,6 +23,8 @@ const TABS = [
   { to: '/app/catalogue', label: 'Catalogue', icon: 'grid', end: false },
   { to: '/app/commandes', label: 'Commandes', icon: 'box', end: false },
   { to: '/app/commissions', label: 'Activité', icon: 'chart', end: false },
+  // Onglet du bas : « Compte » (place limitée, cf. test home.test.tsx). Le menu ordinateur et
+  // le titre de la page, eux, disent « Mon compte » partout (relecture du 22/12, point 7).
   { to: '/app/compte', label: 'Compte', icon: 'user', end: false },
 ] as const;
 
@@ -37,7 +39,7 @@ const SIDE_MENU: { to: string; label: string; icon: IconName; end?: boolean }[] 
   { to: '/app/commissions', label: 'Mes ventes et gains', icon: 'wallet' },
   { to: '/app/abonnement', label: 'Mon abonnement', icon: 'crown' },
   { to: '/app/formations', label: 'Ressources (Formation)', icon: 'cap' },
-  { to: '/app/compte', label: 'Paramètres', icon: 'settings' },
+  { to: '/app/compte', label: 'Mon compte', icon: 'settings' },
 ];
 
 /** Où mène le bouton retour de la barre du haut, selon l'écran. Aucun retour sur l'Accueil. */
