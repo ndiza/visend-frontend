@@ -264,10 +264,12 @@ export function OrderDetailPage() {
               {order.customer.address}, {order.delivery.city}
             </dd>
           </div>
-          <div>
-            <dt>Point de repère</dt>
-            <dd>{order.customer.landmark}</dd>
-          </div>
+          {order.customer.landmark && (
+            <div>
+              <dt>Point de repère</dt>
+              <dd>{order.customer.landmark}</dd>
+            </div>
+          )}
           {order.customer.preferred_delivery_slot && (
             <div>
               <dt>Créneau souhaité</dt>

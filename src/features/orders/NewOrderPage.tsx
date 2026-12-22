@@ -165,7 +165,6 @@ export function NewOrderPage() {
     }
     if (cityId === null) found.city = 'Choisissez la ville de livraison.';
     if (!customer.address.trim()) found.address = 'Indiquez le quartier ou l’adresse.';
-    if (!customer.landmark.trim()) found.landmark = 'Indiquez un point de repère pour le livreur.';
     setErrors(found);
     if (Object.keys(found).length > 0) {
       focusFirstInvalid();
@@ -577,9 +576,9 @@ function CustomerStep({
         />
         <TextField
           label="Point de repère"
+          optional
           hint="Ce qui aide le livreur à trouver le client : mosquée, pharmacie, école…"
           value={customer.landmark}
-          error={errors.landmark}
           onChange={(e) => update('landmark')(e.target.value)}
         />
       </Card>
@@ -673,7 +672,8 @@ function SummaryStep({ quote, customer }: { quote: Quote | null; customer: Custo
           <div>
             <dt>Livraison</dt>
             <dd>
-              {customer.address}, {quote.city.name} · {customer.landmark}
+              {customer.address}, {quote.city.name}
+              {customer.landmark && ` · ${customer.landmark}`}
             </dd>
           </div>
           {customer.preferred_delivery_slot && (

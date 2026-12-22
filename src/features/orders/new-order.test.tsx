@@ -113,7 +113,7 @@ async function fillCustomer(cityId = '1') {
     target: { value: cityId },
   });
   type('Quartier ou adresse', 'Sicap Liberté 6');
-  type('Point de repère', 'Derrière la pharmacie');
+  type('Point de repère (facultatif)', 'Derrière la pharmacie');
 }
 
 afterEach(() => {
@@ -201,7 +201,8 @@ describe('SC-14 Nouvelle commande · client', () => {
     expect(screen.getByText('Indiquez le numéro du client.')).toBeVisible();
     expect(screen.getByText('Choisissez la ville de livraison.')).toBeVisible();
     expect(screen.getByText('Indiquez le quartier ou l’adresse.')).toBeVisible();
-    expect(screen.getByText('Indiquez un point de repère pour le livreur.')).toBeVisible();
+    // DEC-181 : le point de repère est facultatif, aucune erreur s'il est vide.
+    expect(screen.queryByText('Indiquez un point de repère pour le livreur.')).toBeNull();
   });
 
   it('groupe les quartiers de Dakar et les villes, avec le prix de la livraison', async () => {

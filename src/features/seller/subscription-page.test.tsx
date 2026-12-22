@@ -272,7 +272,10 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('paiement déjà en cours : affiche le message du serveur, pas « indisponible »', async () => {
+  // DEC-182 (remplace DEC-166) : un paiement en ligne abandonné ne bloque plus jamais un
+  // nouveau paiement ; le serveur ne renvoie donc plus jamais `payment_pending`. Toute autre
+  // erreur de démarrage du paiement affiche le même message générique.
+  it('échec du démarrage du paiement : affiche le message générique « indisponible »', async () => {
     mockApi({
       'GET /auth/me': {
         status: 200,
@@ -296,12 +299,11 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
         ],
       },
       'POST /seller/subscriptions/checkout': {
-        status: 409,
+        status: 503,
         body: {
           error: {
-            code: 'payment_pending',
-            message:
-              'Un paiement d’abonnement est déjà en cours. Terminez-le sur la page de paiement ou attendez son expiration avant d’en lancer un autre.',
+            code: 'online_payment_unavailable',
+            message: 'Le paiement en ligne n’est pas encore disponible.',
             details: {},
           },
         },
@@ -318,8 +320,7 @@ describe('Paiement en ligne (DEC-124) et fin d’abonnement (DEC-120)', () => {
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Payer' }));
 
-    expect(await screen.findByText(/Un paiement d’abonnement est déjà en cours/)).toBeVisible();
-    expect(screen.queryByText(/indisponible pour le moment/)).toBeNull();
+    expect(await screen.findByText(/indisponible pour le moment/)).toBeVisible();
   });
 
   it('abonnement coupé : tous les niveaux peuvent être choisis, même inférieurs', async () => {
