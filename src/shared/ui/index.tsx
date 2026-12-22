@@ -42,6 +42,28 @@ export function Button({
   );
 }
 
+/**
+ * Même pilule que `Button`, mais pour une navigation (balise `a`) plutôt qu'une action :
+ * utile sur un écran d'état (page introuvable, accès refusé…) où le bouton mène ailleurs.
+ */
+export function LinkButton({
+  to,
+  variant = 'primary',
+  className,
+  children,
+}: {
+  to: string;
+  variant?: 'primary' | 'secondary';
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link to={to} className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}>
+      {children}
+    </Link>
+  );
+}
+
 export function ArrowIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">

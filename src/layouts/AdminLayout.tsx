@@ -6,7 +6,7 @@ import type { Me } from '../features/auth/api';
 import { fetchAdminUnread } from '../features/messages/api';
 import { Icon } from '../features/public/icons';
 import { ApiError } from '../shared/api/client';
-import { Button, LogoLink } from '../shared/ui';
+import { Button, LinkButton, LogoLink } from '../shared/ui';
 import extra from './AdminLayout.module.css';
 import { MANAGE } from './adminNav';
 import { staffCanOpen, TeamRoleContext } from '../features/admin/role';
@@ -219,7 +219,7 @@ export function AdminLayout() {
               <LogoLink size={30} className={styles.topLogo} />
             )}
             <span className={styles.spacePill}>
-              <Icon name="shield" size={18} /> Espace Admin
+              <Icon name="shield" size={18} /> {staff ? 'Espace équipe' : 'Espace Admin'}
             </span>
           </div>
           <div className={styles.topActions}>
@@ -258,9 +258,13 @@ export function AdminLayout() {
         {ready ? (
           <TeamRoleContext.Provider value={staff ? 'staff' : 'admin'}>
             {staff && !staffCanOpen(pathname) ? (
-              <div className={styles.state}>
-                <p>Cet écran est réservé à l’administrateur.</p>
-                <Link to="/admin">Retour à l’accueil</Link>
+              <div className={extra.denied}>
+                <span className={extra.deniedIcon} aria-hidden="true">
+                  <Icon name="shield" size={28} />
+                </span>
+                <h1 className={extra.deniedTitle}>Accès réservé à l’administrateur</h1>
+                <p className={extra.deniedText}>Cet écran est réservé à l’administrateur.</p>
+                <LinkButton to="/admin">Retour à l’accueil</LinkButton>
               </div>
             ) : (
               <Outlet />

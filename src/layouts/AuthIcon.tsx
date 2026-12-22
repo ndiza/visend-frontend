@@ -7,6 +7,8 @@ const PATHS = {
   key: 'M14 10a4 4 0 1 1-1.2 2.9L5 20.6 3.4 19l1.4-1.4L3.6 16.4 5 15l1.2 1.2 1.4-1.4-1.2-1.2 3.7-3.7A4 4 0 0 1 14 10Z',
   check: 'M5 12.5 10 17l9-10',
   userPlus: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM3 20a7 7 0 0 1 14 0M19 8v6M16 11h6',
+  /* Adresse introuvable (relecture du 22/12) : une boussole plutôt que l'icône « personne ». */
+  compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5.5-5.5 2 2-5.5 5.5-2Z',
 } as const;
 
 export type AuthIconName = keyof typeof PATHS;

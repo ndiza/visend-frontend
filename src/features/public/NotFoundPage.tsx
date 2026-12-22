@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 
 import { AuthLayout } from '../../layouts/AuthLayout';
+import { LinkButton } from '../../shared/ui';
 import { fetchMe } from '../auth/api';
 
 /**
@@ -31,15 +31,12 @@ export function NotFoundPage() {
   }, []);
 
   return (
-    <AuthLayout title="Page introuvable" subtitle="Cette adresse n’existe pas ou a changé.">
-      {space && (
-        <p>
-          <Link to={space.to}>{space.label}</Link>
-        </p>
-      )}
-      <p>
-        <Link to="/">Accueil du site</Link>
-      </p>
+    <AuthLayout
+      title="Page introuvable"
+      subtitle="Cette adresse n’existe pas ou a changé."
+      icon="compass"
+    >
+      <LinkButton to={space?.to ?? '/'}>{space?.label ?? 'Accueil du site'}</LinkButton>
     </AuthLayout>
   );
 }
