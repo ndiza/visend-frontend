@@ -14,6 +14,7 @@ import { useSeller } from '../seller/SellerContext';
 import { createOrder, fetchCities, fetchQuote } from './api';
 import type { CreatedOrder, CustomerInput, DeliveryCity, LineRequest, Quote } from './api';
 import styles from './NewOrder.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 type Step = 1 | 2 | 3;
 type CustomerErrors = Partial<
@@ -37,6 +38,7 @@ const STEPS = ['Produits', 'Client', 'Récapitulatif'] as const;
  * viennent du devis calculé par l'API ; la commande est envoyée avec une clé d'idempotence.
  */
 export function NewOrderPage() {
+  usePageTitle('Nouvelle commande');
   const { access } = useSeller();
   const [params] = useSearchParams();
   const initial = params.get('produit');

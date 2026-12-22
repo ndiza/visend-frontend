@@ -13,6 +13,8 @@ import styles from './Orders.module.css';
 import { partialMention } from './orderText';
 import { StatusBadge } from './status';
 import { usePolling } from './usePolling';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
+import { useSeller } from '../seller/SellerContext';
 
 type State =
   | { kind: 'loading' }
@@ -25,6 +27,9 @@ type State =
  * commission et son échéance (DEC-63), annulation avec confirmation (DEC-65).
  */
 export function OrderDetailPage() {
+  usePageTitle('Commande');
+  const { me } = useSeller();
+  const suspended = me.seller?.status === 'suspended';
   const { orderId = '' } = useParams();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [confirming, setConfirming] = useState(false);
@@ -189,11 +194,14 @@ export function OrderDetailPage() {
               {formatXof(order.commission.deducted_xof)} retenus (colis refusés hors de Dakar).
             </p>
           )}
-          {order.commission.status !== 'paid' && (
-            <p className={styles.moneyNote}>
-              Versement attendu au plus tard le {formatDayTime(order.commission.due_at)}.
-            </p>
-          )}
+          {order.commission.status !== 'paid' &&
+            (suspended ? (
+              <p className={styles.moneyNote}>Gelée pendant la suspension de votre compte.</p>
+            ) : (
+              <p className={styles.moneyNote}>
+                Versement attendu au plus tard le {formatDayTime(order.commission.due_at)}.
+              </p>
+            ))}
         </Card>
       ) : waitingMoney ? (
         <Notice title="Livrée : en attente de l’encaissement">
@@ -237,14 +245,21 @@ export function OrderDetailPage() {
             <dt>Livraison</dt>
             <dd>{formatXof(order.totals.transport_xof)}</dd>
           </div>
-          <div>
-            <dt>À encaisser auprès du client</dt>
-            <dd>{formatXof(order.totals.to_announce_xof)}</dd>
-          </div>
-          <div>
-            <dt>Commission attendue</dt>
-            <dd className={styles.commission}>{formatXof(order.totals.expected_commission_xof)}</dd>
-          </div>
+          {/* Relecture du 22/12 (B7) : une commande annulée n'est ni encaissée ni commissionnée. */}
+          {order.status !== 'cancelled' && (
+            <>
+              <div>
+                <dt>À encaisser auprès du client</dt>
+                <dd>{formatXof(order.totals.to_announce_xof)}</dd>
+              </div>
+              <div>
+                <dt>Commission attendue</dt>
+                <dd className={styles.commission}>
+                  {formatXof(order.totals.expected_commission_xof)}
+                </dd>
+              </div>
+            </>
+          )}
         </dl>
       </Card>
 

@@ -15,6 +15,7 @@ import { CustomerReturnCard } from './CustomerReturnCard';
 import { useIsStaff } from '../role';
 import { Journal } from '../Journal';
 import { MissingCard } from './MissingCard';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 const STEP_BUTTONS: Record<string, string> = {
   confirmed: 'Confirmer la commande',
@@ -24,6 +25,7 @@ const STEP_BUTTONS: Record<string, string> = {
 
 /** A3 : détail admin d'une commande. Les boutons d'étape viennent du serveur (next_steps). */
 export function AdminOrderPage() {
+  usePageTitle('Commande');
   const isStaff = useIsStaff();
   const { orderId = '' } = useParams();
   const [order, setOrder] = useState<AdminOrder | null>(null);

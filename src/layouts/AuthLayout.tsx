@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
+import { usePageTitle } from '../shared/lib/usePageTitle';
 import { LogoLink } from '../shared/ui';
 import { AuthIcon } from './AuthIcon';
 import type { AuthIconName } from './AuthIcon';
@@ -19,6 +20,7 @@ type Props = {
  * verre qui flottent autour, bouton retour vers l'accueil public. Vert Access Digital Groupe (DEC-112).
  */
 export function AuthLayout({ title, subtitle, icon = 'user', children }: Props) {
+  usePageTitle(title);
   return (
     <main className={styles.page}>
       <Link to="/" className={styles.home}>

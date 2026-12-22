@@ -11,6 +11,7 @@ import { fetchWorkQueues } from './api';
 import type { WorkQueues } from './api';
 import styles from './Admin.module.css';
 import home from './AdminHome.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 /** Travail d'un employé (DEC-156) : des nombres de tâches, jamais de montant. */
 type TaskKey = Exclude<keyof WorkQueues, 'commissions_due_xof' | 'pending_appeals'>;
@@ -49,6 +50,7 @@ const TASKS: { key: TaskKey; label: string; to: string; icon: IconName }[] = [
 ];
 
 export function StaffHomePage() {
+  usePageTitle('Espace équipe');
   const [name, setName] = useState('');
   const [queues, setQueues] = useState<Partial<WorkQueues> | null>(null);
   const [failed, setFailed] = useState(false);

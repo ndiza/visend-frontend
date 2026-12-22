@@ -13,6 +13,7 @@ import { providerLabel } from './billing';
 import { chooseLevelUrl, renewUrl } from './contact';
 import { useSeller } from './SellerContext';
 import styles from './SubscriptionPage.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 const STATE_LABEL: Record<Access['subscription_state'], string> = {
   active: 'Actif',
@@ -52,6 +53,7 @@ interface ConfirmState {
  * redirection vers le paiement.
  */
 export function SubscriptionPage() {
+  usePageTitle('Mon abonnement');
   const { me, access, refreshAccess } = useSeller();
   const [params] = useSearchParams();
   const payment = params.get('paiement');

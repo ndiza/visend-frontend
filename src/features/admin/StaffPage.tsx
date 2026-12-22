@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { ApiError } from '../../shared/api/client';
+import { apiErrorMessage } from '../../shared/lib/apiError';
 import { formatDate, formatDayTime } from '../../shared/lib/date';
 import { Button, Card, Notice, TextField } from '../../shared/ui';
 import { createStaff, fetchStaff, resendStaffInvitation, setStaffActive } from './api';
 import type { StaffMember } from './api';
 import styles from './Admin.module.css';
 import { ConfirmAction } from './Confirm';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 /**
  * Employés (DEC-156) : l'admin les ajoute ; chacun reçoit un e-mail pour choisir son mot de
  * passe, puis se connecte. Ils font les tâches du quotidien sans voir aucun chiffre financier.
  */
 export function StaffPage() {
+  usePageTitle('Employés');
   const [rows, setRows] = useState<StaffMember[] | null>(null);
   const [notice, setNotice] = useState<{ tone: 'success' | 'warning' | 'danger'; text: string }>();
   const [fullName, setFullName] = useState('');
@@ -29,7 +31,7 @@ export function StaffPage() {
   function fail(err: unknown) {
     setNotice({
       tone: 'danger',
-      text: err instanceof ApiError ? err.message : 'L’enregistrement n’a pas abouti.',
+      text: apiErrorMessage(err, 'L’enregistrement n’a pas abouti.'),
     });
   }
 

@@ -6,6 +6,7 @@ import { fetchMyMessages, fetchMyMessagesStatus, sendMyMessage } from './api';
 import type { AttachedOrder } from './api';
 import { ChatThread } from './ChatThread';
 import type { WriteAccess } from './ChatThread';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 // Permissif tant que le statut n'est pas encore connu (chargement) ou indisponible : le
 // serveur reste la seule source de vérité (refusera l'envoi si besoin), l'écran ne doit pas
@@ -14,6 +15,7 @@ const PERMISSIVE_STATUS: WriteAccess = { canWrite: true, reason: 'ok', maxFilesP
 
 /** Messages du vendeur avec l'équipe ADG (une seule discussion, comme WhatsApp). */
 export function SellerMessagesPage() {
+  usePageTitle('Messages');
   const [orders, setOrders] = useState<AttachedOrder[]>([]);
   const [writeAccess, setWriteAccess] = useState<WriteAccess>(PERMISSIVE_STATUS);
 

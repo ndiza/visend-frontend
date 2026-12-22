@@ -6,9 +6,11 @@ import { fetchReceivingAccounts, saveReceivingAccounts } from './api';
 import { StockThresholdCard } from './StockThresholdCard';
 import type { ReceivingAccounts } from './api';
 import styles from './Admin.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 /** Réglages : numéros Wave / Orange Money d’Access Digital Groupe qui reçoivent les paiements (DEC-96). */
 export function SettingsPage() {
+  usePageTitle('Réglages');
   const [form, setForm] = useState<ReceivingAccounts | null>(null);
   const [saved, setSaved] = useState<string>();
   const [error, setError] = useState<string>();

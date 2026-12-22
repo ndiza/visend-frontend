@@ -9,6 +9,7 @@ import type { AdminOrder, DeliveryQuote } from '../api';
 import styles from '../Admin.module.css';
 import { keptList } from '../kept';
 import { KeptEditor } from '../KeptEditor';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 type Outcome = 'delivered' | 'refused' | 'unreachable';
 
@@ -17,6 +18,7 @@ type Outcome = 'delivered' | 'refused' | 'unreachable';
  * calculé par le serveur ; il refuse tout montant différent.
  */
 export function DakarDeliveryPage() {
+  usePageTitle('Livraison Dakar');
   const { orderId = '' } = useParams();
   const navigate = useNavigate();
   const [order, setOrder] = useState<AdminOrder | null>(null);

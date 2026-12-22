@@ -8,6 +8,7 @@ import { fetchSellers } from '../api';
 import type { AdminSeller } from '../api';
 import styles from '../Admin.module.css';
 import { SellerStatusPill } from './SellerStatusPill';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 // DEC-116 : les comptes sont actifs dès l'inscription ; « À valider » ne concerne plus que
 // d'anciens comptes, donc la liste s'ouvre sur « Tous ».
@@ -21,12 +22,15 @@ const TABS = [
 
 /** A2 : vendeurs (DEC-116). */
 export function SellersPage() {
+  usePageTitle('Vendeurs');
   const [status, setStatus] = useState<string>('');
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [sellers, setSellers] = useState<AdminSeller[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const request = useRef(0);
 
   useEffect(() => {
@@ -37,9 +41,11 @@ export function SellersPage() {
   useEffect(() => {
     const id = ++request.current;
     fetchSellers({ status, search })
-      .then((page) => {
+      .then((p) => {
         if (id === request.current) {
-          setSellers(page.results);
+          setSellers(p.results);
+          setHasMore(p.next !== null);
+          setPage(1);
           setFailed(false);
         }
       })
@@ -47,6 +53,18 @@ export function SellersPage() {
         if (id === request.current) setFailed(true);
       });
   }, [status, search, attempt]);
+
+  // Relecture du 22/12 (P-05) : au-delà de 20 vendeurs, l'admin ne les trouvait que par la
+  // recherche. « Voir plus » suit `next`, comme dans le journal.
+  function more() {
+    fetchSellers({ status, search, page: page + 1 })
+      .then((p) => {
+        setSellers((rows) => [...(rows ?? []), ...p.results]);
+        setHasMore(p.next !== null);
+        setPage((n) => n + 1);
+      })
+      .catch(() => setHasMore(false));
+  }
 
   return (
     <div className={styles.page}>
@@ -111,6 +129,11 @@ export function SellersPage() {
             </li>
           ))}
         </ul>
+      )}
+      {hasMore && (
+        <Button variant="secondary" onClick={more}>
+          Voir plus
+        </Button>
       )}
     </div>
   );

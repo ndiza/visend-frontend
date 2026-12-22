@@ -13,6 +13,7 @@ import { ConfirmAction } from '../Confirm';
 import { Journal } from '../Journal';
 import { SellerStatusPill } from './SellerStatusPill';
 import { SubscriptionCard } from './SubscriptionCard';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 const WALLETS: Record<string, string> = { wave: 'Wave', orange_money: 'Orange Money' };
 /**
@@ -20,6 +21,7 @@ const WALLETS: Record<string, string> = { wave: 'Wave', orange_money: 'Orange Mo
  * enregistré. Le nom du titulaire du compte est placé à côté du nom déclaré pour comparer.
  */
 export function SellerDetailPage() {
+  usePageTitle('Fiche vendeur');
   const { sellerId = '' } = useParams();
   const [seller, setSeller] = useState<AdminSellerDetail | null>(null);
   const [journal, setJournal] = useState<JournalEntry[] | null>(null);

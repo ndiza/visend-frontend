@@ -18,6 +18,7 @@ import home from './AdminHome.module.css';
 import { MonthCard } from './MonthCard';
 import { useIsStaff } from './role';
 import { StaffHomePage } from './StaffHomePage';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 type QueueKey = Exclude<
   keyof WorkQueues,
@@ -62,7 +63,12 @@ const TODO: { key: QueueKey; label: string; to: string; icon: IconName }[] = [
 ];
 
 /** Couleurs des rayons dans l'anneau (même ordre que la liste). */
-const DONUT = ['#0b8a5c', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
+/*
+ * Relecture du 22/12 : la charte « Halo » n'a qu'un accent (vert) et interdit bleu, violet,
+ * rose et orange comme couleurs de marque. Gamme verte et neutre, assez distincte pour
+ * plusieurs séries (PROPOSITION du 20/11, reprise faute de décision contraire du fondateur).
+ */
+const DONUT = ['#0b8a5c', '#2ec48c', '#08704b', '#7ee2b4', '#8f958f', '#b9beb8', '#3b403c'];
 
 /**
  * A1 : tableau de bord admin (DEC-115, allégé à la demande du fondateur) : chiffres clés en
@@ -71,6 +77,7 @@ const DONUT = ['#0b8a5c', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6',
  * Tous les montants viennent de l'API.
  */
 export function AdminHomePage() {
+  usePageTitle('Tableau de bord');
   // DEC-156 : un employé a son propre accueil, sans aucun chiffre financier.
   return useIsStaff() ? <StaffHomePage /> : <AdminDashboard />;
 }
@@ -87,7 +94,7 @@ function AdminDashboard() {
 
   useEffect(() => {
     fetchMe()
-      .then((me) => setName(me.username))
+      .then((me) => setName(me.full_name || me.username))
       .catch(() => undefined);
   }, []);
 

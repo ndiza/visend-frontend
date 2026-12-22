@@ -11,6 +11,7 @@ import type { SubscriptionRow } from './api';
 import { providerLabel } from './billing';
 import { useSeller } from './SellerContext';
 import styles from './ReceiptPage.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 type Found = { row: SubscriptionRow; payment: SubscriptionRow['payments'][number] };
 
@@ -19,6 +20,7 @@ type Found = { row: SubscriptionRow; payment: SubscriptionRow['payments'][number
  * navigateur. Les données viennent de l'historique du vendeur connecté (isolation côté serveur).
  */
 export function ReceiptPage() {
+  usePageTitle('Reçu de paiement');
   const { number = '' } = useParams();
   const { me } = useSeller();
   const [found, setFound] = useState<Found | null | undefined>(undefined);

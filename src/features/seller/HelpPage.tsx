@@ -6,6 +6,7 @@ import { FAQ, PRICING_FAQ, SPECIAL_CASES } from '../public/content';
 import { Faq } from '../public/blocks';
 import { useSeller } from './SellerContext';
 import styles from './HelpPage.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 const SECTIONS = [
   { title: 'Bien démarrer', items: FAQ },
@@ -25,6 +26,7 @@ const plain = (text: string) =>
  * accès direct au support WhatsApp. Les réponses sont les textes déjà validés du site public.
  */
 export function HelpPage() {
+  usePageTitle('Aide');
   const { me } = useSeller();
   const [query, setQuery] = useState('');
   const words = plain(query.trim());

@@ -7,12 +7,14 @@ import { toDeliver } from '../../orders/orderText';
 import { fetchAdminOrder } from '../api';
 import type { AdminOrder } from '../api';
 import styles from './Label.module.css';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 /**
  * Étiquette du colis au nom d’Access Digital Groupe, avec le code de commande lisible (DEC-98).
  * Ni le nom du vendeur ni les prix n'y figurent.
  */
 export function LabelPage() {
+  usePageTitle('Étiquette');
   const { orderId = '' } = useParams();
   const [order, setOrder] = useState<AdminOrder | null>(null);
   const [failed, setFailed] = useState(false);

@@ -21,6 +21,7 @@ import { useSeller } from '../seller/SellerContext';
 import { Dashboard } from './Dashboard';
 import { WelcomeCard } from './WelcomeCard';
 import styles from './HomePage.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 /**
  * SC-11 : Accueil vendeur (DEC-114). En haut : bonjour, niveau, échéance et argent à recevoir
@@ -28,6 +29,7 @@ import styles from './HomePage.module.css';
  * chacun avec son bouton « Commander ». Les chiffres et le graphique sont dans « Activité ».
  */
 export function HomePage() {
+  usePageTitle('Accueil');
   const { me, access, refreshAccess } = useSeller();
   const [money, setMoney] = useState<CommissionSummary | null>(null);
   const [awaiting, setAwaiting] = useState(0);
@@ -58,8 +60,13 @@ export function HomePage() {
 
   const productCount = sections?.reduce((sum, s) => sum + s.count, 0) ?? null;
 
+  // Relecture du 22/12 (B1) : un vendeur suspendu voit l'avis en tout premier, avant même le
+  // tableau de bord (avant, il fallait faire défiler 3 écrans pour le voir).
+  const suspended = me.seller?.status === 'suspended';
+
   return (
     <div className={styles.page}>
+      {suspended && <SuspensionBanner note={me.seller?.review_note} />}
       {access.show_welcome && (
         <WelcomeCard firstName={firstName} access={access} onClose={() => void refreshAccess?.()} />
       )}
@@ -160,7 +167,8 @@ function AccountBanner() {
     );
   }
   if (status === 'suspended') {
-    return <SuspensionBanner note={note} />;
+    // Déjà affiché tout en haut de l'accueil (relecture du 22/12, B1) : pas de doublon ici.
+    return null;
   }
   return null;
 }

@@ -9,6 +9,7 @@ import { StatusBadge } from '../../orders/status';
 import { bulkNextStep, fetchAdminOrders, quickSettle } from '../api';
 import type { AdminOrder } from '../api';
 import styles from '../Admin.module.css';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 const STEPS = [
   { value: 'new', label: 'À confirmer' },
@@ -31,6 +32,7 @@ const SETTLEABLE = new Set(['shipping', 'delivered']);
 
 /** A3 : file des commandes, les plus anciennes d'abord (filtres étape, zone, recherche). */
 export function AdminOrdersPage() {
+  usePageTitle('Commandes');
   const [params, setParams] = useSearchParams();
   const status = params.get('etape') ?? 'new';
   const zone = (params.get('zone') ?? '') as '' | 'dakar' | 'outside';
@@ -137,6 +139,11 @@ export function AdminOrdersPage() {
   const bulkLabel = NEXT_LABEL[status];
 
   function set(key: string, value: string) {
+    // Relecture du 22/12 (B-3) : toucher la pastille déjà active ne change aucun paramètre
+    // d'URL, donc l'effet de chargement ne repart jamais si on a déjà vidé `orders` ici.
+    // `etape` vaut « new » par défaut même sans paramètre (voir `status` plus haut).
+    const current = key === 'etape' ? status : (params.get(key) ?? '');
+    if (current === value) return;
     setOrders(null);
     setSelected(new Set()); // DEC-183 : la sélection ne survit pas à un changement de file
     setSettling(null);

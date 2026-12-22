@@ -18,6 +18,7 @@ import { errorMessage } from '../auth/messages';
 import { formatInternational, PHONE_PREFIX, phoneProblem, toInternational } from '../auth/phone';
 import { useSeller } from './SellerContext';
 import styles from './SellerPages.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 const WALLET_LABEL: Record<string, string> = { wave: 'Wave', orange_money: 'Orange Money' };
 type Wallet = 'wave' | 'orange_money';
@@ -29,11 +30,15 @@ type Wallet = 'wave' | 'orange_money';
  * 2 étapes (mot de passe, puis code reçu par e-mail), avec un blocage de 72 h sur le versement.
  */
 export function AccountPage() {
+  usePageTitle('Mon compte');
   const { me, updateMe, access } = useSeller();
   const navigate = useNavigate();
   const seller = me.seller;
   const hasAccount = Boolean(seller?.payout_set);
-  const [editing, setEditing] = useState(!hasAccount);
+  // Relecture du 22/12 (B1, B5) : suspendu, le serveur refuse tout changement (403
+  // `account_suspended`, DEC-163) ; on ne rouvre donc pas le formulaire pour rien.
+  const suspended = seller?.status === 'suspended';
+  const [editing, setEditing] = useState(!hasAccount && !suspended);
   const [wallet, setWallet] = useState<Wallet>(
     seller?.payout_wallet === 'orange_money' ? 'orange_money' : 'wave',
   );
@@ -217,9 +222,11 @@ export function AccountPage() {
       <Card>
         <h2 className={styles.subtitle}>Mon abonnement</h2>
         <p className={styles.muted}>
-          {access.level !== null && access.subscription_state !== 'none'
-            ? `Niveau ${access.level}${access.ends_at ? `, jusqu’au ${formatDate(access.ends_at)}` : ''}.`
-            : 'Aucun abonnement pour le moment.'}
+          {suspended
+            ? 'Compte suspendu : abonnement et catalogue sont bloqués en attendant la décision de l’équipe.'
+            : access.level !== null && access.subscription_state !== 'none'
+              ? `Niveau ${access.level}${access.ends_at ? `, jusqu’au ${formatDate(access.ends_at)}` : ''}.`
+              : 'Aucun abonnement pour le moment.'}
         </p>
         <Link to="/app/abonnement" className={styles.link}>
           Voir tous les abonnements
@@ -256,9 +263,11 @@ export function AccountPage() {
                 Les versements sont en attente de vérification jusqu’au {formatDayTime(holdUntil)}.
               </Notice>
             )}
-            <Button variant="secondary" onClick={() => setEditing(true)}>
-              Modifier le compte
-            </Button>
+            {!suspended && (
+              <Button variant="secondary" onClick={() => setEditing(true)}>
+                Modifier le compte
+              </Button>
+            )}
           </>
         ) : pending ? (
           <form className={styles.form} onSubmit={(e) => void confirmCode(e)} noValidate>

@@ -8,6 +8,7 @@ import { Button } from '../../../shared/ui';
 import { closeDispute, fetchDisputes } from '../api';
 import type { AdminDispute } from '../api';
 import styles from '../Admin.module.css';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 const TABS = [
   { value: 'open', label: 'En cours' },
@@ -19,6 +20,7 @@ const TONE = { open: styles.wait, resolved: styles.good, rejected: styles.bad };
 
 /** Litiges des vendeurs (DEC-122) : lire, répondre, clore. Aucun effet sur l'argent. */
 export function AdminDisputesPage() {
+  usePageTitle('Litiges');
   const [status, setStatus] = useState<string>('open');
   const [rows, setRows] = useState<AdminDispute[] | null>(null);
   const [failed, setFailed] = useState(false);

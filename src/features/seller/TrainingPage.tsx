@@ -6,12 +6,14 @@ import { fetchTrainingLinks } from './api';
 import type { TrainingLink } from './api';
 import { useSeller } from './SellerContext';
 import styles from './SellerPages.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 /**
  * DEC-141 : formations et ressources de son niveau et des niveaux inférieurs. Chaque lien
  * s'ouvre dans un nouvel onglet (contenu hébergé ailleurs : YouTube, Drive…).
  */
 export function TrainingPage() {
+  usePageTitle('Mes formations');
   const { access } = useSeller();
   const [links, setLinks] = useState<TrainingLink[] | null>(null);
 

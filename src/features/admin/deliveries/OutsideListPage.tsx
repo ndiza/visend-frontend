@@ -6,9 +6,11 @@ import { StatusBadge } from '../../orders/status';
 import { fetchAdminOrders } from '../api';
 import type { AdminOrder } from '../api';
 import styles from '../Admin.module.css';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 /** A5, étape 1 : retrouver la commande pendant l'appel du transporteur (nom ou numéro). */
 export function OutsideListPage() {
+  usePageTitle('Hors de Dakar');
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [orders, setOrders] = useState<AdminOrder[] | null>(null);

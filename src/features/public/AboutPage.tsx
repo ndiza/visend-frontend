@@ -30,6 +30,7 @@ export function AboutPage() {
     <>
       <PageHero
         eyebrow="Notre mission"
+        pageTitle="À propos"
         title={
           <>
             Aucun rêve ne devrait être abandonné <Accent>faute de moyens,</Accent> de formation ou

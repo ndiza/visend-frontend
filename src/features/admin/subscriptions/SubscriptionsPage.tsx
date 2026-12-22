@@ -9,6 +9,7 @@ import { fetchAdminIndicators, fetchSubscriptions } from '../api';
 import type { SubscriptionRow, SubscriptionState } from '../api';
 import styles from '../Admin.module.css';
 import { paymentMethodLabel as method, SUBSCRIPTION_STATES } from '../subscriptionText';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 const TABS = [
   { value: '', label: 'Tous' },
@@ -38,6 +39,7 @@ function deadline(row: SubscriptionRow): string {
  * L'activation et la prolongation se font sur la fiche du vendeur.
  */
 export function SubscriptionsPage() {
+  usePageTitle('Abonnements');
   const [state, setState] = useState<string>('');
   const [rows, setRows] = useState<SubscriptionRow[] | null>(null);
   const [failed, setFailed] = useState(false);

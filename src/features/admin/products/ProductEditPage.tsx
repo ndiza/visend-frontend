@@ -28,6 +28,7 @@ import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
 import { Journal } from '../Journal';
 import { notify } from '../../../shared/ui/notify';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 type Form = {
   name: string;
@@ -44,6 +45,7 @@ const toInt = (v: string) => Number(v.replace(/\D/g, ''));
 
 /** SC-32 et SC-33 : fiche produit (création, modification, médias) et stock motivé. */
 export function ProductEditPage() {
+  usePageTitle('Produit');
   const { productId } = useParams();
   const isNew = !productId;
   const navigate = useNavigate();
@@ -264,6 +266,7 @@ function StockCard({
   const [done, setDone] = useState<string>();
 
   async function save() {
+    setDone(undefined); // relecture du 22/12 (B-8) : jamais le succès et l'échec ensemble
     const qty = Number(quantity.replace(/\D/g, ''));
     const found: typeof errors = {};
     if (!qty) found.quantity = 'Indiquez une quantité.';

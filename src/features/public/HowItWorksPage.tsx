@@ -10,6 +10,7 @@ export function HowItWorksPage() {
     <>
       <PageHero
         eyebrow="3 étapes simples"
+        pageTitle="Comment ça marche"
         title={
           <>
             Comment ça <Accent>marche ?</Accent>

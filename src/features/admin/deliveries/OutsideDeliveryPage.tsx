@@ -19,6 +19,7 @@ import { useIsStaff } from '../role';
 import { ConfirmAction } from '../Confirm';
 import { keptList } from '../kept';
 import { KeptEditor } from '../KeptEditor';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 type Wallet = 'wave' | 'orange_money';
 
@@ -29,6 +30,7 @@ type Wallet = 'wave' | 'orange_money';
  * transporteur. Le colis n'est jamais remis sur la foi de l'écran du client.
  */
 export function OutsideDeliveryPage() {
+  usePageTitle('Livraison hors Dakar');
   const isStaff = useIsStaff();
   const { orderId = '' } = useParams();
   const [order, setOrder] = useState<AdminOrder | null>(null);

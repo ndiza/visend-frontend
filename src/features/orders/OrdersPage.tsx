@@ -14,12 +14,14 @@ import styles from './Orders.module.css';
 import { itemsSummary, partialMention } from './orderText';
 import { StatusBadge } from './status';
 import { usePolling } from './usePolling';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 /**
  * SC-15 : mes commandes. Filtre par étape, recherche par client, étapes à jour en moins
  * d'une minute (DEC-39) sans bouton « actualiser ».
  */
 export function OrdersPage() {
+  usePageTitle('Mes commandes');
   const { access } = useSeller();
   const [params, setParams] = useSearchParams();
   const status = params.get('etape') ?? '';
@@ -172,14 +174,17 @@ export function OrdersPage() {
                     </p>
                     <p className={styles.items}>{itemsSummary(order.items)}</p>
                     {partial && <p className={styles.partial}>{partial}</p>}
-                    <div className={styles.cardMoney}>
-                      <span>
-                        À encaisser <strong>{formatXof(order.totals.to_announce_xof)}</strong>
-                      </span>
-                      <span className={styles.commission}>
-                        Commission {formatXof(order.totals.expected_commission_xof)}
-                      </span>
-                    </div>
+                    {/* Relecture du 22/12 (B7) : une commande annulée n'est ni encaissée ni commissionnée. */}
+                    {order.status !== 'cancelled' && (
+                      <div className={styles.cardMoney}>
+                        <span>
+                          À encaisser <strong>{formatXof(order.totals.to_announce_xof)}</strong>
+                        </span>
+                        <span className={styles.commission}>
+                          Commission {formatXof(order.totals.expected_commission_xof)}
+                        </span>
+                      </div>
+                    )}
                   </Link>
                 </li>
               );

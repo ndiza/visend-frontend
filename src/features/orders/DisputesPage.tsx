@@ -6,9 +6,11 @@ import { Card } from '../../shared/ui';
 import { fetchMyDisputes } from './disputes';
 import type { Dispute } from './disputes';
 import styles from './Orders.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 /** Mes litiges (DEC-122) : chaque demande, son état et la réponse de l'équipe. */
 export function DisputesPage() {
+  usePageTitle('Mes litiges');
   const [disputes, setDisputes] = useState<Dispute[] | null>(null);
   const [failed, setFailed] = useState(false);
 

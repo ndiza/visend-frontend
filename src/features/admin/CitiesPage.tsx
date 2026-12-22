@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { ApiError } from '../../shared/api/client';
+import { apiErrorMessage } from '../../shared/lib/apiError';
 import { formatXof } from '../../shared/lib/money';
 import { Button, Card, Notice, TextField } from '../../shared/ui';
 import { createCity, fetchCities, fetchZones, updateCity, updateZone } from './api';
 import type { City, DeliveryZone } from './api';
 import styles from './Admin.module.css';
 import { ConfirmAction } from './Confirm';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 const toInt = (v: string) => Number(v.replace(/\D/g, ''));
 const zoneName = (n: number) => (n === 0 ? 'Hors de Dakar' : `Zone ${n}`);
@@ -18,6 +19,7 @@ const ZONE_ORDER = [1, 2, 3, 4, 5, 0];
  * que les nouvelles commandes ; chaque changement est inscrit dans le journal.
  */
 export function CitiesPage() {
+  usePageTitle('Zones et tarifs de livraison');
   const [cities, setCities] = useState<City[] | null>(null);
   const [zones, setZones] = useState<DeliveryZone[]>([]);
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string }>();
@@ -43,7 +45,7 @@ export function CitiesPage() {
     } catch (err) {
       setNotice({
         tone: 'danger',
-        text: err instanceof ApiError ? err.message : 'L’enregistrement n’a pas abouti.',
+        text: apiErrorMessage(err, 'L’enregistrement n’a pas abouti.'),
       });
     }
   }

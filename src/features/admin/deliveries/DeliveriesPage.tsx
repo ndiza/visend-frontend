@@ -11,6 +11,7 @@ import { toDeliver } from '../../orders/orderText';
 import styles from '../Admin.module.css';
 import { useIsStaff } from '../role';
 import { ConfirmAction } from '../Confirm';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 type Lists = { shipping: AdminOrder[]; cash: AdminOrder[]; returns: AdminOrder[] };
 
@@ -19,6 +20,7 @@ type Lists = { shipping: AdminOrder[]; cash: AdminOrder[]; returns: AdminOrder[]
  * 24 h, DEC-47), produits refusés attendus au dépôt (DEC-91). Pensé pour le téléphone.
  */
 export function DeliveriesPage() {
+  usePageTitle('Livraisons Dakar');
   const isStaff = useIsStaff();
   const [lists, setLists] = useState<Lists | null>(null);
   const [failed, setFailed] = useState(false);

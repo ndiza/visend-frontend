@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { ApiError } from '../../shared/api/client';
+import { apiErrorMessage } from '../../shared/lib/apiError';
 import { Button, Card, Notice, TextField } from '../../shared/ui';
 import {
   createTrainingLink,
@@ -11,6 +11,7 @@ import {
 import type { AdminTrainingLink } from './api';
 import styles from './Admin.module.css';
 import { ConfirmAction } from './Confirm';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 const LEVELS = [1, 2, 3, 4];
 
@@ -19,6 +20,7 @@ const LEVELS = [1, 2, 3, 4];
  * niveau et des niveaux inférieurs, et les ouvre d'un clic.
  */
 export function AdminTrainingPage() {
+  usePageTitle('Formations');
   const [links, setLinks] = useState<AdminTrainingLink[] | null>(null);
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string }>();
   const [level, setLevel] = useState(1);
@@ -41,7 +43,7 @@ export function AdminTrainingPage() {
     } catch (err) {
       setNotice({
         tone: 'danger',
-        text: err instanceof ApiError ? err.message : 'L’enregistrement n’a pas abouti.',
+        text: apiErrorMessage(err, 'L’enregistrement n’a pas abouti.'),
       });
     }
   }

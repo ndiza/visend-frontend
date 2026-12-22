@@ -8,6 +8,7 @@ import type { ConversationRow, Draft } from './api';
 import styles from './Chat.module.css';
 import { ChatThread } from './ChatThread';
 import { useIsStaff } from '../admin/role';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 const REFRESH_MS = 15_000;
 
@@ -16,6 +17,7 @@ const REFRESH_MS = 15_000;
  * récente en haut, pastille des non-lus) et la discussion ouverte, où l'admin répond.
  */
 export function AdminMessagesPage() {
+  usePageTitle('Messages');
   const isStaff = useIsStaff();
   const { sellerId } = useParams();
   const [rows, setRows] = useState<ConversationRow[] | null>(null);

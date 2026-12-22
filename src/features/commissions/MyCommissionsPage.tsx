@@ -18,6 +18,7 @@ import type { Commission, Payout } from './api';
 import { ActivityOverview } from './ActivityOverview';
 import styles from './Commissions.module.css';
 import orders from '../orders/Orders.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 /**
  * SC-17 devenu « Mon activité » (DEC-114) : chiffres clés et graphique en haut, puis
@@ -25,6 +26,7 @@ import orders from '../orders/Orders.module.css';
  * détail par commande (par exemplaire gardé, DEC-45) et historique des versements.
  */
 export function MyCommissionsPage() {
+  usePageTitle('Mon activité');
   const { me } = useSeller();
   const [summary, setSummary] = useState<CommissionSummary | null>(null);
   const [commissions, setCommissions] = useState<Commission[] | null>(null);
@@ -32,20 +34,47 @@ export function MyCommissionsPage() {
   const [failed, setFailed] = useState(false);
   // Filtre de la liste « Par commande » (affichage seulement).
   const [show, setShow] = useState<'all' | 'waiting' | 'paid'>('all');
+  // Relecture du 22/12 (P-05) : au-delà de 20 lignes, « Voir plus » recharge aussi les pages
+  // déjà vues (rafraîchissement silencieux de l'actualisation périodique, comme les commandes).
+  const [commissionPages, setCommissionPages] = useState(1);
+  const [hasMoreCommissions, setHasMoreCommissions] = useState(false);
+  const [payoutPages, setPayoutPages] = useState(1);
+  const [hasMorePayouts, setHasMorePayouts] = useState(false);
 
-  const load = useCallback(() => {
-    Promise.all([fetchCommissionSummary(), fetchMyCommissions(), fetchMyPayouts()])
-      .then(([s, c, p]) => {
+  const load = useCallback((cPages = 1, pPages = 1) => {
+    const cWanted = Array.from({ length: cPages }, (_, i) => i + 1);
+    const pWanted = Array.from({ length: pPages }, (_, i) => i + 1);
+    Promise.all([
+      fetchCommissionSummary(),
+      Promise.all(cWanted.map((page) => fetchMyCommissions({ page }))),
+      Promise.all(pWanted.map((page) => fetchMyPayouts({ page }))),
+    ])
+      .then(([s, cResults, pResults]) => {
         setSummary(s);
-        setCommissions(c.results);
-        setPayouts(p.results);
+        setCommissions(cResults.flatMap((r) => r.results));
+        setHasMoreCommissions((cResults.at(-1)?.next ?? null) !== null);
+        setCommissionPages(cPages);
+        setPayouts(pResults.flatMap((r) => r.results));
+        setHasMorePayouts((pResults.at(-1)?.next ?? null) !== null);
+        setPayoutPages(pPages);
         setFailed(false);
       })
       .catch(() => setFailed(true));
   }, []);
 
-  useEffect(load, [load]);
-  usePolling(load);
+  useEffect(() => load(1, 1), [load]);
+  const refresh = useCallback(
+    () => load(commissionPages, payoutPages),
+    [load, commissionPages, payoutPages],
+  );
+  usePolling(refresh);
+
+  function moreCommissions() {
+    load(commissionPages + 1, payoutPages);
+  }
+  function morePayouts() {
+    load(commissionPages, payoutPages + 1);
+  }
 
   // DEC-158 : versement bloqué 72 h après un changement de compte de versement. Vient du
   // vendeur connecté (`auth/me`), pas du résumé des commissions, qui ne porte pas ce champ
@@ -59,7 +88,7 @@ export function MyCommissionsPage() {
         <h1 className={styles.title}>Mon activité</h1>
         <div className={styles.state}>
           <p>Impossible de charger vos commissions.</p>
-          <Button variant="secondary" onClick={load}>
+          <Button variant="secondary" onClick={() => load()}>
             Réessayer
           </Button>
         </div>
@@ -197,13 +226,20 @@ export function MyCommissionsPage() {
                       <span>
                         {c.status === 'paid'
                           ? 'Versée'
-                          : `Due au plus tard le ${formatDayTime(c.due_at)}`}
+                          : c.seller.frozen
+                            ? 'Gelée (compte suspendu)'
+                            : `Due au plus tard le ${formatDayTime(c.due_at)}`}
                       </span>
                       <strong>{formatXof(c.net_xof)}</strong>
                     </div>
                   </li>
                 ))}
             </ul>
+            {hasMoreCommissions && (
+              <Button variant="secondary" onClick={moreCommissions}>
+                Voir plus
+              </Button>
+            )}
           </section>
 
           <section className={styles.section} aria-labelledby="payouts">
@@ -231,6 +267,11 @@ export function MyCommissionsPage() {
                 </li>
               ))}
             </ul>
+            {hasMorePayouts && (
+              <Button variant="secondary" onClick={morePayouts}>
+                Voir plus
+              </Button>
+            )}
           </section>
         </>
       )}

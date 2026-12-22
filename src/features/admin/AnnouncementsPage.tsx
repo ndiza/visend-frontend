@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { ApiError } from '../../shared/api/client';
+import { apiErrorMessage } from '../../shared/lib/apiError';
 import { formatDate } from '../../shared/lib/date';
 import { Button, Card, Notice, TextField } from '../../shared/ui';
 import {
@@ -12,12 +12,14 @@ import {
 import type { AdminAnnouncement } from './api';
 import styles from './Admin.module.css';
 import { ConfirmAction } from './Confirm';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 /**
  * « Communiqués ADG » : l'admin écrit un message court ; tous les vendeurs le lisent sur leur
  * accueil, du plus récent au plus ancien. Masquer le retire sans le perdre.
  */
 export function AdminAnnouncementsPage() {
+  usePageTitle('Communiqués');
   const [rows, setRows] = useState<AdminAnnouncement[] | null>(null);
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string }>();
   const [title, setTitle] = useState('');
@@ -39,7 +41,7 @@ export function AdminAnnouncementsPage() {
     } catch (err) {
       setNotice({
         tone: 'danger',
-        text: err instanceof ApiError ? err.message : 'L’enregistrement n’a pas abouti.',
+        text: apiErrorMessage(err, 'L’enregistrement n’a pas abouti.'),
       });
     }
   }

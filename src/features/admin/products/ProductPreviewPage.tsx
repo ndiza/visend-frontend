@@ -10,6 +10,7 @@ import sheet from '../../catalog/ProductPage.module.css';
 import { fetchAdminProduct } from '../api';
 import type { AdminProduct } from '../api';
 import styles from '../Admin.module.css';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 /** Le produit tel que l'API vendeur le renvoie (même forme), à partir de la fiche admin. */
 function asSellerProduct(p: AdminProduct): Product {
@@ -35,6 +36,7 @@ function asSellerProduct(p: AdminProduct): Product {
  * voit. Lecture seule (les boutons de la carte sont inactifs ici).
  */
 export function ProductPreviewPage() {
+  usePageTitle('Aperçu vendeur');
   const { productId = '' } = useParams();
   const [product, setProduct] = useState<AdminProduct | null>(null);
   const [failed, setFailed] = useState(false);

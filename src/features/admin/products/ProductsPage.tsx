@@ -8,6 +8,7 @@ import styles from '../Admin.module.css';
 import { useIsStaff } from '../role';
 import { CategoriesPanel } from './CategoriesPanel';
 import list from './ProductList.module.css';
+import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
 const PRODUCT_STATUS: Record<AdminProduct['status'], [string, string | undefined]> = {
   draft: ['Brouillon', undefined],
@@ -17,6 +18,7 @@ const PRODUCT_STATUS: Record<AdminProduct['status'], [string, string | undefined
 
 /** SC-32 : produits du catalogue, avec stock et niveau à partir duquel ils sont visibles. */
 export function ProductsPage() {
+  usePageTitle('Produits');
   const isStaff = useIsStaff();
   const [status, setStatus] = useState('');
   const [category, setCategory] = useState('');

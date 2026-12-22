@@ -6,7 +6,8 @@ import { Button } from '../../shared/ui';
 import { fetchGlobalJournal } from './api';
 import type { GlobalJournalEntry } from './api';
 import styles from './Admin.module.css';
-import { describeEntry } from './journalText';
+import { actionLabel, describeEntry } from './journalText';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 const CATEGORIES = [
   { value: '', label: 'Tout' },
@@ -20,6 +21,7 @@ const CATEGORIES = [
 
 /** SC-41 : journal global, du plus récent au plus ancien, en lecture seule (DEC-97). */
 export function JournalPage() {
+  usePageTitle('Journal');
   const [category, setCategory] = useState('');
   const [entries, setEntries] = useState<GlobalJournalEntry[] | null>(null);
   const [page, setPage] = useState(1);
@@ -80,7 +82,7 @@ export function JournalPage() {
           {entries.map((e, i) => (
             <li key={`${e.at}-${i}`}>
               <strong>
-                {e.label}
+                {actionLabel(e)}
                 {e.object && (
                   <>
                     {' · '}

@@ -13,6 +13,7 @@ import styles from './ProductPage.module.css';
 import { ShareIcon } from './ShareIcon';
 import { shareProduct } from './share';
 import { useSellerPhone } from './useSellerPhone';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 type State =
   | { kind: 'loading' }
@@ -25,6 +26,7 @@ type State =
  * DEC-40), téléchargement des médias pour les partager (DEC-36), « Vendre ce produit ».
  */
 export function ProductPage() {
+  usePageTitle('Produit');
   const { productId = '' } = useParams();
   const { access } = useSeller();
   const sellerPhone = useSellerPhone();

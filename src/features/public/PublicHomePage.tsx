@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { formatXof } from '../../shared/lib/money';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 import { AccessPillars, BrandTag, FactsBand, HeroGrid } from './AccessSection';
 import { Accent, Faq, FinalBand, MoreLink, SectionHead, Tracks, Unavailable } from './blocks';
 import { ARGUMENTS, FAQ, HERO_POINTS, ROLES } from './content';
@@ -15,6 +16,7 @@ import home from './PublicHome.module.css';
 
 /** SC-01 : accueil public. DEC-164 : aucune donnée produit ici (jamais de stock, DEC-81). */
 export function PublicHomePage() {
+  usePageTitle();
   const { data, failed } = usePublicHome();
   const cheapest = data?.plans.length ? Math.min(...data.plans.map((p) => p.price_xof)) : null;
 

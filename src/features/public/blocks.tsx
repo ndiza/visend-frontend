@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { formatDate } from '../../shared/lib/date';
 import { formatXof, formatXofParts } from '../../shared/lib/money';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 import type { PublicHome } from './api';
 import {
   DELIVERY_PERKS,
@@ -22,20 +23,28 @@ import type { Motion } from './Stickers';
 import styles from './Public.module.css';
 import show from './Showcase.module.css';
 
-/** En-tête d'une page publique : étiquette, titre, phrase d'introduction, actions. */
+/**
+ * En-tête d'une page publique : étiquette, titre, phrase d'introduction, actions.
+ *
+ * `pageTitle` (texte simple, sans mise en forme) sert au titre d'onglet (relecture du 22/12) ;
+ * à défaut, on retombe sur `eyebrow`, toujours un texte simple.
+ */
 export function PageHero({
   eyebrow,
   title,
   lead,
   children,
   aside,
+  pageTitle,
 }: {
   eyebrow: string;
   title: ReactNode;
   lead?: ReactNode;
   children?: ReactNode;
   aside?: ReactNode;
+  pageTitle?: string;
 }) {
+  usePageTitle(pageTitle ?? eyebrow);
   return (
     <section className={`${styles.hero} ${aside ? show.heroWithAside : ''}`}>
       <div className={styles.heroText}>
@@ -380,7 +389,12 @@ export function MoreLink({ to, children }: { to: string; children: ReactNode }) 
 export function LegalDocument({ doc }: { doc: LegalDoc }) {
   return (
     <>
-      <PageHero eyebrow="Informations légales" title={doc.title} lead={doc.lead}>
+      <PageHero
+        eyebrow="Informations légales"
+        pageTitle={doc.title}
+        title={doc.title}
+        lead={doc.lead}
+      >
         <p className={styles.muted}>Dernière mise à jour : {formatDate(doc.updatedAt)}</p>
       </PageHero>
       <div className={styles.prose}>

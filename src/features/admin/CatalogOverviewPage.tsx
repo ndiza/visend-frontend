@@ -5,6 +5,7 @@ import { fetchCatalogOverview } from './api';
 import type { CatalogOverviewRow } from './api';
 import styles from './Admin.module.css';
 import own from './CatalogOverview.module.css';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 const STATUS: Record<string, string> = {
   published: 'Publié',
@@ -17,6 +18,7 @@ const STATUS: Record<string, string> = {
  * son stock (alerte si faible) et le plus petit niveau qui le voit.
  */
 export function CatalogOverviewPage() {
+  usePageTitle('Stock par catégorie');
   const [rows, setRows] = useState<CatalogOverviewRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [category, setCategory] = useState('');
@@ -99,40 +101,46 @@ export function CatalogOverviewPage() {
             {row.products.length === 0 ? (
               <p className={styles.muted}>Aucun produit.</p>
             ) : (
-              <table className={own.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">Produit</th>
-                    <th scope="col">Stock</th>
-                    <th scope="col">Niveau</th>
-                    <th scope="col">État</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {row.products.map((p) => (
-                    <tr key={p.id}>
-                      <td>
-                        <Link to={`/admin/produits/${p.id}`} className={own.product}>
-                          {p.image_url ? (
-                            <img src={p.image_url} alt="" className={own.thumb} loading="lazy" />
-                          ) : (
-                            <span className={own.thumb} aria-hidden="true" />
-                          )}
-                          {p.name}
-                        </Link>
-                      </td>
-                      <td>
-                        <span className={p.low_stock ? own.low : own.ok}>
-                          {p.stock_available}
-                          {p.stock_available === 0 ? ' · rupture' : p.low_stock ? ' · faible' : ''}
-                        </span>
-                      </td>
-                      <td>{p.visible_from_level ? `Niveau ${p.visible_from_level}` : '—'}</td>
-                      <td>{STATUS[p.status] ?? p.status}</td>
+              <div className={own.tableWrap}>
+                <table className={own.table}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Produit</th>
+                      <th scope="col">Stock</th>
+                      <th scope="col">Niveau</th>
+                      <th scope="col">État</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {row.products.map((p) => (
+                      <tr key={p.id}>
+                        <td>
+                          <Link to={`/admin/produits/${p.id}`} className={own.product}>
+                            {p.image_url ? (
+                              <img src={p.image_url} alt="" className={own.thumb} loading="lazy" />
+                            ) : (
+                              <span className={own.thumb} aria-hidden="true" />
+                            )}
+                            {p.name}
+                          </Link>
+                        </td>
+                        <td>
+                          <span className={p.low_stock ? own.low : own.ok}>
+                            {p.stock_available}
+                            {p.stock_available === 0
+                              ? ' · rupture'
+                              : p.low_stock
+                                ? ' · faible'
+                                : ''}
+                          </span>
+                        </td>
+                        <td>{p.visible_from_level ? `Niveau ${p.visible_from_level}` : '—'}</td>
+                        <td>{STATUS[p.status] ?? p.status}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </details>
         );

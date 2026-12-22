@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { ApiError } from '../../shared/api/client';
 import { formatDayTime } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
-import { Card, Notice } from '../../shared/ui';
+import { Button, Card, Notice } from '../../shared/ui';
 import { formatInternational } from '../auth/phone';
 import {
   createPayout,
@@ -19,6 +19,7 @@ import type { Commission, Payout } from '../commissions/api';
 import styles from './Admin.module.css';
 import { ConfirmAction } from './Confirm';
 import { holderDiffers } from './sellers/names';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 type Tab = 'due' | 'pending' | 'history';
 
@@ -29,26 +30,48 @@ type Tab = 'due' | 'pending' | 'history';
  * gelées d'un vendeur suspendu (DEC-80).
  */
 export function AdminCommissionsPage() {
+  usePageTitle('Commissions');
   const [tab, setTab] = useState<Tab>('due');
   const [due, setDue] = useState<Commission[] | null>(null);
   const [payouts, setPayouts] = useState<Payout[] | null>(null);
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string }>();
   // Heure de référence pour « en retard », relue à chaque chargement des données.
   const [now, setNow] = useState(() => Date.now());
+  // Relecture du 22/12 (P-05) : au-delà de 100 commissions dues ou de 20 versements,
+  // « Voir plus » recharge aussi les pages déjà vues (comme la liste des commandes).
+  const [duePages, setDuePages] = useState(1);
+  const [hasMoreDue, setHasMoreDue] = useState(false);
+  const [payoutPages, setPayoutPages] = useState(1);
+  const [hasMorePayouts, setHasMorePayouts] = useState(false);
 
-  const load = useCallback(() => {
-    fetchAdminCommissions('due')
-      .then((p) => {
-        setDue(p.results);
+  const load = useCallback((dPages = 1, pPages = 1) => {
+    const dWanted = Array.from({ length: dPages }, (_, i) => i + 1);
+    const pWanted = Array.from({ length: pPages }, (_, i) => i + 1);
+    Promise.all(dWanted.map((page) => fetchAdminCommissions('due', { page })))
+      .then((results) => {
+        setDue(results.flatMap((r) => r.results));
+        setHasMoreDue((results.at(-1)?.next ?? null) !== null);
+        setDuePages(dPages);
         setNow(Date.now());
       })
       .catch(() => setDue([]));
-    fetchPayouts('')
-      .then((p) => setPayouts(p.results))
+    Promise.all(pWanted.map((page) => fetchPayouts('', { page })))
+      .then((results) => {
+        setPayouts(results.flatMap((r) => r.results));
+        setHasMorePayouts((results.at(-1)?.next ?? null) !== null);
+        setPayoutPages(pPages);
+      })
       .catch(() => setPayouts([]));
   }, []);
 
-  useEffect(load, [load]);
+  useEffect(() => load(1, 1), [load]);
+
+  function moreDue() {
+    load(duePages + 1, payoutPages);
+  }
+  function morePayouts() {
+    load(duePages, payoutPages + 1);
+  }
 
   const bySeller = new Map<string, Commission[]>();
   for (const c of due ?? []) bySeller.set(c.seller.id, [...(bySeller.get(c.seller.id) ?? []), c]);
@@ -209,6 +232,11 @@ export function AdminCommissionsPage() {
             );
           })
         ))}
+      {tab === 'due' && hasMoreDue && (
+        <Button variant="secondary" onClick={moreDue}>
+          Voir plus
+        </Button>
+      )}
 
       {tab === 'pending' &&
         (pending.length === 0 ? (
@@ -263,6 +291,11 @@ export function AdminCommissionsPage() {
             </Card>
           ))
         ))}
+      {tab === 'pending' && hasMorePayouts && (
+        <Button variant="secondary" onClick={morePayouts}>
+          Voir plus
+        </Button>
+      )}
 
       {tab === 'history' &&
         (history.length === 0 ? (
@@ -287,6 +320,11 @@ export function AdminCommissionsPage() {
             ))}
           </ul>
         ))}
+      {tab === 'history' && hasMorePayouts && (
+        <Button variant="secondary" onClick={morePayouts}>
+          Voir plus
+        </Button>
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import type { CatalogSection, Category, Product } from './api';
 import styles from './CatalogPage.module.css';
 import { ProductCard } from './ProductCard';
 import { CategoryRails } from '../home/CategoryRails';
+import { usePageTitle } from '../../shared/lib/usePageTitle';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -18,7 +19,9 @@ const SEARCH_DELAY_MS = 300;
  * montre ni ne nomme aucun produit d'un niveau supérieur (DEC-21, DEC-23, DEC-83).
  */
 export function CatalogPage() {
-  const { access } = useSeller();
+  usePageTitle('Catalogue');
+  const { access, me } = useSeller();
+  const suspended = me.seller?.status === 'suspended';
   // Catégorie et recherche viennent aussi de l'adresse (?categorie=…, ?recherche=…) : les
   // rayons et la barre de recherche de l'accueil y mènent.
   const [params, setParams] = useSearchParams();
@@ -128,8 +131,13 @@ export function CatalogPage() {
       <OrderingNotice access={access} />
 
       {noLevel ? (
-        <Notice tone="warning" title="Aucun abonnement actif">
-          Choisissez un niveau pour découvrir les produits que vous pouvez vendre.
+        <Notice
+          tone={suspended ? 'danger' : 'warning'}
+          title={suspended ? 'Compte suspendu' : 'Aucun abonnement actif'}
+        >
+          {suspended
+            ? 'Le catalogue est bloqué pendant la suspension de votre compte.'
+            : 'Choisissez un niveau pour découvrir les produits que vous pouvez vendre.'}
         </Notice>
       ) : (
         <>
