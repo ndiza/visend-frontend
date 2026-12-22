@@ -209,7 +209,7 @@ export function PlanCards({
                     motion="float"
                   />
                   <span>
-                    {plan.min_commission_xof
+                    {plan.min_commission_xof && detail.highlight.includes('{min}')
                       ? withMoney(detail.highlight, plan.min_commission_xof)
                       : detail.highlight.replace(' de {min}', '')}
                   </span>

@@ -177,7 +177,8 @@ export const PLAN_DETAILS: Record<
 > = {
   1: {
     icon: 'box',
-    highlight: 'Produits avec une commission minimale de {min} par vente.',
+    // DEC-186 : pas de promesse de commission minimale au Niveau 1.
+    highlight: 'Des produits prêts à vendre, stockés et livrés par ADG.',
     intro: '',
     perks: [
       'Formation complète : marketing digital, acquisition clients, closing',

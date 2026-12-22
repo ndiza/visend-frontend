@@ -571,8 +571,9 @@ describe('Seuils de commission par niveau', () => {
     );
 
     await screen.findByRole('heading', { name: 'Niveau 4', level: 2 });
-    expect(within(plan(1)).getByText(/commission minimale de/)).toBeVisible();
-    expect(within(plan(1)).getByText(/5\s000\sF\sCFA/)).toBeVisible();
+    // DEC-186 : le Niveau 1 ne promet plus de commission minimale, même si le serveur en envoie une.
+    expect(within(plan(1)).queryByText(/commission minimale/)).not.toBeInTheDocument();
+    expect(within(plan(1)).getByText(/prêts à vendre/)).toBeVisible();
     expect(within(plan(4)).getByText(/Partenariat et investissement/)).toBeVisible();
   });
 });

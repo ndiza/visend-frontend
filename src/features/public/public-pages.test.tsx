@@ -108,7 +108,9 @@ describe('Pages publiques', () => {
     expect(text()).toMatch(/9\s?900 F.*\/ mois/);
     expect(text()).toMatch(/24\s?900 F/);
     // Seuils et avantages des images du fondateur (L1-F-03, DEC-160 : jamais « bénéfice »).
-    expect(text()).toMatch(/commission minimale de 5\s?000 F.* par vente/);
+    // DEC-186 : plus de commission minimale promise au Niveau 1, les autres niveaux la gardent.
+    expect(text()).not.toMatch(/commission minimale de 5\s?000 F/);
+    expect(text()).toMatch(/Des produits prêts à vendre, stockés et livrés par ADG/);
     expect(text()).toMatch(/commission minimale de 15\s?000 F/);
     expect(text()).not.toMatch(/b[ée]n[ée]fice/i);
     expect(screen.getByText('Le plus populaire')).toBeVisible();

@@ -40,6 +40,8 @@ export function LabelPage() {
   }
 
   const articles = order.items.reduce((n, i) => n + toDeliver(i), 0);
+  // DEC-184 : le numéro imprimé est celui du WhatsApp du support (même réglage que l'écran).
+  const support = (import.meta.env.VITE_SUPPORT_WHATSAPP ?? '').replace(/\D/g, '');
   return (
     <div className={styles.page}>
       <div className={`${styles.tools} ${styles.noPrint}`}>
@@ -78,7 +80,14 @@ export function LabelPage() {
           {order.carrier.name &&
             ` · ${order.carrier.kind === 'external_carrier' ? 'Transporteur' : 'Livreur'} : ${order.carrier.name}`}
           <br />
-          En cas de problème, appelez Access Digital Groupe en donnant le code {order.code}.
+          En cas de problème, appelez Access Digital Groupe
+          {support && (
+            <>
+              {' '}
+              au <strong>{formatInternational(`+${support}`)}</strong> (WhatsApp)
+            </>
+          )}{' '}
+          en donnant le code {order.code}.
         </div>
       </article>
     </div>
