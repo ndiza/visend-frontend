@@ -49,6 +49,15 @@ describe('Page publique', () => {
     );
   });
 
+  it('montre le prix d’entrée près du bouton principal', async () => {
+    renderHome({ status: 200, body: HOME });
+    const link = await screen.findByRole('link', { name: 'Comparer les abonnements' });
+    expect(link).toHaveAttribute('href', '/tarifs');
+    expect(link.parentElement?.textContent?.replace(/\s+/g, ' ')).toMatch(
+      /Abonnement à partir de 9\s?900 F.* par mois/,
+    );
+  });
+
   // --- L1-F-01 : aucune section « produits », même rendue, aucun carrousel, aucun bloc vide --
   it("L1-F-01 : n'affiche aucune section produits, aucun carrousel, aucun bloc vide", async () => {
     renderHome({ status: 200, body: HOME });
