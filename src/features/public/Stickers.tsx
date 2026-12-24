@@ -122,7 +122,7 @@ export function Reveal({
   as?: 'div' | 'section' | 'ul' | 'ol';
   label?: string | undefined;
 }) {
-  const [ref, visible] = useInView<HTMLElement>(0.15);
+  const [ref, visible] = useInView<HTMLElement>();
   return (
     <Tag
       ref={ref as never}
