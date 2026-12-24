@@ -10,6 +10,7 @@ import { HeroScene } from './HeroScene';
 import { Icon } from './icons';
 import { Marquee } from './Marquee';
 import { Burst, IconSticker, ParcelSticker, Reveal } from './Stickers';
+import { TrustSection } from './TrustSection';
 import { usePublicHome } from './usePublicHome';
 import styles from './Public.module.css';
 import home from './PublicHome.module.css';
@@ -34,6 +35,12 @@ export function PublicHomePage() {
           <div className={styles.actions}>
             <CtaLink to="/inscription">Créer mon compte vendeur</CtaLink>
           </div>
+          {cheapest !== null && (
+            <p className={home.heroPrice}>
+              Abonnement à partir de <strong>{formatXof(cheapest)}</strong> par mois.{' '}
+              <Link to="/tarifs">Comparer les abonnements</Link>
+            </p>
+          )}
           <ul className={styles.reassure}>
             {HERO_POINTS.map((point) => (
               <li key={point}>
@@ -135,6 +142,8 @@ export function PublicHomePage() {
         <Tracks />
         <MoreLink to="/comment-ca-marche">Tout savoir sur le fonctionnement</MoreLink>
       </section>
+
+      <TrustSection />
 
       {failed && <Unavailable />}
 

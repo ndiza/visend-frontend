@@ -99,9 +99,13 @@ function CountUp({ value, run }: { value: number; run: boolean }) {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
     if (!run || reduced || value === 0) return;
     let frame = 0;
-    const start = performance.now();
+    // Le départ est l'heure de la première image. `performance.now()` pris ici peut être plus
+    // récent que l'heure que le navigateur passe aux images suivantes (onglet en arrière-plan,
+    // téléphone lent) : l'avancement devenait négatif et la page affichait « -25 » ou « -31 ».
+    let start: number | null = null;
     const tick = (now: number) => {
-      const t = Math.min((now - start) / 1100, 1);
+      start ??= now;
+      const t = Math.min(Math.max((now - start) / 1100, 0), 1);
       setProgress(t);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
@@ -119,7 +123,7 @@ function CountUp({ value, run }: { value: number; run: boolean }) {
  * Digital Groupe paie tous les retours, tout le temps.
  */
 export function FactsBand({ levels }: { levels: number | null }) {
-  const [ref, visible] = useInView<HTMLDivElement>(0.4);
+  const [ref, visible] = useInView<HTMLDivElement>();
   const counted = [
     ...(levels ? [{ value: levels, unit: '', label: 'niveaux d’abonnement' }] : []),
     { value: 5, unit: ' jours', label: 'de rappel avant l’échéance de votre abonnement' },

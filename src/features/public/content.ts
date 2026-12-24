@@ -355,3 +355,23 @@ export const SPECIAL_CASES = [
     a: 'Vous l’annulez vous-même tant qu’elle n’est pas en préparation. Ensuite, contactez-nous.',
   },
 ];
+
+/**
+ * Section « Ils vendent avec nous » de l'accueil. À remplir uniquement avec du vrai : vrais
+ * vendeurs (avec leur accord), vrai nombre, vraies photos. Rien n'est inventé ici.
+ * - `sellers` : nombre de vendeurs actifs, ou `null` pour ne pas l'afficher.
+ * - `testimonials` : citations de vendeurs, telles qu'ils les ont dites.
+ * - `photos` : fichiers placés dans `public/confiance/` (équipe, entrepôt), avec un texte
+ *   qui décrit la photo pour les lecteurs d'écran.
+ * Tant que les trois sont vides, la section n'apparaît pas sur le site. En développement
+ * (`npm run dev`), des cadres « À remplir » montrent où chaque élément ira.
+ */
+export const TRUST: {
+  sellers: number | null;
+  testimonials: { quote: string; name: string; city: string }[];
+  photos: { src: string; alt: string }[];
+} = {
+  sellers: null,
+  testimonials: [],
+  photos: [],
+};

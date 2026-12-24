@@ -1,0 +1,66 @@
+/* ---------- Section « Ils vendent avec nous » ---------- */
+.count {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 1.15rem;
+}
+
+.count strong {
+  color: var(--color-text-primary);
+  font-size: 2.2rem;
+  letter-spacing: -0.02em;
+}
+
+.quotes,
+.photos,
+.slots {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quote {
+  margin: 0;
+}
+
+.quote p {
+  color: var(--color-text-primary);
+  font-size: 1.05rem;
+}
+
+.author {
+  font-size: 0.92rem;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+/* Emplacement à remplir (visible seulement en développement). */
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5);
+  border: 2px dashed var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+@media (width >= 720px) {
+  .quotes,
+  .slots {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .photos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
