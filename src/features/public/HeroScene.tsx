@@ -1,4 +1,3 @@
-import { Logo } from '../../shared/ui';
 import { Icon } from './icons';
 import type { IconName } from './icons';
 import styles from './HeroScene.module.css';
@@ -14,14 +13,15 @@ const TILES: { icon: IconName; title: string; text: string; pos: string }[] = [
 ];
 
 /**
- * L'écran du téléphone : le parcours d'une commande, tel que le vendeur le suit dans l'appli.
- * DEC-164 : aucun produit sur la page publique, donc ni photo, ni nom, ni prix d'article ici.
+ * L'écran du téléphone : le catalogue tel que le vendeur le voit dans l'appli. Illustration
+ * dessinée en CSS, demandée par la fondatrice (24-25 déc. 2026) : articles types, sans prix ni
+ * stock. Aucune donnée produit ne vient de l'API ici (DEC-164 reste vraie pour les données).
  */
-const ORDERS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'chat', title: 'Commande reçue', text: 'Partagée sur WhatsApp' },
-  { icon: 'bag', title: 'Préparée', text: 'À l’entrepôt' },
-  { icon: 'truck', title: 'Livrée', text: 'Paiement encaissé' },
-  { icon: 'wallet', title: 'Commission', text: 'Versée sur Wave' },
+const PRODUCTS: { icon: IconName; name: string; tone: string }[] = [
+  { icon: 'bag', name: 'Sac en cuir', tone: 'p1' },
+  { icon: 'clock', name: 'Montre élégante', tone: 'p2' },
+  { icon: 'sparkles', name: 'Soin visage', tone: 'p3' },
+  { icon: 'box', name: 'Coffret cadeau', tone: 'p4' },
 ];
 
 /**
@@ -38,24 +38,29 @@ export function HeroScene() {
         <div className={styles.phone}>
           <div className={styles.screen}>
             <div className={styles.notch} />
-            <div className={styles.appTop}>
-              <Logo size={22} />
+            <div className={styles.catHead}>
+              <strong>Catalogue</strong>
+              <span className={styles.catBadge}>Nouveautés</span>
             </div>
-            <p className={styles.appTitle}>Mes commandes</p>
-            {ORDERS.map((order) => (
-              <div key={order.title} className={styles.order}>
-                <span className={styles.orderIcon}>
-                  <Icon name={order.icon} size={14} />
-                </span>
-                <span className={styles.orderText}>
-                  <strong>{order.title}</strong>
-                  <small>{order.text}</small>
-                </span>
-                <span className={styles.orderCheck}>
-                  <Icon name="check" size={12} />
-                </span>
-              </div>
-            ))}
+            <div className={styles.search}>
+              <span className={styles.searchDot} />
+              Rechercher un produit
+            </div>
+            <div className={styles.grid}>
+              {PRODUCTS.map((product) => (
+                <div key={product.name} className={styles.product}>
+                  <span className={`${styles.productArt} ${styles[product.tone]}`}>
+                    <Icon name={product.icon} size={22} />
+                  </span>
+                  <strong>{product.name}</strong>
+                  <small>Prêt à vendre</small>
+                </div>
+              ))}
+            </div>
+            <div className={styles.share}>
+              <Icon name="chat" size={12} />
+              Partager sur WhatsApp
+            </div>
             <div className={styles.sweep} />
           </div>
         </div>

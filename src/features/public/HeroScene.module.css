@@ -69,9 +69,9 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 4%;
+  gap: 3.5%;
   height: 100%;
-  padding: 24% 8% 8%;
+  padding: 22% 8% 8%;
   border-radius: 27px;
   background: linear-gradient(180deg, #f6f7f4, #e9ece7);
 }
@@ -87,74 +87,118 @@
   transform: translateX(-50%);
 }
 
-.appTop {
+/* ---------- Écran « Catalogue » ---------- */
+.catHead {
   display: flex;
-}
-
-.appTop span {
-  font-size: 13px;
-}
-
-.appTitle {
-  margin: 0;
+  align-items: center;
+  justify-content: space-between;
   color: var(--color-text-primary);
-  font-size: 0.72rem;
+}
+
+.catHead strong {
+  font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
-/* Une étape de la commande : icône, deux lignes nettes, coche verte. */
-.order {
+.catBadge {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 0.5rem;
+  font-weight: 700;
+}
+
+.search {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 7px;
-  border-radius: 11px;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 10px -6px rgb(17 19 17 / 25%);
+  color: var(--color-text-muted);
+  font-size: 0.52rem;
+}
+
+.searchDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* Une fiche produit : visuel coloré, nom net, mention « Prêt à vendre ». */
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 10px;
   background: #fff;
   box-shadow: 0 6px 14px -8px rgb(17 19 17 / 30%);
   color: var(--color-text-primary);
   line-height: 1.15;
 }
 
-.orderIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent-strong);
-}
-
-.orderText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.orderText strong {
-  font-size: 0.62rem;
-}
-
-.orderText small {
+.product strong {
   overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: 0.55rem;
+  font-size: 0.54rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.orderCheck {
+.product small {
+  color: var(--color-accent-strong);
+  font-size: 0.48rem;
+  font-weight: 600;
+}
+
+.productArt {
   display: grid;
-  flex: none;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: var(--color-accent);
+  aspect-ratio: 1;
+  margin-bottom: 2px;
+  border-radius: 7px;
   color: #fff;
+}
+
+.productArt svg {
+  filter: drop-shadow(0 3px 4px rgb(17 19 17 / 25%));
+}
+
+.p1 {
+  background: linear-gradient(145deg, #d9a066, #a8683a);
+}
+.p2 {
+  background: linear-gradient(145deg, #2b2f2c, #0d0f0d);
+}
+.p3 {
+  background: linear-gradient(145deg, #f2a9b9, #c96682);
+}
+.p4 {
+  background: linear-gradient(145deg, #2ec48c, #0b8a5c);
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 999px;
+  background: #111311;
+  color: #fff;
+  font-size: 0.54rem;
+  font-weight: 700;
 }
 
 /* Reflet qui balaie l'écran. */
