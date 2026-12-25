@@ -7,12 +7,8 @@ import { Icon } from './icons';
 import type { IconName } from './icons';
 import styles from './HeroScene.module.css';
 
-/** Les carrés flottants : chacun résume une chose que la plateforme fait pour le vendeur. */
+/** Les deux carrés du bas : paiement et livraison, ce que la plateforme fait pour le vendeur. */
 const TILES: { icon: IconName; title: string; text: string; pos: string }[] = [
-  { icon: 'box', title: 'Catalogue', text: 'Prêt à vendre', pos: 't1' },
-  { icon: 'cart', title: 'Commandes', text: 'Gérées pour vous', pos: 't2' },
-  { icon: 'warehouse', title: 'Stockage', text: 'Et gestion du stock', pos: 't3' },
-  { icon: 'bag', title: 'Préparation', text: 'Des commandes', pos: 't4' },
   { icon: 'wallet', title: 'Paiement sécurisé', text: 'Wave · Orange Money', pos: 't5' },
   { icon: 'truck', title: 'Livraison', text: 'Partout au Sénégal', pos: 't6' },
 ];
@@ -29,9 +25,17 @@ const PRODUCTS: { src: string; name: string }[] = [
   { src: iphone, name: 'iPhone' },
 ];
 
+/** Les produits qui « sortent » de l'écran puis flottent autour du téléphone. */
+const POPS: { src: string; pos: string }[] = [
+  { src: casque, pos: 'o1' },
+  { src: enceinte, pos: 'o2' },
+  { src: ecouteurs, pos: 'o3' },
+  { src: iphone, pos: 'o4' },
+];
+
 /**
- * Illustration animée de l'accueil : téléphone incliné en 3D, carrés de verre qui flottent
- * autour, reflet de lumière. Entièrement en CSS (pas de vidéo), immobile si l'utilisateur a
+ * Illustration animée de l'accueil : téléphone incliné en 3D, produits qui sortent de l'écran
+ * puis flottent autour, reflet de lumière. Entièrement en CSS (pas de vidéo), immobile si l'utilisateur a
  * réduit les animations. Purement décorative : le texte de la page porte le sens.
  */
 export function HeroScene() {
@@ -76,6 +80,11 @@ export function HeroScene() {
             </div>
           </div>
         </div>
+        {POPS.map((pop) => (
+          <div key={pop.pos} className={`${styles.pop} ${styles[pop.pos]}`}>
+            <img src={pop.src} alt="" />
+          </div>
+        ))}
         {TILES.map((tile) => (
           <div key={tile.title} className={`${styles.tile} ${styles[tile.pos]}`}>
             <span className={styles.tileIcon}>

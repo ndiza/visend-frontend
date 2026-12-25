@@ -332,6 +332,52 @@
   color: #2ec48c;
 }
 
+/* ---------- Produits qui sortent de l'écran ---------- */
+.pop {
+  position: absolute;
+  width: 24%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 18px;
+  background: #111311;
+  box-shadow: 0 22px 40px -18px rgb(17 19 17 / 55%);
+  transform: var(--to);
+}
+
+.pop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Place finale de chaque produit (--to) et point de départ, au centre de l'écran (--from). */
+.o1 {
+  top: 2%;
+  left: 2%;
+  --to: translateZ(70px) rotateZ(-8deg);
+  --from: translate(150%, 140%) scale(0.3);
+}
+.o2 {
+  top: 0;
+  right: 0;
+  --to: translateZ(110px) rotateZ(7deg);
+  --from: translate(-150%, 150%) scale(0.3);
+}
+.o3 {
+  top: 40%;
+  left: -3%;
+  --to: translateZ(130px) rotateZ(-5deg);
+  --from: translate(190%, 20%) scale(0.3);
+}
+.o4 {
+  top: 36%;
+  right: -4%;
+  --to: translateZ(50px) rotateZ(8deg);
+  --from: translate(-190%, 30%) scale(0.3);
+}
+
 /* Position et profondeur de chaque carré autour du téléphone. */
 .t1 {
   top: 4%;
@@ -385,6 +431,11 @@
 }
 
 @media (width < 420px) {
+  .pop {
+    border-width: 2px;
+    border-radius: 12px;
+  }
+
   .tile {
     min-width: 0;
     padding: 8px 10px;
@@ -431,6 +482,27 @@
     animation-delay: -3.2s;
   }
 
+  /* Chaque produit jaillit de l'écran, l'un après l'autre, puis flotte. */
+  .pop {
+    animation:
+      pop-out 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.25) both,
+      tile-float 6s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s), calc(var(--d, 0s) + 0.9s);
+  }
+
+  .o1 {
+    --d: 0.3s;
+  }
+  .o2 {
+    --d: 0.55s;
+  }
+  .o3 {
+    --d: 0.8s;
+  }
+  .o4 {
+    --d: 1.05s;
+  }
+
   .sweep {
     animation: screen-sweep 5s ease-in-out infinite;
   }
@@ -449,6 +521,17 @@
   }
   100% {
     transform: rotateX(12deg) rotateY(18deg);
+  }
+}
+
+@keyframes pop-out {
+  from {
+    opacity: 0;
+    transform: var(--from) var(--to);
+  }
+  to {
+    opacity: 1;
+    transform: var(--to);
   }
 }
 
