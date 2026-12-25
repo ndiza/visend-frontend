@@ -36,32 +36,44 @@ export function HeroScene() {
       <div className={styles.window} />
       <div className={styles.rig}>
         <div className={styles.phone}>
-          <div className={styles.screen}>
-            <div className={styles.notch} />
-            <div className={styles.catHead}>
-              <strong>Catalogue</strong>
-              <span className={styles.catBadge}>Nouveautés</span>
+          <div className={styles.bezel}>
+            <div className={styles.screen}>
+              <div className={styles.notch} />
+              <div className={styles.status}>
+                <span>9:41</span>
+                <span className={styles.statusIcons}>
+                  <i />
+                  <i />
+                  <i />
+                  <span className={styles.battery} />
+                </span>
+              </div>
+              <div className={styles.catHead}>
+                <strong>Catalogue</strong>
+                <span className={styles.catBadge}>Nouveautés</span>
+              </div>
+              <div className={styles.search}>
+                <span className={styles.searchDot} />
+                Rechercher un produit
+              </div>
+              <div className={styles.grid}>
+                {PRODUCTS.map((product) => (
+                  <div key={product.name} className={styles.product}>
+                    <span className={`${styles.productArt} ${styles[product.tone]}`}>
+                      <Icon name={product.icon} size={22} />
+                    </span>
+                    <strong>{product.name}</strong>
+                    <small>Prêt à vendre</small>
+                  </div>
+                ))}
+              </div>
+              <div className={styles.share}>
+                <Icon name="chat" size={12} />
+                Partager sur WhatsApp
+              </div>
+              <div className={styles.homeBar} />
+              <div className={styles.sweep} />
             </div>
-            <div className={styles.search}>
-              <span className={styles.searchDot} />
-              Rechercher un produit
-            </div>
-            <div className={styles.grid}>
-              {PRODUCTS.map((product) => (
-                <div key={product.name} className={styles.product}>
-                  <span className={`${styles.productArt} ${styles[product.tone]}`}>
-                    <Icon name={product.icon} size={22} />
-                  </span>
-                  <strong>{product.name}</strong>
-                  <small>Prêt à vendre</small>
-                </div>
-              ))}
-            </div>
-            <div className={styles.share}>
-              <Icon name="chat" size={12} />
-              Partager sur WhatsApp
-            </div>
-            <div className={styles.sweep} />
           </div>
         </div>
         {TILES.map((tile) => (

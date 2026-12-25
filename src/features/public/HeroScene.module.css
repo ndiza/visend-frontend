@@ -48,20 +48,111 @@
   transform: rotateX(10deg) rotateY(-14deg);
 }
 
+/* Téléphone réaliste : cadre métal, bordure noire autour de l'écran, boutons sur les côtés. */
 .phone {
   position: absolute;
   top: 12%;
   left: 29%;
   width: 42%;
-  aspect-ratio: 9 / 18.5;
-  padding: 2.4%;
-  border-radius: 34px;
-  background: linear-gradient(145deg, #3a3f3b, #0d0f0d 45%, #1e221f);
+  aspect-ratio: 9 / 19;
+  padding: 1.1%;
+  border-radius: 38px;
+  background: linear-gradient(135deg, #e9ebe8, #8d928e 22%, #f4f5f3 48%, #7c817d 74%, #d7dad6);
   box-shadow:
-    inset 0 0 0 1.5px rgb(255 255 255 / 18%),
-    0 30px 60px -20px rgb(17 19 17 / 55%);
+    inset 0 0 0 1px rgb(255 255 255 / 55%),
+    0 2px 0 rgb(255 255 255 / 30%),
+    0 34px 60px -22px rgb(17 19 17 / 60%);
   transform: rotateZ(-9deg) translateZ(0);
   transform-style: preserve-3d;
+}
+
+/* Bordure noire entre le métal et l'écran. */
+.bezel {
+  height: 100%;
+  padding: 3.2%;
+  border-radius: 34px;
+  background: #050605;
+}
+
+/* Boutons : volume à gauche, marche/arrêt à droite. */
+.phone::before,
+.phone::after {
+  content: '';
+  position: absolute;
+  width: 2.2%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #6f746f, #d9dcd8);
+}
+
+.phone::before {
+  top: 20%;
+  left: -1.6%;
+  height: 16%;
+  box-shadow: 0 -9% 0 #8d928e;
+}
+
+.phone::after {
+  top: 26%;
+  right: -1.6%;
+  height: 11%;
+}
+
+/* Heure, réseau et batterie en haut de l'écran. */
+.status {
+  position: absolute;
+  top: 3.6%;
+  left: 9%;
+  right: 9%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-text-primary);
+  font-size: 0.5rem;
+  font-weight: 700;
+}
+
+.statusIcons {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.statusIcons i {
+  width: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.statusIcons i:nth-child(1) {
+  height: 3px;
+}
+.statusIcons i:nth-child(2) {
+  height: 4.5px;
+}
+.statusIcons i:nth-child(3) {
+  height: 6px;
+}
+
+.battery {
+  width: 13px;
+  height: 6px;
+  margin-left: 3px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: linear-gradient(90deg, currentColor 70%, transparent 70%) content-box;
+  padding: 1px;
+}
+
+/* Barre d'accueil en bas de l'écran. */
+.homeBar {
+  position: absolute;
+  bottom: 1.6%;
+  left: 50%;
+  width: 34%;
+  height: 3px;
+  border-radius: 999px;
+  background: #111311;
+  transform: translateX(-50%);
 }
 
 .screen {
@@ -71,17 +162,17 @@
   flex-direction: column;
   gap: 3.5%;
   height: 100%;
-  padding: 22% 8% 8%;
-  border-radius: 27px;
+  padding: 22% 8% 9%;
+  border-radius: 29px;
   background: linear-gradient(180deg, #f6f7f4, #e9ece7);
 }
 
 .notch {
   position: absolute;
-  top: 3.5%;
+  top: 2.6%;
   left: 50%;
-  width: 34%;
-  height: 4.5%;
+  width: 30%;
+  height: 4%;
   border-radius: 999px;
   background: #0d0f0d;
   transform: translateX(-50%);
