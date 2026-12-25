@@ -48,20 +48,111 @@
   transform: rotateX(10deg) rotateY(-14deg);
 }
 
+/* Téléphone réaliste : cadre métal, bordure noire autour de l'écran, boutons sur les côtés. */
 .phone {
   position: absolute;
   top: 12%;
   left: 29%;
   width: 42%;
-  aspect-ratio: 9 / 18.5;
-  padding: 2.4%;
-  border-radius: 34px;
-  background: linear-gradient(145deg, #3a3f3b, #0d0f0d 45%, #1e221f);
+  aspect-ratio: 9 / 19;
+  padding: 1.1%;
+  border-radius: 38px;
+  background: linear-gradient(135deg, #e9ebe8, #8d928e 22%, #f4f5f3 48%, #7c817d 74%, #d7dad6);
   box-shadow:
-    inset 0 0 0 1.5px rgb(255 255 255 / 18%),
-    0 30px 60px -20px rgb(17 19 17 / 55%);
+    inset 0 0 0 1px rgb(255 255 255 / 55%),
+    0 2px 0 rgb(255 255 255 / 30%),
+    0 34px 60px -22px rgb(17 19 17 / 60%);
   transform: rotateZ(-9deg) translateZ(0);
   transform-style: preserve-3d;
+}
+
+/* Bordure noire entre le métal et l'écran. */
+.bezel {
+  height: 100%;
+  padding: 3.2%;
+  border-radius: 34px;
+  background: #050605;
+}
+
+/* Boutons : volume à gauche, marche/arrêt à droite. */
+.phone::before,
+.phone::after {
+  content: '';
+  position: absolute;
+  width: 2.2%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #6f746f, #d9dcd8);
+}
+
+.phone::before {
+  top: 20%;
+  left: -1.6%;
+  height: 16%;
+  box-shadow: 0 -9% 0 #8d928e;
+}
+
+.phone::after {
+  top: 26%;
+  right: -1.6%;
+  height: 11%;
+}
+
+/* Heure, réseau et batterie en haut de l'écran. */
+.status {
+  position: absolute;
+  top: 3.6%;
+  left: 9%;
+  right: 9%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-text-primary);
+  font-size: 0.5rem;
+  font-weight: 700;
+}
+
+.statusIcons {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.statusIcons i {
+  width: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.statusIcons i:nth-child(1) {
+  height: 3px;
+}
+.statusIcons i:nth-child(2) {
+  height: 4.5px;
+}
+.statusIcons i:nth-child(3) {
+  height: 6px;
+}
+
+.battery {
+  width: 13px;
+  height: 6px;
+  margin-left: 3px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: linear-gradient(90deg, currentColor 70%, transparent 70%) content-box;
+  padding: 1px;
+}
+
+/* Barre d'accueil en bas de l'écran. */
+.homeBar {
+  position: absolute;
+  bottom: 1.6%;
+  left: 50%;
+  width: 34%;
+  height: 3px;
+  border-radius: 999px;
+  background: #111311;
+  transform: translateX(-50%);
 }
 
 .screen {
@@ -69,92 +160,110 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 4%;
+  gap: 3.5%;
   height: 100%;
-  padding: 24% 8% 8%;
-  border-radius: 27px;
+  padding: 22% 8% 9%;
+  border-radius: 29px;
   background: linear-gradient(180deg, #f6f7f4, #e9ece7);
 }
 
 .notch {
   position: absolute;
-  top: 3.5%;
+  top: 2.6%;
   left: 50%;
-  width: 34%;
-  height: 4.5%;
+  width: 30%;
+  height: 4%;
   border-radius: 999px;
   background: #0d0f0d;
   transform: translateX(-50%);
 }
 
-.appTop {
+/* ---------- Écran « Catalogue » ---------- */
+.catHead {
   display: flex;
-}
-
-.appTop span {
-  font-size: 13px;
-}
-
-.appTitle {
-  margin: 0;
+  align-items: center;
+  justify-content: space-between;
   color: var(--color-text-primary);
-  font-size: 0.72rem;
+}
+
+.catHead strong {
+  font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
-/* Une étape de la commande : icône, deux lignes nettes, coche verte. */
-.order {
+.catBadge {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 0.5rem;
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* Une fiche produit : visuel coloré, nom net, mention « Prêt à vendre ». */
+.product {
   display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 7px;
-  border-radius: 11px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 10px;
   background: #fff;
   box-shadow: 0 6px 14px -8px rgb(17 19 17 / 30%);
   color: var(--color-text-primary);
   line-height: 1.15;
 }
 
-.orderIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent-strong);
-}
-
-.orderText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.orderText strong {
-  font-size: 0.62rem;
-}
-
-.orderText small {
+.product strong {
   overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: 0.55rem;
+  font-size: 0.54rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.orderCheck {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 16px;
-  height: 16px;
+.product small {
+  color: var(--color-accent-strong);
+  font-size: 0.48rem;
+  font-weight: 600;
+}
+
+.productArt {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 2px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #111311;
+}
+
+/* Bandeau « Nouveautés » en haut du catalogue. */
+.banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.15;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 6px 14px -8px rgb(17 19 17 / 35%);
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px;
   border-radius: 999px;
-  background: var(--color-accent);
+  background: #111311;
   color: #fff;
+  font-size: 0.54rem;
+  font-weight: 700;
 }
 
 /* Reflet qui balaie l'écran. */
@@ -223,6 +332,52 @@
   color: #2ec48c;
 }
 
+/* ---------- Produits qui sortent de l'écran ---------- */
+.pop {
+  position: absolute;
+  width: 24%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 18px;
+  background: #111311;
+  box-shadow: 0 22px 40px -18px rgb(17 19 17 / 55%);
+  transform: var(--to);
+}
+
+.pop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Place finale de chaque produit (--to) et point de départ, au centre de l'écran (--from). */
+.o1 {
+  top: 2%;
+  left: 2%;
+  --to: translateZ(70px) rotateZ(-8deg);
+  --from: translate(150%, 140%) scale(0.3);
+}
+.o2 {
+  top: 0;
+  right: 0;
+  --to: translateZ(110px) rotateZ(7deg);
+  --from: translate(-150%, 150%) scale(0.3);
+}
+.o3 {
+  top: 40%;
+  left: -3%;
+  --to: translateZ(130px) rotateZ(-5deg);
+  --from: translate(190%, 20%) scale(0.3);
+}
+.o4 {
+  top: 36%;
+  right: -4%;
+  --to: translateZ(50px) rotateZ(8deg);
+  --from: translate(-190%, 30%) scale(0.3);
+}
+
 /* Position et profondeur de chaque carré autour du téléphone. */
 .t1 {
   top: 4%;
@@ -276,6 +431,11 @@
 }
 
 @media (width < 420px) {
+  .pop {
+    border-width: 2px;
+    border-radius: 12px;
+  }
+
   .tile {
     min-width: 0;
     padding: 8px 10px;
@@ -322,6 +482,27 @@
     animation-delay: -3.2s;
   }
 
+  /* Chaque produit jaillit de l'écran, l'un après l'autre, puis flotte. */
+  .pop {
+    animation:
+      pop-out 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.25) both,
+      tile-float 6s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s), calc(var(--d, 0s) + 0.9s);
+  }
+
+  .o1 {
+    --d: 0.3s;
+  }
+  .o2 {
+    --d: 0.55s;
+  }
+  .o3 {
+    --d: 0.8s;
+  }
+  .o4 {
+    --d: 1.05s;
+  }
+
   .sweep {
     animation: screen-sweep 5s ease-in-out infinite;
   }
@@ -340,6 +521,17 @@
   }
   100% {
     transform: rotateX(12deg) rotateY(18deg);
+  }
+}
+
+@keyframes pop-out {
+  from {
+    opacity: 0;
+    transform: var(--from) var(--to);
+  }
+  to {
+    opacity: 1;
+    transform: var(--to);
   }
 }
 
