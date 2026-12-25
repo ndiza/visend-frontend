@@ -201,26 +201,6 @@
   font-weight: 700;
 }
 
-.search {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 8px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 4px 10px -6px rgb(17 19 17 / 25%);
-  color: var(--color-text-muted);
-  font-size: 0.52rem;
-}
-
-.searchDot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid currentColor;
-  border-radius: 999px;
-}
-
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -254,29 +234,23 @@
 }
 
 .productArt {
-  display: grid;
-  place-items: center;
+  display: block;
+  width: 100%;
   aspect-ratio: 1;
   margin-bottom: 2px;
   border-radius: 7px;
-  color: #fff;
+  object-fit: cover;
+  background: #111311;
 }
 
-.productArt svg {
-  filter: drop-shadow(0 3px 4px rgb(17 19 17 / 25%));
-}
-
-.p1 {
-  background: linear-gradient(145deg, #d9a066, #a8683a);
-}
-.p2 {
-  background: linear-gradient(145deg, #2b2f2c, #0d0f0d);
-}
-.p3 {
-  background: linear-gradient(145deg, #f2a9b9, #c96682);
-}
-.p4 {
-  background: linear-gradient(145deg, #2ec48c, #0b8a5c);
+/* Bandeau « Nouveautés » en haut du catalogue. */
+.banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.15;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 6px 14px -8px rgb(17 19 17 / 35%);
 }
 
 .share {

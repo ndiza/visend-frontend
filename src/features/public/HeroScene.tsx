@@ -1,3 +1,8 @@
+import casque from '../../assets/catalogue/casque.jpg';
+import collection from '../../assets/catalogue/collection.jpg';
+import ecouteurs from '../../assets/catalogue/ecouteurs.jpg';
+import enceinte from '../../assets/catalogue/enceinte.jpg';
+import iphone from '../../assets/catalogue/iphone.jpg';
 import { Icon } from './icons';
 import type { IconName } from './icons';
 import styles from './HeroScene.module.css';
@@ -13,15 +18,15 @@ const TILES: { icon: IconName; title: string; text: string; pos: string }[] = [
 ];
 
 /**
- * L'écran du téléphone : le catalogue tel que le vendeur le voit dans l'appli. Illustration
- * dessinée en CSS, demandée par la fondatrice (24-25 déc. 2026) : articles types, sans prix ni
- * stock. Aucune donnée produit ne vient de l'API ici (DEC-164 reste vraie pour les données).
+ * L'écran du téléphone : le catalogue tel que le vendeur le voit dans l'appli, avec de vraies
+ * photos de produits vendus par Access Digital Groupe (fournies par la fondatrice, 25 déc. 2026).
+ * Images fixes, sans prix ni stock : aucune donnée produit ne vient de l'API ici (DEC-164).
  */
-const PRODUCTS: { icon: IconName; name: string; tone: string }[] = [
-  { icon: 'bag', name: 'Sac en cuir', tone: 'p1' },
-  { icon: 'clock', name: 'Montre élégante', tone: 'p2' },
-  { icon: 'sparkles', name: 'Soin visage', tone: 'p3' },
-  { icon: 'box', name: 'Coffret cadeau', tone: 'p4' },
+const PRODUCTS: { src: string; name: string }[] = [
+  { src: enceinte, name: 'Enceinte JBL' },
+  { src: casque, name: 'Casque boAt' },
+  { src: ecouteurs, name: 'Écouteurs JBL' },
+  { src: iphone, name: 'iPhone' },
 ];
 
 /**
@@ -52,16 +57,11 @@ export function HeroScene() {
                 <strong>Catalogue</strong>
                 <span className={styles.catBadge}>Nouveautés</span>
               </div>
-              <div className={styles.search}>
-                <span className={styles.searchDot} />
-                Rechercher un produit
-              </div>
+              <img className={styles.banner} src={collection} alt="" />
               <div className={styles.grid}>
                 {PRODUCTS.map((product) => (
                   <div key={product.name} className={styles.product}>
-                    <span className={`${styles.productArt} ${styles[product.tone]}`}>
-                      <Icon name={product.icon} size={22} />
-                    </span>
+                    <img className={styles.productArt} src={product.src} alt="" />
                     <strong>{product.name}</strong>
                     <small>Prêt à vendre</small>
                   </div>
