@@ -9,14 +9,9 @@ import { Link } from 'react-router';
  */
 
 const CONTACT_EMAIL = 'contact@accessdigitalgroupe.com';
-const CONTACT_PHONE = '+221 77 182 59 97';
-const CONTACT_PHONE_HREF = 'tel:+221771825997';
 
 /** Lien cliquable vers l'e-mail de contact (mailto), réutilisé dans les trois documents. */
 const emailLink = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
-
-/** Lien cliquable vers le téléphone de contact (tel). */
-const phoneLink = <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>;
 
 export type LegalSection = { id: string; heading: string; body: ReactNode };
 export type LegalDoc = {
@@ -29,7 +24,7 @@ export type LegalDoc = {
 /** « Conditions générales d'utilisation et de vente », page /conditions. */
 export const TERMS: LegalDoc = {
   title: 'Conditions générales d’utilisation et de vente',
-  updatedAt: '2026-12-17',
+  updatedAt: '2026-12-26',
   lead: (
     <>
       Access Digital Groupe (« la plateforme », « nous ») édite le site accessdigitalgroupe.com et
@@ -117,8 +112,8 @@ export const TERMS: LegalDoc = {
           <h3>4.2 Paiement de l’abonnement</h3>
           <p>
             Vous payez votre abonnement en ligne, par carte, Wave ou Orange Money via notre
-            prestataire de paiement (MoneyFusion), ou en envoyant votre paiement à notre équipe qui
-            active votre abonnement manuellement.
+            prestataire de paiement, ou en envoyant votre paiement à notre équipe qui active votre
+            abonnement manuellement.
           </p>
           <p>
             Les frais prélevés par le prestataire de paiement en ligne sont à votre charge, en plus
@@ -193,7 +188,7 @@ export const TERMS: LegalDoc = {
           </p>
           <p>
             Les informations obligatoires sur le client final sont : nom, téléphone, ville, quartier
-            ou adresse, et un point de repère. Vous pouvez aussi indiquer un deuxième téléphone, un
+            ou adresse. Vous pouvez aussi indiquer un point de repère, un deuxième téléphone, un
             commentaire et un créneau de livraison souhaité.
           </p>
           <p>
@@ -477,7 +472,7 @@ export const TERMS: LegalDoc = {
 /** Politique de confidentialité, page /confidentialite. */
 export const PRIVACY: LegalDoc = {
   title: 'Politique de confidentialité',
-  updatedAt: '2026-12-17',
+  updatedAt: '2026-12-26',
   lead: (
     <>
       Comment Access Digital Groupe utilise et protège vos données personnelles, sur
@@ -522,7 +517,7 @@ export const PRIVACY: LegalDoc = {
             </div>
             <div>
               <dt>Mot de passe</dt>
-              <dd>Connexion (stocké de façon chiffrée, jamais en clair)</dd>
+              <dd>Connexion</dd>
             </div>
             <div>
               <dt>Numéro Wave ou Orange Money</dt>
@@ -576,9 +571,8 @@ export const PRIVACY: LegalDoc = {
           <h3>2.4 Données techniques</h3>
           <ul>
             <li>
-              Un identifiant de session et un jeton de sécurité (CSRF), nécessaires pour rester
-              connecté en toute sécurité. Ils sont supprimés à la déconnexion ou à l’expiration de
-              la session.
+              Des cookies strictement nécessaires à la connexion et à la sécurité du site. Ils sont
+              supprimés à la déconnexion ou à l’expiration de la session.
             </li>
             <li>
               Un repère local, sur votre appareil, pour retenir quelles notifications vous avez déjà
@@ -641,15 +635,15 @@ export const PRIVACY: LegalDoc = {
             </dd>
           </div>
           <div>
-            <dt>MoneyFusion (paiement des abonnements)</dt>
+            <dt>Prestataire de paiement des abonnements</dt>
             <dd>Numéro de paiement utilisé, montant, référence de commande</dd>
           </div>
           <div>
-            <dt>Brevo (envoi des e-mails)</dt>
+            <dt>Prestataire d’envoi des e-mails</dt>
             <dd>Adresse e-mail, contenu du message envoyé</dd>
           </div>
           <div>
-            <dt>Hébergeur (Contabo)</dt>
+            <dt>Hébergeur</dt>
             <dd>L’ensemble des données stockées sur nos serveurs</dd>
           </div>
         </dl>
@@ -665,19 +659,11 @@ export const PRIVACY: LegalDoc = {
           </p>
           <ul>
             <li>
-              <strong>Contabo</strong> (hébergement de la plateforme et de la base de données) :
-              Allemagne, Union européenne ;
+              hébergement de la plateforme et de la base de données : Allemagne (Union européenne) ;
             </li>
-            <li>
-              <strong>Brevo</strong> (envoi des e-mails) : France ;
-            </li>
-            <li>
-              <strong>MoneyFusion</strong> (paiement des abonnements) : Côte d’Ivoire (siège à
-              Abidjan) ; MoneyFusion est édité par la société SC DIGIT@L ;
-            </li>
-            <li>
-              <strong>OVHcloud</strong> (nom de domaine et messagerie e-mail de l’équipe) : France.
-            </li>
+            <li>envoi des e-mails : France ;</li>
+            <li>paiement des abonnements : Côte d’Ivoire ;</li>
+            <li>nom de domaine et messagerie e-mail de l’équipe : France.</li>
           </ul>
           <p>
             La loi n° 2008-12 encadre les transferts de données personnelles hors du Sénégal. Nous
@@ -721,20 +707,10 @@ export const PRIVACY: LegalDoc = {
       heading: '7. Sécurité',
       body: (
         <>
-          <p>Nous protégeons vos données par :</p>
-          <ul>
-            <li>une connexion chiffrée (HTTPS) sur tout le site ;</li>
-            <li>des mots de passe stockés de façon chiffrée, jamais en clair ;</li>
-            <li>
-              une isolation stricte entre vendeurs : vous n’avez jamais accès aux données d’un autre
-              vendeur ;
-            </li>
-            <li>des sauvegardes régulières, chiffrées ;</li>
-            <li>
-              un journal qui garde la trace des actions importantes de notre équipe, pour prévenir
-              les abus internes.
-            </li>
-          </ul>
+          <p>
+            Nous appliquons des mesures de sécurité adaptées pour protéger vos données, et chaque
+            vendeur n’a jamais accès aux données d’un autre vendeur.
+          </p>
         </>
       ),
     },
@@ -810,7 +786,7 @@ export const PRIVACY: LegalDoc = {
 /** Mentions légales, page /mentions-legales. */
 export const MENTIONS: LegalDoc = {
   title: 'Mentions légales',
-  updatedAt: '2026-12-17',
+  updatedAt: '2026-12-26',
   lead: (
     <>
       Conformément à la loi sénégalaise n° 2008-08 du 25 janvier 2008 sur les transactions
@@ -856,57 +832,8 @@ export const MENTIONS: LegalDoc = {
             <dd>Zone de captage, arrêt 83, Dakar (Sénégal)</dd>
           </div>
           <div>
-            <dt>Numéro de téléphone</dt>
-            <dd>{phoneLink}</dd>
-          </div>
-          <div>
             <dt>Adresse e-mail de contact</dt>
             <dd>{emailLink}</dd>
-          </div>
-        </dl>
-      ),
-    },
-    {
-      id: 'directeur-de-la-publication',
-      heading: 'Directeur de la publication',
-      body: <p>El Hadji Moussa Faye, président du GIE</p>,
-    },
-    {
-      id: 'hebergement',
-      heading: 'Hébergement',
-      body: (
-        <>
-          <p>Le site et l’application sont hébergés par :</p>
-          <p>
-            <strong>Contabo GmbH</strong>
-            <br />
-            Aschauer Str. 32, 81549 Munich, Allemagne
-            <br />
-            Site : <a href="https://contabo.com">contabo.com</a>
-          </p>
-          <p>Le nom de domaine accessdigitalgroupe.com est enregistré auprès de :</p>
-          <p>
-            <strong>OVH SAS</strong>
-            <br />
-            2 rue Kellermann, 59100 Roubaix, France
-            <br />
-            Site : <a href="https://ovhcloud.com">ovhcloud.com</a>
-          </p>
-        </>
-      ),
-    },
-    {
-      id: 'prestataires-associes',
-      heading: 'Prestataires associés au service',
-      body: (
-        <dl>
-          <div>
-            <dt>Paiement en ligne des abonnements</dt>
-            <dd>MoneyFusion</dd>
-          </div>
-          <div>
-            <dt>Envoi des e-mails</dt>
-            <dd>Brevo (Sendinblue SAS, France)</dd>
           </div>
         </dl>
       ),

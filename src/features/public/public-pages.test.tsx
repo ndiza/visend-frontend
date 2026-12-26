@@ -171,21 +171,26 @@ describe('Pages publiques', () => {
   });
 
   // --- Textes juridiques (docs/legal/), validés par le fondateur ------------------------------
-  it('les mentions légales identifient l’éditeur, le NINEA, le RCCM et l’hébergeur', () => {
+  // Réduites au minimum (choix du fondateur du 26/12/2026) : ni téléphone, ni directeur de la
+  // publication, ni nom d'hébergeur ou de prestataire, ni détail technique de sécurité.
+  it('les mentions légales identifient l’éditeur (NINEA, RCCM), sans téléphone ni hébergeur', () => {
     renderAt('/mentions-legales');
     expect(text()).toMatch(/012818607/); // NINEA
     expect(text()).toMatch(/SN DKR 2026 C 5130/); // RCCM
-    expect(text()).toMatch(/Contabo/);
-    expect(text()).toMatch(/Dernière mise à jour.*17 décembre 2026/);
+    expect(text()).not.toMatch(/Contabo|OVH|MoneyFusion|Brevo/);
+    expect(text()).not.toMatch(/77 182 59 97|Directeur de la publication|El Hadji/);
+    expect(text()).toMatch(/Dernière mise à jour.*26 décembre 2026/);
     expect(text()).not.toMatch(/\[À COMPLÉTER|\[À DÉCIDER/);
   });
 
-  it('la politique de confidentialité donne les durées de conservation, le délai de 30 jours et le pays de MoneyFusion', () => {
+  it('la politique de confidentialité donne les durées, le délai de 30 jours et les pays, sans nommer les prestataires', () => {
     renderAt('/confidentialite');
     expect(text()).toMatch(/3 ans.*après sa fermeture/);
     expect(text()).toMatch(/10 ans/);
     expect(text()).toMatch(/délai de 30 jours/);
-    expect(text()).toMatch(/MoneyFusion.*Côte d’Ivoire/);
+    expect(text()).toMatch(/paiement des abonnements : Côte d’Ivoire/);
+    expect(text()).not.toMatch(/Contabo|OVH|MoneyFusion|Brevo|DIGIT@L/);
+    expect(text()).not.toMatch(/CSRF|stockés de façon chiffrée/);
     expect(text()).not.toMatch(/\[À COMPLÉTER|\[À DÉCIDER/);
   });
 
@@ -207,15 +212,11 @@ describe('Pages publiques', () => {
     }
   });
 
-  it('les liens de contact des pages juridiques sont cliquables (mailto, tel)', () => {
+  it('le lien de contact des pages juridiques est cliquable (mailto)', () => {
     renderAt('/mentions-legales');
     expect(
       screen.getAllByRole('link', { name: 'contact@accessdigitalgroupe.com' })[0],
     ).toHaveAttribute('href', 'mailto:contact@accessdigitalgroupe.com');
-    expect(screen.getByRole('link', { name: '+221 77 182 59 97' })).toHaveAttribute(
-      'href',
-      'tel:+221771825997',
-    );
   });
 
   it('les conditions générales renvoient vers les mentions légales et la confidentialité', () => {
