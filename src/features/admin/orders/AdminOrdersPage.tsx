@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 import { formatShortDay } from '../../../shared/lib/date';
 import { formatXof } from '../../../shared/lib/money';
 import { ApiError } from '../../../shared/api/client';
-import { Button, Notice } from '../../../shared/ui';
+import { Button, Notice, Spinner } from '../../../shared/ui';
 import { StatusBadge } from '../../orders/status';
 import { bulkNextStep, fetchAdminOrders, quickSettle } from '../api';
 import type { AdminOrder } from '../api';
@@ -290,9 +290,7 @@ export function AdminOrdersPage() {
           </Button>
         </div>
       ) : orders === null ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : orders.length === 0 ? (
         <p className={styles.state}>Aucune commande dans cette file.</p>
       ) : (

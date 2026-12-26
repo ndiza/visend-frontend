@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { ApiError } from '../../../shared/api/client';
 import { formatDayTime } from '../../../shared/lib/date';
 import { formatXof } from '../../../shared/lib/money';
-import { Button, Card, ChoiceGroup, Notice, TextField } from '../../../shared/ui';
+import { Button, Card, ChoiceGroup, Notice, Spinner, TextField } from '../../../shared/ui';
 import { formatInternational } from '../../auth/phone';
 import { StatusBadge } from '../../orders/status';
 import { fetchAdminOrder, fetchOrderJournal, markMissing, moveOrder } from '../api';
@@ -80,9 +80,7 @@ export function AdminOrderPage() {
     return (
       <div className={styles.page}>
         {back}
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       </div>
     );
   }

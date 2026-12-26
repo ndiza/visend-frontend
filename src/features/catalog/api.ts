@@ -5,6 +5,8 @@ export interface ProductMedia {
   id: string;
   kind: 'image' | 'video';
   download_url: string;
+  /** Vignette légère (image seulement), pour les listes. Absente sur les serveurs plus anciens. */
+  thumbnail_url?: string | null;
   /** Taille du fichier, affichée avant un téléchargement ; null si inconnue. */
   size_bytes: number | null;
 }
@@ -50,10 +52,13 @@ export function fetchProducts(params: {
   return apiFetch<Page<Product>>(`/seller/products${qs ? `?${qs}` : ''}`);
 }
 
-/** Première image du produit, pour la vignette. Le lien passe par l'API (accès contrôlé). */
+/**
+ * Première image du produit, pour la vignette des listes : la vignette légère si le serveur
+ * la fournit, sinon l'image d'origine. Le lien passe par l'API (accès contrôlé).
+ */
 export function coverUrl(product: Product): string | null {
   const image = product.media.find((m) => m.kind === 'image');
-  return image ? image.download_url : null;
+  return image ? (image.thumbnail_url ?? image.download_url) : null;
 }
 
 /** 404 si le produit n'est pas visible pour ce vendeur (autre niveau) : même réponse qu'inexistant. */

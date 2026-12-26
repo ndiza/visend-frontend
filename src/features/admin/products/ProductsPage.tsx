@@ -9,6 +9,7 @@ import { useIsStaff } from '../role';
 import { CategoriesPanel } from './CategoriesPanel';
 import list from './ProductList.module.css';
 import { usePageTitle } from '../../../shared/lib/usePageTitle';
+import { Spinner } from '../../../shared/ui';
 
 const PRODUCT_STATUS: Record<AdminProduct['status'], [string, string | undefined]> = {
   draft: ['Brouillon', undefined],
@@ -108,7 +109,7 @@ export function ProductsPage() {
         />
       )}
       {products === null ? (
-        <p className={styles.muted}>Chargement…</p>
+        <Spinner />
       ) : products.length === 0 ? (
         <p className={styles.state}>Aucun produit.</p>
       ) : (
@@ -129,7 +130,12 @@ export function ProductsPage() {
                 <Link to={`/admin/produits/${p.id}`} className={list.row}>
                   <span className={list.thumb}>
                     {cover ? (
-                      <img src={cover.url} alt="" loading="lazy" />
+                      <img
+                        src={cover.thumbnail_url ?? cover.url}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
                     ) : (
                       <span className={list.noPhoto}>Sans photo</span>
                     )}

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 
 import { formatShortDay } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
-import { Button } from '../../shared/ui';
+import { Button, Spinner } from '../../shared/ui';
 import { fetchOrderCounts } from '../seller/api';
 import type { OrderCount } from '../seller/api';
 import { subscriptionGate } from '../seller/ordering';
@@ -123,9 +123,7 @@ export function OrdersPage() {
           </Button>
         </div>
       ) : orders === null ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : orders.length === 0 ? (
         <div className={styles.state}>
           {search || status ? (

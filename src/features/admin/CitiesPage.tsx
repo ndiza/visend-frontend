@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { apiErrorMessage } from '../../shared/lib/apiError';
 import { formatXof } from '../../shared/lib/money';
-import { Button, Card, Notice, TextField } from '../../shared/ui';
+import { Button, Card, Notice, Spinner, TextField } from '../../shared/ui';
 import { createCity, fetchCities, fetchZones, updateCity, updateZone } from './api';
 import type { City, DeliveryZone } from './api';
 import styles from './Admin.module.css';
@@ -77,7 +77,7 @@ export function CitiesPage() {
       </Card>
 
       {cities === null ? (
-        <p className={styles.muted}>Chargement…</p>
+        <Spinner />
       ) : (
         ZONE_ORDER.map((n) => {
           const places = cities.filter((c) => c.zone === n);

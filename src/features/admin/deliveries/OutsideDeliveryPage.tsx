@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { ApiError } from '../../../shared/api/client';
 import { formatXof } from '../../../shared/lib/money';
 import { omit } from '../../../shared/lib/omit';
-import { Button, Card, ChoiceGroup, Notice, TextField } from '../../../shared/ui';
+import { Button, Card, ChoiceGroup, Notice, Spinner, TextField } from '../../../shared/ui';
 import { phoneDigits } from '../../auth/phone';
 import {
   confirmMobilePayment,
@@ -89,11 +89,7 @@ export function OutsideDeliveryPage() {
     return (
       <div className={styles.page}>
         {back}
-        {error ? (
-          <p className={styles.state}>{error}</p>
-        ) : (
-          <p className={styles.muted}>Chargement…</p>
-        )}
+        {error ? <p className={styles.state}>{error}</p> : <Spinner />}
       </div>
     );
   }

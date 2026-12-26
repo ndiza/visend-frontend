@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { formatDate, formatDayTime } from '../../shared/lib/date';
 import { formatXof, formatXofParts } from '../../shared/lib/money';
-import { Button } from '../../shared/ui';
+import { Button, Spinner } from '../../shared/ui';
 import { fetchMe, logout } from '../auth/api';
 import dash from '../home/Dashboard.module.css';
 import { IconSticker, ParcelSticker } from '../public/Stickers';
@@ -185,9 +185,7 @@ function AdminDashboard() {
           </Button>
         </div>
       ) : !queues ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : (
         <>
           {(queues.cash_overdue > 0 || (indicators?.awaiting_seller.length ?? 0) > 0) && (

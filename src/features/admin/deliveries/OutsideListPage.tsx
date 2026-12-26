@@ -7,6 +7,7 @@ import { fetchAdminOrders } from '../api';
 import type { AdminOrder } from '../api';
 import styles from '../Admin.module.css';
 import { usePageTitle } from '../../../shared/lib/usePageTitle';
+import { Spinner } from '../../../shared/ui';
 
 /** A5, étape 1 : retrouver la commande pendant l'appel du transporteur (nom ou numéro). */
 export function OutsideListPage() {
@@ -52,9 +53,7 @@ export function OutsideListPage() {
         onChange={(e) => setQuery(e.target.value)}
       />
       {orders === null ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : orders.length === 0 ? (
         <p className={styles.state}>Aucun colis en cours hors de Dakar.</p>
       ) : (

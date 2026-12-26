@@ -1,5 +1,5 @@
 import { formatDayTime } from '../../shared/lib/date';
-import { Card } from '../../shared/ui';
+import { Card, Spinner } from '../../shared/ui';
 import type { JournalEntry } from './api';
 import { actionLabel, describeEntry } from './journalText';
 import styles from './Admin.module.css';
@@ -9,9 +9,7 @@ export function Journal({ entries }: { entries: JournalEntry[] | null }) {
     <Card>
       <h2 className={styles.cardTitle}>Historique des actions</h2>
       {entries === null ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : entries.length === 0 ? (
         <p className={styles.muted}>Aucune action enregistrée pour le moment.</p>
       ) : (

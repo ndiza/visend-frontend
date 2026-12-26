@@ -4,7 +4,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../../shared/api/client';
 import { formatXof } from '../../shared/lib/money';
 import { omit } from '../../shared/lib/omit';
-import { Button, Card, Checkbox, Notice, TextField } from '../../shared/ui';
+import { Button, Card, Checkbox, Notice, Spinner, TextField } from '../../shared/ui';
 import { focusFirstInvalid } from '../../shared/ui/focus';
 import { formatInternational, PHONE_PREFIX, phoneProblem, toInternational } from '../auth/phone';
 import { coverUrl, fetchProducts } from '../catalog/api';
@@ -457,9 +457,7 @@ function ProductPicker({
         />
       </label>
       {products === null ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : products.length === 0 ? (
         <p className={styles.muted}>Aucun produit en stock ne correspond.</p>
       ) : (
@@ -470,7 +468,7 @@ function ProductPicker({
             return (
               <li key={product.id}>
                 {cover ? (
-                  <img src={cover} alt="" loading="lazy" />
+                  <img src={cover} alt="" loading="lazy" decoding="async" />
                 ) : (
                   <span className={styles.noThumb} />
                 )}

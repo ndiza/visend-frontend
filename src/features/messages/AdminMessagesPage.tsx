@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { formatDay } from '../../shared/lib/date';
+import { Spinner } from '../../shared/ui';
 import admin from '../admin/Admin.module.css';
 import { fetchConversations, fetchThread, sendToSeller } from './api';
 import type { ConversationRow, Draft } from './api';
@@ -81,7 +82,9 @@ export function AdminMessagesPage() {
       <div className={styles.inbox}>
         <ul className={styles.list} aria-label="Discussions">
           {rows === null ? (
-            <li className={styles.convo}>Chargement…</li>
+            <li className={styles.convo}>
+              <Spinner />
+            </li>
           ) : rows.length === 0 ? (
             <li className={styles.convo}>Aucun message de vendeur pour le moment.</li>
           ) : shown.length === 0 ? (

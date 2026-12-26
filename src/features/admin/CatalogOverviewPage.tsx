@@ -6,6 +6,7 @@ import type { CatalogOverviewRow } from './api';
 import styles from './Admin.module.css';
 import own from './CatalogOverview.module.css';
 import { usePageTitle } from '../../shared/lib/usePageTitle';
+import { Spinner } from '../../shared/ui';
 
 const STATUS: Record<string, string> = {
   published: 'Publié',
@@ -79,7 +80,7 @@ export function CatalogOverviewPage() {
         </div>
       )}
       {failed && <p className={styles.muted}>Impossible de charger les produits.</p>}
-      {rows === null && !failed && <p className={styles.muted}>Chargement…</p>}
+      {rows === null && !failed && <Spinner />}
       {rows && filtering && shown.length === 0 && (
         <p className={styles.muted}>Aucun produit ne correspond à ces filtres.</p>
       )}
@@ -117,7 +118,13 @@ export function CatalogOverviewPage() {
                         <td>
                           <Link to={`/admin/produits/${p.id}`} className={own.product}>
                             {p.image_url ? (
-                              <img src={p.image_url} alt="" className={own.thumb} loading="lazy" />
+                              <img
+                                src={p.thumbnail_url ?? p.image_url}
+                                alt=""
+                                className={own.thumb}
+                                loading="lazy"
+                                decoding="async"
+                              />
                             ) : (
                               <span className={own.thumb} aria-hidden="true" />
                             )}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { apiErrorMessage } from '../../shared/lib/apiError';
-import { Button, Card, Notice, TextField } from '../../shared/ui';
+import { Button, Card, Notice, Spinner, TextField } from '../../shared/ui';
 import {
   createTrainingLink,
   deleteTrainingLink,
@@ -96,7 +96,7 @@ export function AdminTrainingPage() {
       </Card>
 
       {links === null ? (
-        <p className={styles.muted}>Chargement…</p>
+        <Spinner />
       ) : links.length === 0 ? (
         <p className={styles.muted}>Aucun lien pour le moment.</p>
       ) : (

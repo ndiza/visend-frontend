@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { ApiError } from '../../shared/api/client';
 import { formatDayTime } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
-import { Button, Card, Notice } from '../../shared/ui';
+import { Button, Card, Notice, Spinner } from '../../shared/ui';
 import { formatInternational } from '../auth/phone';
 import {
   createPayout,
@@ -139,7 +139,7 @@ export function AdminCommissionsPage() {
 
       {tab === 'due' &&
         (due === null ? (
-          <p className={styles.muted}>Chargement…</p>
+          <Spinner />
         ) : due.length === 0 ? (
           <p className={styles.state}>Aucune commission à verser.</p>
         ) : (

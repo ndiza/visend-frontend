@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { BRAND_NAME } from '../../shared/brand';
 import { formatDate } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
-import { Button, Logo } from '../../shared/ui';
+import { Button, Logo, Spinner } from '../../shared/ui';
 import { formatInternational } from '../auth/phone';
 import { fetchSubscriptionHistory } from './api';
 import type { SubscriptionRow } from './api';
@@ -38,11 +38,7 @@ export function ReceiptPage() {
   }, [number]);
 
   if (found === undefined) {
-    return (
-      <p className={styles.muted} role="status">
-        Chargement…
-      </p>
-    );
+    return <Spinner />;
   }
   if (found === null) {
     return (

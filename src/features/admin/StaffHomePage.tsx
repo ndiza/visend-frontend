@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import { Button } from '../../shared/ui';
+import { Button, Spinner } from '../../shared/ui';
 import { fetchMe } from '../auth/api';
 import dash from '../home/Dashboard.module.css';
 import { usePolling } from '../orders/usePolling';
@@ -99,9 +99,7 @@ export function StaffHomePage() {
           </Button>
         </div>
       ) : !queues ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : (
         <section aria-labelledby="todo">
           <h2 id="todo" className={dash.sectionTitle}>

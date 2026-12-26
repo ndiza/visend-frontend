@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 
 import { ApiError } from '../../../shared/api/client';
 import { formatXof } from '../../../shared/lib/money';
-import { Button, Card, Notice, TextField } from '../../../shared/ui';
+import { Button, Card, Notice, Spinner, TextField } from '../../../shared/ui';
 import { fetchAdminOrder, quoteDelivery, recordDelivery } from '../api';
 import type { AdminOrder, DeliveryQuote } from '../api';
 import styles from '../Admin.module.css';
@@ -98,11 +98,7 @@ export function DakarDeliveryPage() {
     return (
       <div className={styles.page}>
         {back}
-        {error ? (
-          <p className={styles.state}>{error}</p>
-        ) : (
-          <p className={styles.muted}>Chargement…</p>
-        )}
+        {error ? <p className={styles.state}>{error}</p> : <Spinner />}
       </div>
     );
   }

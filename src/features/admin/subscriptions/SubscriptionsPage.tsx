@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 import { formatDate } from '../../../shared/lib/date';
 import { formatXof } from '../../../shared/lib/money';
-import { Button } from '../../../shared/ui';
+import { Button, Spinner } from '../../../shared/ui';
 import { formatInternational } from '../../auth/phone';
 import { fetchAdminIndicators, fetchSubscriptions } from '../api';
 import type { SubscriptionRow, SubscriptionState } from '../api';
@@ -101,9 +101,7 @@ export function SubscriptionsPage() {
           </Button>
         </div>
       ) : rows === null ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : rows.length === 0 ? (
         <p className={styles.state}>Aucun vendeur dans cette liste.</p>
       ) : (

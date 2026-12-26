@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { formatDayTime } from '../../shared/lib/date';
-import { Button } from '../../shared/ui';
+import { Button, Spinner } from '../../shared/ui';
 import { fetchGlobalJournal } from './api';
 import type { GlobalJournalEntry } from './api';
 import styles from './Admin.module.css';
@@ -74,7 +74,7 @@ export function JournalPage() {
         ))}
       </div>
       {entries === null ? (
-        <p className={styles.muted}>Chargement…</p>
+        <Spinner />
       ) : entries.length === 0 ? (
         <p className={styles.state}>Aucune action.</p>
       ) : (

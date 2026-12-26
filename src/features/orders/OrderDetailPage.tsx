@@ -4,7 +4,7 @@ import { useParams } from 'react-router';
 import { ApiError } from '../../shared/api/client';
 import { formatDayTime } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
-import { Button, Card, Notice } from '../../shared/ui';
+import { Button, Card, Notice, Spinner } from '../../shared/ui';
 import { formatInternational } from '../auth/phone';
 import { cancelOrder, chooseAfterMissing, fetchOrder } from './api';
 import { DisputeCard } from './DisputeCard';
@@ -97,9 +97,7 @@ export function OrderDetailPage() {
     return (
       <div className={styles.page}>
         {state.kind === 'loading' ? (
-          <p className={styles.muted} role="status">
-            Chargement…
-          </p>
+          <Spinner />
         ) : state.kind === 'missing' ? (
           <div className={styles.state}>
             <p>Cette commande est introuvable.</p>

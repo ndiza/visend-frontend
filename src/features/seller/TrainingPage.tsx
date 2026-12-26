@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import { Card } from '../../shared/ui';
+import { Card, Spinner } from '../../shared/ui';
 import { fetchTrainingLinks } from './api';
 import type { TrainingLink } from './api';
 import { useSeller } from './SellerContext';
@@ -31,7 +31,7 @@ export function TrainingPage() {
     <div className={styles.page}>
       <h1 className={styles.title}>Mes formations</h1>
       {links === null ? (
-        <p className={styles.muted}>Chargement…</p>
+        <Spinner />
       ) : links.length === 0 ? (
         <Card>
           <p className={styles.muted}>

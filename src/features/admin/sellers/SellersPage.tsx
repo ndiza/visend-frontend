@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { formatShortDay } from '../../../shared/lib/date';
-import { Button } from '../../../shared/ui';
+import { Button, Spinner } from '../../../shared/ui';
 import { formatInternational } from '../../auth/phone';
 import { fetchSellers } from '../api';
 import type { AdminSeller } from '../api';
@@ -102,9 +102,7 @@ export function SellersPage() {
           </Button>
         </div>
       ) : sellers === null ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : sellers.length === 0 ? (
         <p className={styles.state}>Aucun vendeur dans cette liste.</p>
       ) : (

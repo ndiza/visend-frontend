@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { formatXof } from '../../../shared/lib/money';
-import { Notice } from '../../../shared/ui';
+import { Notice, Spinner } from '../../../shared/ui';
 import type { Product } from '../../catalog/api';
 import { ProductCard } from '../../catalog/ProductCard';
 import catalog from '../../catalog/CatalogPage.module.css';
@@ -26,6 +26,7 @@ function asSellerProduct(p: AdminProduct): Product {
       id: m.id,
       kind: m.kind,
       download_url: m.url,
+      thumbnail_url: m.thumbnail_url ?? null,
       size_bytes: m.size_bytes,
     })),
   };
@@ -57,7 +58,7 @@ export function ProductPreviewPage() {
   if (!product) {
     return (
       <div className={styles.page}>
-        <p className={styles.muted}>Chargement…</p>
+        <Spinner />
       </div>
     );
   }

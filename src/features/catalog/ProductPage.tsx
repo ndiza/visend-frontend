@@ -126,7 +126,12 @@ export function ProductPage() {
                 aria-pressed={index === current}
                 onClick={() => setCurrent(index)}
               >
-                <img src={image.download_url} alt="" loading="lazy" />
+                <img
+                  src={image.thumbnail_url ?? image.download_url}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
               </button>
             ))}
           </div>

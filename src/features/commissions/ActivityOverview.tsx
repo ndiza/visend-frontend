@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import { Card } from '../../shared/ui';
+import { Card, Spinner } from '../../shared/ui';
 import { CommissionChart } from '../home/CommissionChart';
 import home from '../home/HomePage.module.css';
 import { fetchOrderCounts, fetchSellerIndicators } from '../seller/api';
@@ -108,9 +108,7 @@ export function ActivityOverview() {
               {totalOrders > 0 && <Link to="/app/commandes">Tout voir</Link>}
             </div>
             {orders === null ? (
-              <p className={home.muted} role="status">
-                Chargement…
-              </p>
+              <Spinner />
             ) : orders.length === 0 ? (
               <Card>
                 <p className={home.empty}>Aucune commande pour le moment.</p>

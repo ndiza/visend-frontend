@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 import { formatDayTime } from '../../../shared/lib/date';
 import { formatXof } from '../../../shared/lib/money';
-import { Notice } from '../../../shared/ui';
+import { Notice, Spinner } from '../../../shared/ui';
 import { usePolling } from '../../orders/usePolling';
 import { confirmCash, confirmRefusedReturn, fetchAdminOrders } from '../api';
 import type { AdminOrder } from '../api';
@@ -81,9 +81,7 @@ export function DeliveriesPage() {
         />
       )}
       {!lists ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : (
         <>
           <section className={styles.group} aria-labelledby="cash-title">

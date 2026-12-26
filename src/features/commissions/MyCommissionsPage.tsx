@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { formatDay, formatDayTime, formatShortDay } from '../../shared/lib/date';
 import { formatXof } from '../../shared/lib/money';
-import { Button, Card } from '../../shared/ui';
+import { Button, Card, Spinner } from '../../shared/ui';
 import { usePolling } from '../orders/usePolling';
 import { fetchCommissionSummary } from '../seller/api';
 import type { CommissionSummary } from '../seller/api';
@@ -101,9 +101,7 @@ export function MyCommissionsPage() {
       <h1 className={styles.title}>Mon activité</h1>
       <ActivityOverview />
       {!summary ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : (
         <>
           <Card className={styles.money}>

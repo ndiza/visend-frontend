@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import type { MouseEvent } from 'react';
 
@@ -8,7 +8,7 @@ import { fetchAccess, fetchOrderCounts } from '../features/seller/api';
 import type { Access } from '../features/seller/api';
 import { SellerContext } from '../features/seller/SellerContext';
 import { ApiError } from '../shared/api/client';
-import { Button, LogoLink } from '../shared/ui';
+import { Button, LogoLink, Spinner } from '../shared/ui';
 import { NotificationBell } from '../features/seller/NotificationBell';
 import { subscriptionGate } from '../features/seller/ordering';
 import { Icon } from '../features/public/icons';
@@ -297,7 +297,11 @@ export function SellerLayout() {
             }}
           >
             <TrialBanner access={session.access} />
-            <Outlet />
+            {/* Suspense propre à chaque écran (React.lazy, app/routes.tsx) : seul le contenu
+                de la page attend son code, la mise en page (menu, en-tête) reste affichée. */}
+            <Suspense fallback={<Spinner page />}>
+              <Outlet />
+            </Suspense>
           </SellerContext.Provider>
         ) : failed ? (
           <div className={styles.state}>
@@ -307,9 +311,7 @@ export function SellerLayout() {
             </Button>
           </div>
         ) : (
-          <p className={styles.state} role="status">
-            Chargement…
-          </p>
+          <Spinner />
         )}
       </main>
       <nav className={styles.tabs} aria-label="Navigation principale">

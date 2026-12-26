@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 
 import { ApiError } from '../../../shared/api/client';
 import { formatDate, formatDayTime } from '../../../shared/lib/date';
-import { Button, Card, Notice } from '../../../shared/ui';
+import { Button, Card, Notice, Spinner } from '../../../shared/ui';
 import { formatInternational } from '../../auth/phone';
 import { answerAppeal, fetchSeller, fetchSellerJournal, idDocumentUrl, sellerAction } from '../api';
 import type { AdminSellerDetail, JournalEntry } from '../api';
@@ -71,9 +71,7 @@ export function SellerDetailPage() {
     return (
       <div className={styles.page}>
         {back}
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       </div>
     );
   }

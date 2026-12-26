@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
-import { Logo, LogoLink } from '../../shared/ui';
+import { Logo, LogoLink, Spinner } from '../../shared/ui';
 import { fetchMe, nextPathFor } from '../auth/api';
 import { FOOTER_FAQ, LEGAL_NAV, NAV, SOCIAL_LINKS, TAGLINE } from './content';
 import { CtaLink } from './CtaLink';
@@ -131,7 +131,11 @@ export function PublicLayout() {
       </header>
 
       <main id="contenu" className={styles.main}>
-        <Outlet />
+        {/* Suspense propre à chaque page publique secondaire (React.lazy, app/routes.tsx) :
+            l'accueil (chargé sans attente) n'est jamais concerné. */}
+        <Suspense fallback={<Spinner page />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <footer className={styles.footer}>

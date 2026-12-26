@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { apiErrorMessage } from '../../shared/lib/apiError';
 import { formatDate, formatDayTime } from '../../shared/lib/date';
-import { Button, Card, Notice, TextField } from '../../shared/ui';
+import { Button, Card, Notice, Spinner, TextField } from '../../shared/ui';
 import { createStaff, fetchStaff, resendStaffInvitation, setStaffActive } from './api';
 import type { StaffMember } from './api';
 import styles from './Admin.module.css';
@@ -89,7 +89,7 @@ export function StaffPage() {
       </Card>
 
       {rows === null ? (
-        <p className={styles.muted}>Chargement…</p>
+        <Spinner />
       ) : rows.length === 0 ? (
         <p className={styles.muted}>Aucun employé pour le moment.</p>
       ) : (

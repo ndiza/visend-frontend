@@ -8,6 +8,8 @@ import logoLight from '../../assets/brand/logo-light.png';
 import { BRAND_NAME } from '../brand';
 import styles from './ui.module.css';
 
+export { Spinner } from './Spinner';
+
 /** Largeur / hauteur de l'image du logo (890 × 505 après recadrage). */
 const LOGO_RATIO = 890 / 505;
 

@@ -1,0 +1,53 @@
+/* Indicateur de chargement : cercle sobre, couleur d'accent de la marque (vert baobab). */
+
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+/* Repli pleine page : centre le cercle dans la zone chargée à la demande. */
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  width: 100%;
+}
+
+.circle {
+  width: var(--spinner-size, 28px);
+  height: var(--spinner-size, 28px);
+  border-radius: 50%;
+  border: 3px solid var(--color-border-subtle);
+  border-top-color: var(--color-accent);
+  animation: visend-spin 0.8s linear infinite;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Lu par les lecteurs d'écran seulement, pour ne pas répéter le texte visible deux fois. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes visend-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* `prefers-reduced-motion` est déjà respecté globalement (styles/tokens.css coupe toute
+   animation) : le cercle reste alors immobile, seul le texte « Chargement… » informe. */

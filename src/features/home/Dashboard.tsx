@@ -14,6 +14,7 @@ import { fetchAnnouncements, fetchSellerIndicators } from '../seller/api';
 import type { Access, Announcement, SellerIndicators } from '../seller/api';
 import { subscriptionGate } from '../seller/ordering';
 import styles from './Dashboard.module.css';
+import { Spinner } from '../../shared/ui';
 
 /** Derniers communiqués montrés sur l'accueil. */
 const NEWS_SHOWN = 3;
@@ -168,7 +169,7 @@ export function Dashboard({
             </Link>
           </div>
           {recent === null ? (
-            <p className={styles.muted}>Chargement…</p>
+            <Spinner />
           ) : recent.length === 0 ? (
             <p className={styles.muted}>Aucune commande pour le moment.</p>
           ) : (

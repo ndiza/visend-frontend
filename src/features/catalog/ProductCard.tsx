@@ -37,7 +37,7 @@ export function ProductCard({ product, canOrder, blockedTo = null }: Props) {
       <Link to={`/app/catalogue/${product.id}`} className={styles.cardLink}>
         <div className={styles.thumb}>
           {cover ? (
-            <img src={cover} alt="" loading="lazy" />
+            <img src={cover} alt="" loading="lazy" decoding="async" />
           ) : (
             <span className={styles.noImage} aria-hidden="true">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none">

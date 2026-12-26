@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { ApiError } from '../../../shared/api/client';
 import { formatShortDay } from '../../../shared/lib/date';
 import { notify } from '../../../shared/ui/notify';
-import { Button } from '../../../shared/ui';
+import { Button, Spinner } from '../../../shared/ui';
 import { closeDispute, fetchDisputes } from '../api';
 import type { AdminDispute } from '../api';
 import styles from '../Admin.module.css';
@@ -55,9 +55,7 @@ export function AdminDisputesPage() {
       {failed ? (
         <p className={styles.muted}>Impossible de charger les litiges.</p>
       ) : rows === null ? (
-        <p className={styles.muted} role="status">
-          Chargement…
-        </p>
+        <Spinner />
       ) : rows.length === 0 ? (
         <p className={styles.muted}>Aucun litige dans cette liste.</p>
       ) : (

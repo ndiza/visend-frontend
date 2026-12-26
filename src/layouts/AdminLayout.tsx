@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 
 import { fetchMe, logout, nextPathFor } from '../features/auth/api';
@@ -6,7 +6,7 @@ import type { Me } from '../features/auth/api';
 import { fetchAdminUnread } from '../features/messages/api';
 import { Icon } from '../features/public/icons';
 import { ApiError } from '../shared/api/client';
-import { Button, LinkButton, LogoLink } from '../shared/ui';
+import { Button, LinkButton, LogoLink, Spinner } from '../shared/ui';
 import extra from './AdminLayout.module.css';
 import { MANAGE } from './adminNav';
 import { staffCanOpen, TeamRoleContext } from '../features/admin/role';
@@ -267,7 +267,11 @@ export function AdminLayout() {
                 <LinkButton to="/admin">Retour à l’accueil</LinkButton>
               </div>
             ) : (
-              <Outlet />
+              // Suspense propre à chaque écran admin (React.lazy, app/routes.tsx) : seul le
+              // contenu de la page attend son code, la mise en page (menu, en-tête) reste affichée.
+              <Suspense fallback={<Spinner page />}>
+                <Outlet />
+              </Suspense>
             )}
             {pathname.replace(/\/+$/, '') === '/admin' && (
               <nav className={extra.quickManage} aria-label="Gestion rapide">
@@ -297,9 +301,7 @@ export function AdminLayout() {
             </Button>
           </div>
         ) : (
-          <p className={styles.state} role="status">
-            Chargement…
-          </p>
+          <Spinner />
         )}
       </main>
       <nav className={styles.tabs} aria-label="Navigation admin">

@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../../../shared/api/client';
 import { formatDayTime } from '../../../shared/lib/date';
 import { formatSize } from '../../../shared/lib/size';
-import { Button, Card, ChoiceGroup, Notice, TextField } from '../../../shared/ui';
+import { Button, Card, ChoiceGroup, Notice, Spinner, TextField } from '../../../shared/ui';
 import {
   adjustStock,
   createProduct,
@@ -332,7 +332,7 @@ function StockCard({
       </Button>
       <h3 className={styles.groupTitle}>Derniers mouvements</h3>
       {movements === null ? (
-        <p className={styles.muted}>Chargement…</p>
+        <Spinner />
       ) : movements.length === 0 ? (
         <p className={styles.muted}>Aucun mouvement.</p>
       ) : (

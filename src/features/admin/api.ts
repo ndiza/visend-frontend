@@ -320,6 +320,8 @@ export interface AdminProduct {
     id: string;
     kind: 'image' | 'video';
     url: string;
+    /** Vignette légère (image seulement), pour les listes. Absente sur les serveurs plus anciens. */
+    thumbnail_url?: string | null;
     size_bytes: number | null;
     sort_order: number;
   }[];
@@ -624,6 +626,8 @@ export interface CatalogOverviewRow {
     visible_from_level: number | null;
     /** Photo principale (route protégée admin), ou null. */
     image_url: string | null;
+    /** Vignette légère de la photo principale, pour cette liste. Absente sur les serveurs plus anciens. */
+    thumbnail_url?: string | null;
   }[];
 }
 

@@ -8,6 +8,7 @@ import { whatsappUrl } from '../../shared/lib/support';
 import { attachmentsOf, orderLabel } from './api';
 import type { AttachedOrder, ChatMessage, Draft } from './api';
 import styles from './Chat.module.css';
+import { Spinner } from '../../shared/ui';
 
 const REFRESH_MS = 15_000; // nouveaux messages visibles en moins d'une minute (DEC-39)
 
@@ -145,7 +146,7 @@ export function ChatThread({
     <div className={styles.chat}>
       <div className={styles.feed} role="log" aria-label="Messages" aria-live="polite">
         {messages === null ? (
-          <p className={styles.hint}>Chargement…</p>
+          <Spinner />
         ) : messages.length === 0 ? (
           <p className={styles.hint}>{empty}</p>
         ) : (
