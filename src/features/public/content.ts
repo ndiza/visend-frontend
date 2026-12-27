@@ -25,7 +25,6 @@ export const LEGAL_NAV = [
 export const FOOTER_FAQ = [
   { to: '/comment-ca-marche', label: 'Comment ça marche ?' },
   { to: '/tarifs', label: 'Nos abonnements' },
-  { to: '/tarifs#livraison', label: 'Tarifs de livraison' },
   { to: '/a-propos', label: 'À propos d’ADG' },
   { to: '/contact', label: 'Contact' },
 ] as const;
@@ -255,45 +254,6 @@ export const INCLUDED: Item[] = [
 
 export const ENGAGEMENT =
   'vous fournir les produits, les outils et le soutien nécessaires pour réussir votre business en ligne.';
-
-/** Tarifs de livraison payés par le client final (DEC-134, DEC-135). */
-export const DELIVERY_ZONES = [
-  {
-    zone: 1,
-    price: 1_500,
-    places: 'Plateau, Médina, Colobane, Fass, Gueule Tapée, Grand Dakar, Amitié, Point E, Fann',
-  },
-  {
-    zone: 2,
-    price: 2_000,
-    places:
-      'Grand-Yoff, Patte d’Oie, Cité Mixta, Arafat, Scat Urbam, Nord-Foire, Ouest-Foire, Yoff, Cambérène',
-  },
-  {
-    zone: 3,
-    price: 2_000,
-    places:
-      'Parcelles Assainies (unités 1 à 26), Yarakh, Hann, Hann Maristes, Pikine, Guédiawaye, Thiaroye',
-  },
-  {
-    zone: 4,
-    price: 2_000,
-    places: 'Mermoz, Sacré-Cœur, Ouakam, Mamelles, Ngor, Almadies, Virage, Cité Keur Gorgui',
-  },
-  {
-    zone: 5,
-    price: 2_500,
-    places: 'Rufisque, Mbao, Keur Massar, Diamniadio, Bargny et la périphérie de Dakar',
-  },
-];
-
-export const OUTSIDE_DAKAR_PRICE = 2_500;
-
-export const DELIVERY_PERKS: Item[] = [
-  { icon: 'truck', title: 'Livraison rapide', motion: 'drive' },
-  { icon: 'shield', title: 'Suivi de commande', motion: 'bounce' },
-  { icon: 'map', title: 'Partout au Sénégal', motion: 'float' },
-];
 
 export const FAQ = [
   {

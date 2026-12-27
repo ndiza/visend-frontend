@@ -61,7 +61,6 @@ describe('Pages publiques', () => {
     for (const [name, href] of [
       ['Comment ça marche ?', '/comment-ca-marche'],
       ['Nos abonnements', '/tarifs'],
-      ['Tarifs de livraison', '/tarifs#livraison'],
       ['À propos d’ADG', '/a-propos'],
       ['Contact', '/contact'],
       ['Mentions légales', '/mentions-legales'],
@@ -141,18 +140,10 @@ describe('Pages publiques', () => {
     },
   );
 
-  it('les tarifs de livraison montrent les 5 zones de Dakar et le forfait hors de Dakar', () => {
+  it('la page Tarifs n’affiche plus les tarifs de livraison (demande du fondateur, 27/12)', () => {
     renderAt('/tarifs');
-    const zones = screen.getByRole('region', { name: 'Nos tarifs de livraison' });
-    for (const zone of ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4', 'Zone 5']) {
-      expect(within(zones).getByText(zone)).toBeVisible();
-    }
-    const t = (zones.textContent ?? '').replace(/\s+/g, ' ');
-    expect(t).toMatch(/Zone 1 ?1\s?500 F/);
-    expect(t).toMatch(/Zone 5 ?2\s?500 F/);
-    expect(t).toMatch(/Plateau/);
-    expect(t).toMatch(/Hors de Dakar.*forfait de 2\s?500 F/);
-    expect(t).toMatch(/Votre commission n’est pas touchée/);
+    expect(screen.queryByRole('region', { name: 'Nos tarifs de livraison' })).toBeNull();
+    expect(text()).not.toMatch(/Hors de Dakar|forfait de 2\s?500 F/);
   });
 
   it('« Comment ça marche ? » présente les deux parcours en 3 étapes', () => {

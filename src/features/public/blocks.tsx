@@ -5,14 +5,7 @@ import { formatDate } from '../../shared/lib/date';
 import { formatXof, formatXofParts } from '../../shared/lib/money';
 import { usePageTitle } from '../../shared/lib/usePageTitle';
 import type { PublicHome } from './api';
-import {
-  DELIVERY_PERKS,
-  DELIVERY_ZONES,
-  ENGAGEMENT,
-  OUTSIDE_DAKAR_PRICE,
-  PLAN_DETAILS,
-  TRACKS,
-} from './content';
+import { ENGAGEMENT, PLAN_DETAILS, TRACKS } from './content';
 import { CtaLink } from './CtaLink';
 import { Icon } from './icons';
 import type { IconName } from './icons';
@@ -283,45 +276,6 @@ export function Tracks() {
         </Reveal>
       ))}
     </div>
-  );
-}
-
-/** « Nos tarifs de livraison » : 5 zones dans Dakar, forfait hors de Dakar (DEC-134, DEC-135). */
-export function DeliveryRates() {
-  return (
-    <>
-      <Reveal as="ul" className={show.zones}>
-        {DELIVERY_ZONES.map((z, i) => (
-          <li key={z.zone} className={show.zone}>
-            <span className={show.zoneHead}>
-              <IconSticker name="pin" tone="light" size="sm" motion="bounce" delay={i * 0.3} />
-              Zone {z.zone}
-            </span>
-            <strong className={show.zonePrice}>{formatXof(z.price)}</strong>
-            <p>{z.places}</p>
-          </li>
-        ))}
-      </Reveal>
-      <Reveal className={show.outside}>
-        <span className={show.flag} aria-hidden="true">
-          <i />
-          <i>★</i>
-          <i />
-        </span>
-        <div>
-          <h3>Hors de Dakar</h3>
-          <p>
-            Dans toutes les autres régions : forfait de{' '}
-            <strong>{formatXof(OUTSIDE_DAKAR_PRICE)}</strong>.
-          </p>
-        </div>
-        <ParcelSticker size={84} className={show.outsideParcel} />
-      </Reveal>
-      <p className={styles.muted}>
-        Payé par le client à la livraison, en plus des produits. Votre commission n’est pas touchée.
-      </p>
-      <IconStrip items={DELIVERY_PERKS} label="Livraison" />
-    </>
   );
 }
 

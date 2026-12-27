@@ -35,12 +35,6 @@ export function PublicHomePage() {
           <div className={styles.actions}>
             <CtaLink to="/inscription">Créer mon compte vendeur</CtaLink>
           </div>
-          {cheapest !== null && (
-            <p className={home.heroPrice}>
-              Abonnement à partir de <strong>{formatXof(cheapest)}</strong> par mois.{' '}
-              <Link to="/tarifs">Comparer les abonnements</Link>
-            </p>
-          )}
           <ul className={styles.reassure}>
             {HERO_POINTS.map((point) => (
               <li key={point}>

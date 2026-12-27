@@ -49,13 +49,11 @@ describe('Page publique', () => {
     );
   });
 
-  it('montre le prix d’entrée près du bouton principal', async () => {
+  it('n’affiche plus le prix d’entrée près du bouton principal (demande du fondateur, 27/12)', async () => {
     renderHome({ status: 200, body: HOME });
-    const link = await screen.findByRole('link', { name: 'Comparer les abonnements' });
-    expect(link).toHaveAttribute('href', '/tarifs');
-    expect(link.parentElement?.textContent?.replace(/\s+/g, ' ')).toMatch(
-      /Abonnement à partir de 9\s?900 F.* par mois/,
-    );
+    await screen.findByRole('link', { name: 'Voir les tarifs' });
+    expect(screen.queryByRole('link', { name: 'Comparer les abonnements' })).toBeNull();
+    expect(text()).not.toMatch(/Abonnement à partir de/);
   });
 
   // --- L1-F-01 : aucune section « produits », même rendue, aucun carrousel, aucun bloc vide --

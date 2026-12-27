@@ -1,6 +1,5 @@
 import {
   Accent,
-  DeliveryRates,
   EngagementBand,
   Faq,
   FinalBand,
@@ -66,19 +65,6 @@ export function PricingPage() {
         />
         <IconTiles items={INCLUDED} columns={3} />
         <EngagementBand />
-      </section>
-
-      <section id="livraison" className={styles.section} aria-labelledby="delivery">
-        <SectionHead
-          id="delivery"
-          title={
-            <>
-              Nos tarifs de <Accent>livraison</Accent>
-            </>
-          }
-          text="Clairs et transparents, partout au Sénégal."
-        />
-        <DeliveryRates />
       </section>
 
       <section className={styles.section} aria-labelledby="pricing-faq">
