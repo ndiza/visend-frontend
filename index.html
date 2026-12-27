@@ -35,7 +35,9 @@
       (src/shared/ui/Spinner.tsx) reprend le même cercle pour les chargements suivants.
     -->
     <style>
-      #root {
+      /* Uniquement le bloc d'attente : #root lui-même n'est jamais mis en forme, sinon cette
+         grille resterait appliquée à toute l'application une fois React montée. */
+      .boot-spinner {
         display: grid;
         place-items: center;
         min-height: 100vh;
@@ -77,7 +79,7 @@
   </head>
   <body>
     <div id="root">
-      <div role="status">
+      <div class="boot-spinner" role="status">
         <span class="boot-spinner-circle" aria-hidden="true"></span>
         <span class="boot-spinner-sr">Chargement…</span>
       </div>
