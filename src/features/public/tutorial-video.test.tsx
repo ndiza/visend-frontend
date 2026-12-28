@@ -79,7 +79,7 @@ describe('Réglage admin de la vidéo', () => {
       await screen.findByText('Vidéo enregistrée : elle est visible sur « Comment ça marche ».'),
     ).toBeVisible();
     const put = calls.find((c) => c.key === 'PUT /admin/settings/tutorial-video');
-    expect(JSON.parse(String(put?.init.body))).toEqual({ url: 'https://youtu.be/dQw4w9WgXcQ' });
+    expect(JSON.parse(put?.init.body as string)).toEqual({ url: 'https://youtu.be/dQw4w9WgXcQ' });
     expect(screen.getByRole('button', { name: 'Retirer la vidéo' })).toBeVisible();
   });
 
