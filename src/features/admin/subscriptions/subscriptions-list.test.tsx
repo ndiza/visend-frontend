@@ -83,6 +83,44 @@ describe('Liste des abonnements (admin)', () => {
     expect(calls.map((c) => c.key)).toContain('GET /admin/subscriptions?state=grace');
   });
 
+  it('recherche par nom (sans accents), téléphone ou référence', async () => {
+    renderAt({
+      'GET /admin/subscriptions': {
+        status: 200,
+        body: [
+          row(),
+          row({
+            seller_id: 's2',
+            full_name: 'Maty Thiam',
+            phone: '+221763620475',
+            last_payment: null,
+          }),
+          row({ seller_id: 's3', full_name: 'Élhadje Dembélé', phone: '+221701112233' }),
+        ],
+      },
+    });
+    await screen.findByText('Awa Diop');
+    const search = screen.getByRole('searchbox', { name: 'Rechercher un abonnement' });
+
+    fireEvent.change(search, { target: { value: 'maty' } });
+    expect(screen.getByText('Maty Thiam')).toBeVisible();
+    expect(screen.queryByText('Awa Diop')).toBeNull();
+
+    fireEvent.change(search, { target: { value: 'dembele' } });
+    expect(screen.getByText('Élhadje Dembélé')).toBeVisible();
+
+    fireEvent.change(search, { target: { value: '76 362' } });
+    expect(screen.getByText('Maty Thiam')).toBeVisible();
+    expect(screen.queryByText('Élhadje Dembélé')).toBeNull();
+
+    fireEvent.change(search, { target: { value: 'wv-123' } });
+    expect(screen.getByText('Awa Diop')).toBeVisible();
+    expect(screen.queryByText('Maty Thiam')).toBeNull();
+
+    fireEvent.change(search, { target: { value: 'personne' } });
+    expect(screen.getByText('Aucun vendeur ne correspond à cette recherche.')).toBeVisible();
+  });
+
   it('est accessible depuis la gestion', async () => {
     renderAt({ 'GET /admin/subscriptions': { status: 200, body: [] } });
     expect(await screen.findByRole('heading', { name: 'Abonnements' })).toBeVisible();

@@ -26,6 +26,35 @@ const TONES: Record<SubscriptionState, string | undefined> = {
   none: undefined,
 };
 
+/** Minuscules, sans accents ni espaces superflus : « Maty Thiam » se trouve avec « maty ». */
+function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** Recherche dans la liste déjà chargée : nom, téléphone (chiffres seuls) ou référence. */
+function matches(row: SubscriptionRow, query: string): boolean {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const digits = (text: string) => text.replace(/\D/g, '');
+  const name = normalize(row.full_name);
+  const phone = digits(row.phone);
+  const reference = normalize(row.last_payment?.reference ?? '');
+  // Un numéro tapé avec des espaces (« 76 362 04 75 ») se cherche en entier.
+  const queryDigits = digits(query);
+  if (queryDigits.length >= 3 && /^[\d\s+()-]+$/.test(query.trim()))
+    return phone.includes(queryDigits);
+  return words.every(
+    (word) =>
+      name.includes(word) ||
+      reference.includes(word) ||
+      (digits(word).length >= 3 && phone.includes(digits(word))),
+  );
+}
+
 function deadline(row: SubscriptionRow): string {
   if (row.state === 'active' && row.ends_at) return `Échéance le ${formatDate(row.ends_at)}`;
   if (row.state === 'grace' && row.grace_until)
@@ -46,6 +75,7 @@ export function SubscriptionsPage() {
   const [attempt, setAttempt] = useState(0);
   const request = useRef(0);
   const [cashed, setCashed] = useState<number | null>(null);
+  const [query, setQuery] = useState('');
 
   // Abonnements encaissés ce mois-ci (déplacé depuis l'accueil admin).
   useEffect(() => {
@@ -68,6 +98,8 @@ export function SubscriptionsPage() {
       });
   }, [state, attempt]);
 
+  const shown = rows?.filter((row) => matches(row, query)) ?? null;
+
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Abonnements</h1>
@@ -78,6 +110,16 @@ export function SubscriptionsPage() {
       <p className={styles.muted}>
         Pour activer ou prolonger un abonnement, ouvrez la fiche du vendeur.
       </p>
+      <div className={styles.tools}>
+        <input
+          className={styles.search}
+          type="search"
+          aria-label="Rechercher un abonnement"
+          placeholder="Nom, téléphone ou référence"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
       <div className={styles.chips} role="group" aria-label="Filtrer par état">
         {TABS.map((tab) => (
           <button
@@ -100,13 +142,17 @@ export function SubscriptionsPage() {
             Réessayer
           </Button>
         </div>
-      ) : rows === null ? (
+      ) : shown === null ? (
         <Spinner />
-      ) : rows.length === 0 ? (
-        <p className={styles.state}>Aucun vendeur dans cette liste.</p>
+      ) : shown.length === 0 ? (
+        <p className={styles.state}>
+          {query.trim()
+            ? 'Aucun vendeur ne correspond à cette recherche.'
+            : 'Aucun vendeur dans cette liste.'}
+        </p>
       ) : (
         <ul className={styles.rows}>
-          {rows.map((row) => (
+          {shown.map((row) => (
             <li key={row.seller_id}>
               <Link to={`/admin/vendeurs/${row.seller_id}`} className={styles.row}>
                 <span className={styles.rowTop}>
