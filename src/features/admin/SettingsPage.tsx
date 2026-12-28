@@ -4,6 +4,7 @@ import { formatDayTime } from '../../shared/lib/date';
 import { Button, Card, Notice, TextField } from '../../shared/ui';
 import { fetchReceivingAccounts, saveReceivingAccounts } from './api';
 import { StockThresholdCard } from './StockThresholdCard';
+import { TutorialVideoCard } from './TutorialVideoCard';
 import type { ReceivingAccounts } from './api';
 import styles from './Admin.module.css';
 import { usePageTitle } from '../../shared/lib/usePageTitle';
@@ -70,6 +71,7 @@ export function SettingsPage() {
         </Card>
       )}
       <StockThresholdCard />
+      <TutorialVideoCard />
     </div>
   );
 }

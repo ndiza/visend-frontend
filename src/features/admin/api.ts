@@ -299,6 +299,18 @@ export const saveReceivingAccounts = (body: ReceivingAccounts) =>
     body: JSON.stringify(body),
   });
 
+/** Vidéo de présentation publique (28/12/2026) : lien YouTube collé par l'admin. */
+export interface TutorialVideoSetting {
+  video_id: string | null;
+}
+export const fetchTutorialVideoSetting = () =>
+  apiFetch<TutorialVideoSetting>('/admin/settings/tutorial-video');
+export const saveTutorialVideoSetting = (url: string) =>
+  apiFetch<TutorialVideoSetting>('/admin/settings/tutorial-video', {
+    method: 'PUT',
+    body: JSON.stringify({ url }),
+  });
+
 // --- Produits et stock (SC-32, SC-33)
 
 export interface AdminProduct {

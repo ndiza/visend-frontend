@@ -8,3 +8,10 @@ export interface PublicHome {
 }
 
 export const fetchPublicHome = () => apiFetch<PublicHome>('/public/home');
+
+/** Vidéo de présentation de A à Z (28/12/2026) : identifiant YouTube choisi par l'admin. */
+export interface TutorialVideo {
+  video_id: string | null;
+}
+
+export const fetchTutorialVideo = () => apiFetch<TutorialVideo>('/public/tutorial-video');

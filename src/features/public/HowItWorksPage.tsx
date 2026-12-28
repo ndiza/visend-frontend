@@ -3,6 +3,7 @@ import { SPECIAL_CASES, TRACK_PERKS } from './content';
 import { CtaLink } from './CtaLink';
 import { ParcelSticker } from './Stickers';
 import styles from './Public.module.css';
+import { TutorialVideo } from './TutorialVideo';
 
 /** « Comment ça marche ? » : les deux parcours, sans stock ou avec son stock (DEC-143). */
 export function HowItWorksPage() {
@@ -21,6 +22,8 @@ export function HowItWorksPage() {
       >
         <CtaLink to="/inscription">Devenir vendeur</CtaLink>
       </PageHero>
+
+      <TutorialVideo />
 
       <section aria-labelledby="journey">
         <h2 id="journey" className={styles.visuallyHidden}>
