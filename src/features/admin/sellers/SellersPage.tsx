@@ -14,7 +14,7 @@ import { usePageTitle } from '../../../shared/lib/usePageTitle';
 // d'anciens comptes, donc la liste s'ouvre sur « Tous ».
 const TABS = [
   { value: '', label: 'Tous' },
-  { value: 'approved', label: 'Actifs' },
+  { value: 'approved', label: 'Validés' },
   { value: 'suspended', label: 'Suspendus' },
   { value: 'rejected', label: 'Refusés' },
   { value: 'pending_review', label: 'À valider' },

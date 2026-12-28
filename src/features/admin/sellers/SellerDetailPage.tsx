@@ -11,7 +11,7 @@ import styles from '../Admin.module.css';
 import { holderDiffers } from './names';
 import { ConfirmAction } from '../Confirm';
 import { Journal } from '../Journal';
-import { SellerStatusPill } from './SellerStatusPill';
+import { SellerStatusPill, SubscriptionStatePill } from './SellerStatusPill';
 import { SubscriptionCard } from './SubscriptionCard';
 import { usePageTitle } from '../../../shared/lib/usePageTitle';
 
@@ -87,7 +87,10 @@ export function SellerDetailPage() {
       {back}
       <div className={styles.head}>
         <h1 className={styles.title}>{seller.full_name}</h1>
-        <SellerStatusPill status={seller.status} />
+        <span className={styles.pills}>
+          <SellerStatusPill status={seller.status} />
+          <SubscriptionStatePill state={seller.subscription.state} />
+        </span>
       </div>
       {error && <Notice tone="danger" title={error} />}
       {seller.review_note && seller.status !== 'approved' && (
