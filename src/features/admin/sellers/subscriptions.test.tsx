@@ -55,6 +55,30 @@ afterEach(() => {
 });
 
 describe('Abonnement activé à la main (admin)', () => {
+  it('refuse un simple nom de moyen de paiement comme référence (28/12)', async () => {
+    const calls = renderDetail({});
+    await screen.findByText('Aucun abonnement');
+    click('Activer ou prolonger');
+    fireEvent.change(screen.getByLabelText('Identifiant de la transaction'), {
+      target: { value: 'WAVE' },
+    });
+    click('Oui, enregistrer');
+
+    expect(screen.getByText(/« WAVE » n’est pas une référence/)).toBeVisible();
+    expect(calls.some((c) => c.key === 'POST /admin/sellers/s1/subscriptions')).toBe(false);
+  });
+
+  it('propose une référence unique pour un paiement en espèces', async () => {
+    renderDetail({});
+    await screen.findByText('Aucun abonnement');
+    fireEvent.click(screen.getByLabelText('Espèces'));
+    click('Activer ou prolonger');
+
+    expect(screen.getByLabelText<HTMLInputElement>('Identifiant de la transaction').value).toMatch(
+      /^ESP-AWA-DIOP-\d{2}-\d{2}$/,
+    );
+  });
+
   it('active un abonnement avec référence obligatoire, montant affiché depuis le serveur', async () => {
     const calls = renderDetail({
       'POST /admin/sellers/s1/subscriptions': {
@@ -94,9 +118,9 @@ describe('Abonnement activé à la main (admin)', () => {
     click('Activer ou prolonger');
     expect(screen.getByText(/2 mois au niveau 3/)).toBeVisible();
     click('Oui, enregistrer');
-    expect(screen.getByText('Recopiez la référence du paiement.')).toBeVisible();
+    expect(screen.getByText('Recopiez l’identifiant de la transaction.')).toBeVisible();
 
-    fireEvent.change(screen.getByLabelText('Référence du paiement'), {
+    fireEvent.change(screen.getByLabelText('Identifiant de la transaction'), {
       target: { value: 'OM-55' },
     });
     click('Oui, enregistrer');
@@ -127,7 +151,9 @@ describe('Abonnement activé à la main (admin)', () => {
     renderDetail({ 'POST /admin/sellers/s1/subscriptions': apiError(400, 'duplicate_reference') });
     await screen.findByText('Aucun abonnement');
     click('Activer ou prolonger');
-    fireEvent.change(screen.getByLabelText('Référence du paiement'), { target: { value: 'WV-1' } });
+    fireEvent.change(screen.getByLabelText('Identifiant de la transaction'), {
+      target: { value: 'WV-1' },
+    });
     click('Oui, enregistrer');
     expect(await screen.findByText('duplicate_reference')).toBeVisible();
   });
@@ -210,7 +236,7 @@ describe('Changement de niveau (DEC-168) : montée au prorata, descente à l’�
     fireEvent.change(screen.getByDisplayValue(/Niveau 1/), { target: { value: '3' } });
     fireEvent.click(screen.getByLabelText('Wave'));
     click('Activer ou prolonger');
-    fireEvent.change(screen.getByLabelText('Référence du paiement'), {
+    fireEvent.change(screen.getByLabelText('Identifiant de la transaction'), {
       target: { value: 'WV-UP-1' },
     });
     click('Oui, enregistrer');

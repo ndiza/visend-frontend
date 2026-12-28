@@ -249,6 +249,7 @@ export function SellerDetailPage() {
 
           <SubscriptionCard
             sellerId={seller.id}
+            sellerName={seller.full_name}
             onChange={() => {
               void fetchSeller(sellerId).then(setSeller);
               void fetchSellerJournal(sellerId).then(setJournal);

@@ -12,6 +12,12 @@ type Props = {
   reasonLabel?: string;
   /** Message si le champ est vide (par défaut : motif montré au vendeur). */
   reasonError?: string;
+  /** Aide affichée sous le champ (ex. où trouver la référence d'un paiement). */
+  reasonHint?: string;
+  /** Valeur proposée à l'ouverture (modifiable). */
+  reasonDefault?: string;
+  /** Contrôle du texte saisi : renvoie un message d'erreur, ou rien si c'est bon. */
+  validateReason?: (reason: string) => string | undefined;
   variant?: 'primary' | 'secondary';
   onConfirm: (reason?: string) => Promise<void>;
   /** DEC-158 : bouton désactivé (ex. compte de versement modifié il y a moins de 72 h). */
@@ -27,6 +33,9 @@ export function ConfirmAction({
   confirmLabel,
   reasonLabel,
   reasonError = 'Indiquez le motif : il sera montré au vendeur.',
+  reasonHint,
+  reasonDefault = '',
+  validateReason,
   variant = 'primary',
   onConfirm,
   disabled = false,
@@ -41,6 +50,11 @@ export function ConfirmAction({
   async function confirm() {
     if (reasonLabel && !reason.trim()) {
       setError(reasonError);
+      return;
+    }
+    const invalid = reasonLabel ? validateReason?.(reason.trim()) : undefined;
+    if (invalid) {
+      setError(invalid);
       return;
     }
     setBusy(true);
@@ -70,7 +84,14 @@ export function ConfirmAction({
 
   if (!open) {
     return (
-      <Button variant={variant} onClick={() => setOpen(true)}>
+      <Button
+        variant={variant}
+        onClick={() => {
+          setReason(reasonDefault);
+          setError(undefined);
+          setOpen(true);
+        }}
+      >
         {label}
       </Button>
     );
@@ -83,6 +104,7 @@ export function ConfirmAction({
           label={reasonLabel}
           value={reason}
           error={error}
+          {...(reasonHint ? { hint: reasonHint } : {})}
           onChange={(e) => {
             setReason(e.target.value);
             setError(undefined);

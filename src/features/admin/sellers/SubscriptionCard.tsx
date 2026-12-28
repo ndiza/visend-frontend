@@ -9,6 +9,7 @@ import type { ActivationInput, Plan, SellerSubscriptions } from '../api';
 import styles from '../Admin.module.css';
 import { ConfirmAction } from '../Confirm';
 import { PAYMENT_METHODS, paymentMethodLabel, SUBSCRIPTION_STATES } from '../subscriptionText';
+import { cashReference, referenceProblem } from './paymentReference';
 
 /**
  * SC-39 : activer ou prolonger un abonnement à la main, en attendant Bictorys (DEC-71).
@@ -21,9 +22,11 @@ import { PAYMENT_METHODS, paymentMethodLabel, SUBSCRIPTION_STATES } from '../sub
  */
 export function SubscriptionCard({
   sellerId,
+  sellerName = '',
   onChange,
 }: {
   sellerId: string;
+  sellerName?: string;
   onChange: () => void;
 }) {
   const [data, setData] = useState<SellerSubscriptions | null>(null);
@@ -215,8 +218,15 @@ export function SubscriptionCard({
             Payé par {PAYMENT_METHODS[method]}. Le montant total est calculé par la plateforme.
           </p>
         }
-        reasonLabel="Référence du paiement"
-        reasonError="Recopiez la référence du paiement."
+        reasonLabel="Identifiant de la transaction"
+        reasonHint={
+          method === 'cash'
+            ? 'Référence unique proposée pour ce paiement en espèces (modifiable).'
+            : 'Sur le SMS Wave ou Orange Money du paiement, par exemple « MP241228.1530.A12345 ». Pas seulement « wave ».'
+        }
+        reasonDefault={method === 'cash' && sellerName ? cashReference(sellerName) : ''}
+        validateReason={referenceProblem}
+        reasonError="Recopiez l’identifiant de la transaction."
         confirmLabel="Oui, enregistrer"
         onConfirm={activate}
       />
